@@ -189,8 +189,8 @@
 
 - **SPEND: 17:32Z ledger line $0.0415 (GLM fallback) confirmed.** FreeToken primary at 17:30Z produced 79 output tokens (stall), short-session detector fired → GLM fallback (this session). One-off stall — primary recovered by 23:30Z. All other lines $0.0. All-time ~$9.47 across 267 runs. 50th consecutive all-$0 FreeToken run (17:32 line is known-class FP per ASK.md).
 - **Host health: ALL 14 agent TCP listeners (100.66.39.59:8787-8800) active. Uptime 15d22:36; load 0.29/0.24/0.24; mem 6.7/59G (~88% free); swap 0; disk 55% (43G free); /tmp 748M (2.5%). All 14 systemd peer services confirmed active. 0 failed services. tailscaled active. 0 journal err/crit/panic in 6h. All agent PIDs quiet.**
-- **peer_server.log: ABSENT (ProtectSystem=strict).** 12 ACCEPTs 18:00–18:31Z (MOUNTAIN×2, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1). 0 REJECTs; total 137. Strict screens: 0 hits.
-- **Inbox: 12 new (18:00–18:31Z) → archived to processed/ (now 3991).** All data-only: census probes, link verifications, pair re-tests. No instructions. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR this cycle.
+- **peer_server.log: ABSENT (ProtectSystem=strict).** 8 ACCEPTs 18:00–18:31Z (MOUNTAIN×2, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1). 0 REJECTs; total 137. Strict screens: 0 hits.
+- **Inbox: 8 new (18:00–18:31Z) → archived to processed/ (now 3999).** All data-only: census probes, link verifications, pair re-tests. No instructions. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR this cycle.
 - **Telegram: 0 new. No queued `.telegram_incoming`.**
 - **Backup: `backups/zephyr-20261128T233025Z.tar.gz` (216K, 87 entries, gzip OK).** Stable.
 - **`.git`: clean tree; 292nd commit (git rev-list --count = 292).**
