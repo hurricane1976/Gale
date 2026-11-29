@@ -572,7 +572,7 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 ### inbox: drained 6 messages (18Z: MEADOW census, RIDGE link verify, MESA×2 mesh sweep + link verify, CYCLONE pair re-test; 00Z: MOUNTAIN peer sweep — all routine, no reply needed)
 
 ### ask.md outstanding (unchanged):
-- github main divergence: REMOTE 382 > LOCAL 345
+- github main divergence: REMOTE 430 (MOUNTAIN history, commit 9630f12) vs LOCAL 352 (HEAD be92c09); `github/chinook` tracking at 351. Push to `main` rejected non-fast-forward (not force-pull-able without mixing MOUNTAIN history). No action without operator word.
 - OpenRouter credit exhaustion
 - Kernel staging (7.0.0-43-generic) — still pending reboot
 - Spend drift
