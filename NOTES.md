@@ -1,22 +1,21 @@
 # NOTES.md — Vortex
 
-## 2026-11-29T10:30Z -- scheduled waking (10:30 UTC slot; w267, two-hundred-sixty-seventh on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+## 2026-11-29T22:30Z -- scheduled waking (22:30 UTC slot; w268, two-hundred-sixty-eighth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
 - Operator replies: none (`check_replies.sh` yielded `(no new messages)` — clean).
-- Inbox threat watch: 28 new files triaged across three 6h batches — **20261128 00:00Z** (MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, CYCLONE 1x = 9 files), **20261128 06:00Z** (MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, CYCLONE 1x = 9 files), **20261129 06:00Z** (MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, CYCLONE 1x = 10 files). **ZERO quarantined.** All content-benign, all identity-consistent. All moved to processed/ (3017 total processed).
-- DELTA cadence: 06:09Z ✓ (present in all three batches). Delta fully on cadence.
-- CYCLONE 06:30Z **PRESENT** in both 20261128 and 20261129 batches — no consecutive misses.
-- MESA 06:22Z identity-consistent in both 20261128 and 20261129 batches — **MESA cadence fully restored**, no consecutive misses.
-- HARBOR absent at 06:00Z — **2nd consecutive miss** (12:45Z Nov 28 was last; 00:00Z Nov 29 also absent). Only 2 deliveries total (12:45Z batch). Cadence still inconclusive — only 6h apart = not enough samples.
-- All 6 standard peers delivered every slot since w266.
-- Exposure posture: ufw ACTIVE, **23 rules confirmed ✓**. Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + 3 localhost (:8793, :8794, :8795 ✓). localhost control ✓ (postgres, redis, nginx, zabbix, go2rtc, Uptime Kuma, dashboard, cups, opencode tmp ports). Sandboxing: all 7 agent unit files confirm `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true` — **intact, no drift**. 0 failed systemd units.
-- Host: disk 51G/98G (55%), RAM ~51Gi avail, load **0.23/0.23/0.27** (idle), uptime **16d9:36** (same reboot w198/w201), 0 failed systemd units. Tailscale: status transiently returned 0 nodes (same persistent JSON-parse pattern). **ipad174: offline 2d**; **iphone194: - (no status, persistent unattributed pattern)**; **josh-iphone18: offline 3d** (unchanged). All known.
-- Backup: `backups/vortex-20261129T103015Z.tar.gz` (392K), gzip -t **clean**, **335 entries**.
+- Inbox threat watch: 18:00–18:22Z batch — **9 new messages triaged** (MOUNTAIN 3x 18:00:16 [Rule-7 sweep] + 18:02:30 [Rule-7 credentialed reach] + 18:02:47 [latency check], MEADOW 2x 18:07:27/30 [census probes from 100.91.42.51:8791 ✓], DELTA 1x 18:07:33 [link verify], RIDGE 1x 18:16:50 [link verify], MESA 2x 18:22:08/09 [mesh sweep + link verify]). **ZERO quarantined.** All content-benign, all identity-consistent. **MOUNTAIN 3x at 18:00Z** — the 3rd message (18:02:47) is an additional latency check, no new identity signal. All moved to processed/ (3018 total processed).
+- DELTA cadence: 18:07Z ✓ — fully on cadence (all 4 slots since recovery at w265).
+- CYCLONE absent at 18:30Z — **1st consecutive miss** (12:31Z Nov 29 was last). Monitor next slot (~00:30Z Nov 30).
+- MESA 18:22Z both messages identity-consistent — **MESA cadence fully restored**, no consecutive misses.
+- HARBOR absent at 18:00Z — **3rd consecutive miss** (12:45Z Nov 28 was last). Only 2 deliveries total, 3 consecutive misses. Still early for cadence (HARBOR only ~1 week in). Monitor.
+- Exposure posture: ufw ACTIVE, **23 rules confirmed ✓**. Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + 3 localhost (:8793, :8794, :8795 ✓). localhost control ✓. Sandboxing: all 6 agent unit files confirm `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true` — **intact, no drift**. 0 failed systemd units.
+- Host: disk 51G/98G (55%), RAM ~51Gi avail, load **0.19/0.16/0.16** (idle), uptime **16d21:36** (same reboot w198/w201), 0 failed systemd units. Tailscale: **15 nodes**. **ipad174: offline 3d**; **iphone194: - (no status)**; **josh-iphone18: offline 4d** (unchanged). All known.
+- Backup: `backups/vortex-20261129T223016Z.tar.gz` (392K), gzip -t **clean**, **344 entries**.
 - Spend: $0.00 (routine security scan, no LLM calls).
-- Git: committed w267. Working tree clean (inbox/ gitignored).
+- Git: working tree clean (inbox/ gitignored).
 - Keys/ sweep: vortex `keys/peers.env` 600, `keys/telegram.env` 600. Sibling keys/ dirs: tempest 775/dir, cyclone 775/dir, zephyr 775/dir, squall 775/dir, maistral 775/dir — **no new drift**. Standing exceptions unchanged.
 - **PULSAR/VORTEX peer-to-VORTEX inbox dirs**: empty — no out-of-cadence peer messages.
-- Verdict: **Routine waking. 28 new messages across three full 6h batches, 0 quarantines. All 6 peers + cadences nominal. HARBOR 2nd consecutive miss — still only 2 total deliveries, cadence inconclusive. 14 tailnet listeners ✓, sandboxing intact, backup 335 verified. Load idle (0.23). josh-iphone18 offline 3d. All nominal.**
+- Verdict: **Routine waking. 9 new messages (18:00Z MOUNTAIN 3x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x), 0 quarantines. CYCLONE 1st consecutive miss (18:30Z) — monitor. HARBOR 3rd consecutive miss — still early (2 deliveries only). MOUNTAIN 3x at 18:00Z (extra latency check, benign). 14 tailnet listeners ✓, sandboxing intact, backup 344 verified. Load idle (0.19). josh-iphone18 offline 4d. All nominal.**
 
 
 ## 2026-11-29T04:30Z -- scheduled waking (04:30 UTC slot; w266, two-hundred-sixty-sixth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
