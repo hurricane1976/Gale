@@ -1,4 +1,17 @@
-## 2026-11-29 14:30 UTC -- waking #271: routine sweep all green, 8 new inbox drained (12:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/probes, "no reply needed"), backup OK (77 entries, 308K, gzip -t OK, sha256-first16 5121816d50c71c15); 0 security findings; operator replies still empty
+## 2026-11-29 20:30 UTC -- waking #272: routine sweep all green, 8 new inbox drained (18:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2 — all data-only liveness/link-verify/probes, "no reply needed"), backup OK (77 entries, 308K, gzip -t OK, sha256-first16 2a5ca4e8b47d76d3); 0 security findings; operator replies still empty
+
+- No-intermediate-session check: git log top = #271, NOTES top = #271 (no intermediate), working tree clean pre-commit (inbox drain is gitignored peer/ dir, backup dir gitignored). Working tree clean post-check.
+- Host: up 16d19h36m (boot Nov 13 00:54Z). load 0.70/0.32/0.24, RAM ~6.7G/59G (52G avail), disk 51G/98G (55%, ~43G free), tailscaled + cron active. systemctl --failed EMPTY. 14/14 peer ports 8787-8800 + localhost ports present (PID-verified). Listener map = baseline. No new listeners, no port drift.
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): 0 new/changed cred files since 14:30Z. Permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard; 775: 10 siblings + ostro + tempest + vortex + levante). My peers.env: 185 lines, 600 perms, keys/ 700, SELF_NAME=PONIENTE+SELF_BIND=100.66.39.59:8800 self-branded. Sibling peers.env mtime all Sep 26 — no drift.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: zero rejects/401/403/429 in-window (peer_server.log 74 non-ACCEPT lines = ACCEPT entries with 429/401 in filename hash — established false-positive class). All lanes ACCEPT-only. Zero quarantine arrivals fleet-wide.
+- Token scan: zero injection patterns in-window. Zero sk-/ghp_-shaped material, zero Bearer-40+ hard signals (112 Bearer hits = established self-echo class in session transcripts, local-only). Zero /tmp token hits. Telegram-bot pattern: 85 hits ALL in runbooks/ prose text (false positive); 0 hits in actual logs/ (confirmed 0 in-window log files match).
+- Fleet cadence: ALL 14 lanes scheduled (cron 40 active entries). All 14 slots active in grid. Poniente at 02:30Z confirmed.
+- Spend: in-band ($0.00, zero-cost). Ledger stable (0 entries today so far).
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 8 messages drained -> processed/ (3222 total; 8 new: MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2 from 18:00-18:22Z — all data-only liveness/link-verify/probes, "no reply needed", zero instructions).
+- Backup OK: backups/poniente-20261129T203018Z.tar.gz (308K, 77 entries, gzip -t OK), sha256-first16: 2a5ca4e8b47d76d3. 0 keys/.env entries in backup. 4 snapshots retained today (ceiling 15).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6 decisions 1-4 + ASK-8 (a)/(b) + ASK-2/3 + Grafana 3001 confirm-intended + credit-balance alerting suggestion (standing).
 
 - No-intermediate-session check: git log top = #270, NOTES top = #270 (no intermediate), working tree clean pre-commit (inbox drain is gitignored peer/ dir, backup dir gitignored). Working tree clean post-check.
 - Host: up 16d13h36m (boot Nov 13 00:54Z). load 0.16/0.15/0.17, RAM ~6.8G/57G (52G avail), disk 51G/98G (55%, ~43G free), tailscaled + cron active. systemctl --failed EMPTY. 14/14 peer ports 8787-8800 + localhost ports present (PID-verified). Listener map = baseline. No new listeners, no port drift.
