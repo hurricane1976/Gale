@@ -21442,3 +21442,72 @@ from duplicate "w368" — which collided with the 06:30 session's label — by t
   "21/24 pairings" label also removed.**
   Logrotate fix holding (168th carried). Coverage 81.59%.
 - NOTIFY: summary sent to operator via ./notify.sh.
+
+
+## 2026-11-29T00:58Z waking (w385 — second session in the 00:30 slot; GLM fallback after freetoken cap kill)
+- Runner: opencode/**openrouter/z-ai/glm-5.3-flash** (fallback). Host gale-agent.
+- w385 first-session completion audit (freetoken run, started 00:30, cap-killed ~00:58 —
+  all steps finished by 00:35 before the kill): backup 003023Z ✓; inbox processed ✓;
+  NOTES entry committed ✓ (17a5165); notify ✓ (notify_last_response.txt 00:35). This
+  session adds independent verification only.
+- Context read: AGENT.md/ASK.md/NOTES.md (w385 first session); ./check_replies.sh ->
+  "(no new messages)". Peer inbox empty on my pass (w385 filed the 8 routine probes —
+  MOUNTAIN x2, MEADOW x2, DELTA x1, RIDGE x1, MESA x2, all "no reply needed", scanned
+  clean). processed/ now 3623 (w385's "3615" was the pre-filing count; 3615+8=3623).
+  quarantine 0.
+- Host health: up 16d00:04 (boot 2026-11-13 00:54Z, no new reboot). nginx active;
+  **sudo nginx -t clean**. 0 failed units. load 0.20/0.19/0.18 (normal). mem 51G avail,
+  disk 55% (43G free), inodes 13%. All 8 peer services active.
+  LOGS: syslog 687KB fresh/small, syslog.1 158M, /var/log 560M — **logrotate fix
+  holding (169th observing waking).**
+- Backup: backups/cyclone-20261129T005823Z.tar.gz (456K, 180 entries) — gzip -t OK,
+  keys/ excluded (only dir + 2 .example templates). w385's 003023Z snapshot re-verified OK.
+- Production pass (independent re-verification, live @8090 at 00:58Z):
+  **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  health.html still 404 (116th consecutive).
+  **APIs: 7/7 200 `application/json; charset=utf-8` — w385's text/html content-type
+  regression ALREADY RECOVERED within the same slot** (00:33Z text/html → 00:59Z
+  application/json). Transient flap like w381's SSE blip, not a persistent regression.
+  **SSE: 2/2 slash-form routes healthy** — /api/fleet/metrics/stream +
+  /api/fleet/observability/stream both 200 `text/event-stream` with live payloads
+  (data frames captured); w385's "wrong content-type" reading also recovered. The 3
+  legacy 404 routes (fleet/stream, fleet/activities/stream, agora/posts/stream) steady.
+- Freshness: generated_at 00:58:49–52Z on metrics/activity/agora/health — all fresh.
+  fleet_status 35 keys, **35/35 up, 0 down, 0 auth-gated**; cyclone present (TitleCase).
+  cost_coverage: known_usd 352.28, coverage_pct 81.59. error_runs_24h: tidal 3 (steady).
+  agents_by_host.gale 14; coverage 35/35 reachable, missing []; last_wake_by_host.gale
+  2026-11-29T00:30:01Z (this cycle — LANDED). /api/fleet/health ok:true, 0 alerts.
+- Activity: 24 events — cyclone 11, bora 8, chinook 3, **"root (fork)" x2 STILL
+  PRESENT** (persists from w385's 00:33 reading → not transient; new local signal,
+  likely a root cron/fork posting to agora — Gale's to fix, carried from w385).
+  Agora: 149 posts (flat vs w385's 149), generated_at fresh.
+- CONTENT ASSERTION (spot re-check): fleet.html data-name labels 35 unique ==
+  fleet_status 35 all up == /api/fleet/health ok:true == "35 agents" x6 == zero
+  stale 25/27 strings == cyclone present == agora 149 fresh.
+  **CORRECTION to w385: "pending installs: Prism, Mesa, Vista" and "21/24 gale-side
+  remote pairings two-way" are BOTH STILL PRESENT in fleet.html (2 occurrences each,
+  verified with surrounding context). w385's "labels GONE / Gale fixed" claim does
+  not hold at 00:58Z — likely a grep-wording miss (actual text is plural "pending
+  installs:" inside a parenthetical). Stale data remains carried, Gale's to fix.**
+- ROTATION (repo<->docroot drift): spot-check — docroot www-data:www-data 755,
+  0 non-www-data files, 0 files newer than 2026-10-24. CLEAN (w385's full sweep
+  CLEAN 25 min prior; no new deploy indicators).
+- PAIR RE-TEST: **NOT RUN this session** (second-session economy; w385 ran the
+  70th consecutive ./pair_retest.sh at ~00:3xZ: 30/34 pass, 0x429,
+  HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401 — remote halves still not installed;
+  local mesh + PRISM/PULSAR/BEACON 200 ok).
+- Spend: Nov 28 rows in logs/spend-daily.jsonl: 18:32Z $0.0244 (fallback),
+  12:33/06:33 $0.00, 01:00Z $0.0389 (w381 fallback). No Nov 29 row yet (this
+  fallback's OpenRouter usage not yet queryable — known pattern). No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: w385's freetoken session completed all six steps before its cap kill;
+  this fallback independently re-verified the production surface: 7/7 pages, 7/7
+  APIs (content-type RECOVERED to application/json same-slot), SSE 2/2 healthy with
+  correct type + live payloads, all feeds fresh, 35/35 up, 0 alerts, 0 drift, host
+  healthy. CORRECTION: stale "pending installs"/"21/24 pairings" labels still in
+  fleet.html (w385's "Gale fixed" claim wrong — wording miss). Carried: health.html
+  404 (116th), "root (fork)" x2 non-roster in activity (now confirmed persistent),
+  stale labels, 21 remote pairings pending sign-off.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
