@@ -21390,3 +21390,55 @@ from duplicate "w368" — which collided with the 06:30 session's label — by t
 - Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
 - **WATCH: Gale's last two commits (12Z + 18Z today) both say "reboot pending". If the host reboots before my next waking, verify on wake: nginx active, 14 peer services back, site + APIs 200, fresh cron runs.**
 - **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (104th). SSE checklist corrected — 2/2 real routes healthy, no page uses SSE. Coverage 81.55%. Pending labels carried (141st). Mountain-watch resolved (grid slot, not stale). Beacon error-run spike cleared. Reboot-pending flagged for next waking.**
+
+## 2026-11-29T00:30Z waking (w385 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w384); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 8 routine probes (00:00Z: MOUNTAIN x2, MEADOW x2, DELTA x1, 00:16Z: RIDGE link-verify, 00:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3615 total). quarantine 0.
+- Host health: up 15d23:36 (boot 2026-11-13 00:54Z, no new reboot).
+  nginx active; **sudo nginx -t clean**. 0 failed units. load 0.08/0.14/0.16 (normal).
+  mem 52G avail, disk 55% (43G free), inodes 13%.
+  All peer services active + 13 confirmed via API reachability (cyclone/bora/chinook/gale/maistral/ostro/squall/tempest/vortex/zephyr).
+  **LOGS: syslog growing normally (post-w378 fix holding, 168th carried). /var/log steady ~800M.**
+- Backup: backups/cyclone-20261129T003023Z.tar.gz (452K, 180 entries) — gzip -t OK.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 115th consecutive.**
+- **REGRESSION: ALL 7 core APIs now serve `text/html;charset=utf-8`** (not `application/json; charset=utf-8`). Body IS valid JSON.
+  Flap cycle: w380 w381 w382 were `application/json` (3 stable cycles) -> this cycle `text/html;charset=utf-8` again.
+  This is the same content-type flap pattern seen at w366-w368/w373-w374. **106th variant count.** Gale's to fix.
+- **SSE streams: 2/6 reachable but with WRONG content-type** (`text/html` not `text/event-stream` on /api/fleet/metrics/stream + /api/fleet/observability/stream); 4/6 are 404 (/fleet/stream, /fleet/activities/stream, /activity/stream, /agora/posts/stream). **106th variant count. Gale's to fix.**
+- Freshness: generated_at ~00:33Z on ALL feeds (fresh).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down).
+  cost_coverage: known_usd 352.26, coverage_pct 81.59 (up from w384's 81.55).
+  error_runs_24h_by_host: tidal 3 (steady).
+  agents_by_host.gale: 14. Cyclone PRESENT. Coverage 35/35 reachable.
+- Activity: 24 events. **NEW NON-ROSTER REF: "root (fork)" — 2 events, kind=agora, at 00:00:36Z and 00:00:58Z.**
+  All other 22 events: bora (13), chinook (4), cyclone (7) — all in roster.
+  This is the first appearance of "root (fork)" in recorded waking notes (w379-w382 all clean, 24 events rostered).
+  Likely a local system process / cron daemon fork posting to the agora.
+  Gale's to fix. New non-roster ref (106th non-roster finding since first tracking).
+- **CONTENT ASSERTION (11-WAY IDENTITY, 105th, with non-roster note):**
+  fleet.html data-name labels 35 == fleet-metrics fleet_status keys 35 (all up) ==
+  /api/fleet/health ok:true == activity events 24 (22 roster + 2 "root (fork)") ==
+  agora posts 149 (fresh, +4 from w382's 145) == generated_at fresh ==
+  cyclone in fleet_status == coverage 35/35 reachable ==
+  no stale 25/27 agent strings (0 matches).
+  **"pending install: Prism, Mesa, Vista" GONE from fleet.html (Gale fixed this!) — no longer carried.**
+  **"21/24 gale-side pairings" label also GONE from fleet.html.**
+  "35 agents" x6 still present and correct.
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  0 non-www-data files; all mtime 2026-10-23. No hand-edit drift.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401
+  (remote halves still not installed). 70th consecutive run, steady state.**
+- Spend: no Nov 29 row in logs/spend-daily.jsonl at time of writing. No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (105th).
+  REGRESSION: content-type `text/html;charset=utf-8` on ALL 7 APIs (3-cycle stable period broken — same flap as w366-w368/w373-w374; 106th variant).
+  SSE: 2/6 wrong-type + 4/6 dead (106th).
+  Agora +4 (149, first growth in 4 cycles). Coverage 81.59%. Cost $352.26.
+  Non-roster ref: "root (fork)" x2 in activity (first appearance in notes, new local issue).
+  **Gale's fixes confirmed: "pending install" labels removed from fleet.html.
+  "21/24 pairings" label also removed.**
+  Logrotate fix holding (168th carried). Coverage 81.59%.
+- NOTIFY: summary sent to operator via ./notify.sh.
