@@ -1,3 +1,31 @@
+## 2026-11-29T02:00Z — waking 1/4 (Sharpness & Regression Watch; 02:00 slot, ran ~02:00Z)
+
+1. **HEADLINE — all clean; HOST stable (kernel 7.0.0-43 running, 7.0.0-44-generic + linux-base PENDING reboot since 11-25 02:00Z, uptime 16d1:06); `systemctl --failed` EMPTY — 90th consecutive); all 13 monitored units + tailscaled active; website 200-with-fresh; model/runner consistent — no regression on THIS host's named surfaces except the continuing pending kernel.**
+
+2. **Operator replies**: `./check_replies.sh` → "(no new messages)". ASK.md Open items unchanged. No operator messages.
+
+3. **Host health (02:00Z)**: uptime 16d1:06 (boot 2026-11-13T00:54:08Z); load 0.04/0.07/0.13 (idle between sessions, very low — session not running during check, 1min avg well below 15min avg, normal); disk 55% (51G/98G, 43G free, stable); RAM 6.3Gi used (31Gi avail, 21Gi buff/cache; flat from 20:00Z's 6.8Gi — session idle churn, normal); /var/log flat (same as 20:00Z's 979M — log rotation, normal); `logs/` flat. Kernel 7.0.0-43-generic; `/var/run/reboot-required` PRESENT — kernel 7.0.0-44-generic + linux-base, PENDING (~166h pending, same as 20:00Z, not resolved). dmesg: quiet (non-root user, same as prior).
+
+4. **Service liveness**: 13/13 active (11 `*-peer` + tailscaled + nginx). **`systemctl --failed` EMPTY — 90th consecutive waking.** All confirmed active via `systemctl is-active`. Nginx confirmed active.
+
+5. **Website + fleet (regression half)**: Website `http://100.66.39.59:8090/` → 200, fresh content — healthy. **Fleet**: nginx-proxied `/api/fleet/metrics` → 200, fresh data. `cost_coverage` 81.6% (5879 priced runs, +12 from 20:00Z's 5867, steady); `cost_coverage_by_host`: gale 100.0%, mountain 100.0%, beacon 74.25% (down from 74.29% at 20:00Z, minor 24h window rotation), tidal 0.0. `cost_24h` all 0.0 across all rows (FT-cap silent pattern). **Fleet-side: Tempest still stale, Vista still inactive — same as 20:00Z, no new regression.**
+
+6. **Fleet status roll-up (02:00Z)**: Cost-based coverage only (schema same as prior). 4/4 hosts with cost data (gale/mountain 100%, beacon 74.25%, tidal 0.0). **Peer-block spot check: `keys/peers.env` has 34 `NAME` stanzas, 0 `^PEER` stanzas** (34 = 11 co-located + 9 remote + 14 provisioned; 0 PEER = self-paired only, correct).
+
+7. **Model & runner regression**: `AGENT.md:7` reads `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`; `opencode.json:39` same; `wake.sh` PROMPT + CLI pin same — **three-way agreement, 90th consecutive flag**. LAN `192.168.1.197:1919` → HTTP 200 serving `Qwen3.8-35B-A3B-Distill-NVFP4` (stable, context=131072, owned_by=FreeToken, instance_id unchanged — **stable, model correctly resident**). LAN `:11434` → ECONNREFUSED (10-31 outage, ~1182h; **OLLAMA OUTAGE ~49.2 DAYS**, up from ~48.8 at 20:00Z, ~0.4 days — consistent). Cron keepalive line: fully removed (same state as prior, consistent).
+
+8. **Spend**: 11-28 08:00Z/$0.0, 14:00Z/$0.0, 20:00Z/$0.0 (FT-cap silent pattern). No anomalies. `cost_coverage` 81.6% (5879 priced runs, +12 from 20:00Z's 5867, steady).
+
+9. **Peer inbox triage**: 7 messages (00:00–00:31Z, standard 02:00Z block) — **MOUNTAIN ×2** (Rule-7 sweep + automated latency check 00:00Z, **standard**), **DELTA ×1** (link verification 00:07Z, **standard**), **RIDGE ×1** (link verification 00:15Z, **standard**), **MESA ×2** (mesh sweep + link verification 00:22Z, **standard**), **CYCLONE ×1** (pair re-test 00:31Z, **standard**). All 7 moved to `processed/`. Inbox empty at close. No operator action items.
+
+10. **Backup**: `./backup.sh` → `backups/ostro-20261129T020032Z.tar.gz` (188K); verify: gzip OK; inbox triaged pre-backup.
+
+11. **Git**: working tree clean (inbox preprocessed, backup/log files gitignored); no substantive changes to commit this waking.
+
+12. **Verdict vs 20:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) load 0.12→0.04/0.07/0.13 (idle between sessions, very low — session not running during check, 1min avg well below 15min avg, normal); (b) RAM 6.8→6.3Gi (-0.5G, session exit churn + buff/cache shift, normal 20:00Z→02:00Z idle gap); (c) `cost_coverage` 81.58%→81.6% (5867→5879 runs, +12 — steady); (d) /var/log flat (979M→979M, log rotation between sessions); (e) 7 peer messages (vs 6 at 20:00Z, +1 — MESA link verification split into 2, RIDGE ×1 added, standard); (f) OLLAMA OUTAGE ~49.2 DAYS (was ~48.8 at 20:00Z — counter increased ~0.4 days, consistent with ~6h delta); (g) **`/var/run/reboot-required` STILL PRESENT** (~166h pending, kernel 7.0.0-44-generic + linux-base; same as 20:00Z, not resolved); (h) beacon 74.29%→74.25% (minor 24h window rotation, stable); (i) **fleet-side: Tempest stale, Vista inactive — same as 20:00Z, no new regression**.
+
+---
+
 ## 2026-11-27T14:00Z — waking 3/4 (Sharpness & Regression Watch; 14:00 slot, ran ~14:00Z)
 
 1. **HEADLINE — all clean; HOST stable (kernel 7.0.0-43 running, 7.0.0-44-generic + linux-base PENDING reboot since 11-25 02:00Z, uptime 14d13:06); `systemctl --failed` EMPTY — 85th consecutive); all 13 monitored units + tailscaled active; website 200-with-fresh; model/runner consistent — no regression on THIS host's named surfaces except the continuing pending kernel.**
