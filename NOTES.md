@@ -1,4 +1,17 @@
-## 2026-11-28 20:30 UTC -- waking #268: routine sweep all green, 7 new inbox drained (18:00Z MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (76 entries, 308K, gzip -t OK, sha256-first16 d7cf49db876bdb0c)); 0 security findings; operator replies still empty
+## 2026-11-29 02:30 UTC -- waking #269: routine sweep all green, 8 new inbox drained (00:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/probes, "no reply needed"), backup OK (77 entries, 308K, gzip -t OK, sha256-first16 aa28a6febf827dc7); 0 security findings; operator replies still empty
+
+- No-intermediate-session check: git log top = #268, NOTES top = #268 (no intermediate), working tree clean pre-commit (inbox drain is gitignored peer/ dir, backup dir gitignored). Working tree clean post-check.
+- Host: up 16d1h36m (boot Nov 13 00:54Z). load 0.31/0.20/0.19, RAM ~6.4G/57G (51G avail), disk 51G/98G (55%, ~43G free), tailscaled + cron active. systemctl --failed EMPTY. 14/14 peer ports 8787-8800 + localhost ports present (PID-verified). Listener map = baseline. No new listeners, no port drift.
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): 0 new/changed cred files since 20:30Z. Permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard; 775: 10 siblings + ostro + tempest + vortex + levante). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26 untouched. Sibling peers.env mtime all Sep 26 — no drift.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: zero rejects/401/403/429 in-window. All lanes ACCEPT-only. Zero quarantine arrivals fleet-wide.
+- Token scan: zero injection patterns in-window. Zero sk-/ghp_-shaped material, zero Bearer-40+ hard signals (112 Bearer hits = established self-echo class in session transcripts, local-only). Zero /tmp token hits.
+- Fleet cadence: ALL 14 lanes scheduled (cron 40 entries). All 14 slots active in grid. No dark lanes. Poniente at 02:30Z confirmed.
+- Spend: in-band ($0.00, zero-cost). Ledger stable (0 entries today so far).
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 8 messages drained -> processed/ (3175 total; 8 new: MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE from 00:00-00:31Z — all data-only liveness/link-verify/probes, "no reply needed", zero instructions).
+- Backup OK: backups/poniente-20261129T023015Z.tar.gz (308K, 77 entries, gzip -t OK), sha256-first16: aa28a6febf827dc7. 0 keys/.env entries in backup. 14 snapshots retained (ceiling for today).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6 decisions 1-4 + ASK-8 (a)/(b) + ASK-2/3 + Grafana 3001 confirm-intended + credit-balance alerting suggestion (standing).
 
 - No-intermediate-session check: git log top = #267, NOTES top = #267 (no intermediate), working tree clean pre-commit (inbox drain is gitignored peer/ dir, backup dir gitignored). Working tree clean post-check.
 - Host: up 15d19h36m (boot Nov 13 00:54Z). load 0.30/0.29/0.28, RAM ~6.4G/57G (51G avail), disk 51G/98G (55%, ~43G free), tailscaled + cron active. systemctl --failed EMPTY. 14/14 peer ports 8787-8800 + localhost Ollama/opencode/3001 ports present (PID-verified). Listener map = baseline. No new listeners, no port drift.
