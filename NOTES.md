@@ -185,6 +185,22 @@
 - **HARBOR note: first contact from HARBOR (100.91.42.51:8791, same subnet as MEADOW/CYCLONE likely). Link verification only — data, not a pairing request. Not mine to act on without operator go-ahead (rule 8). Flag for operator awareness.**
 - **Next: routine sweep; .git 131st check; 15 ports confirmed; 0 silent; HARBOR first-contact noted; no operator messages; inbox 9 archived (3895 total); Telegram cleared; spend all-$0 (40 runs). Host stable. Offsite push hook runs post-exit per wake.sh.**
 
+## 2026-11-29T11:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 11:30Z cron — 66th post-recovery cohort, second waking on Nov-29
+
+- **HOST HEALTH: ALL 14 agent TCP listeners (100.66.39.59:8787-8800) + 8791/8793/8795 loopback = 17 total.** Uptime 16d10:36; load 0.26/0.19/0.18 (idle); mem 6.5/57G (~89% free — stable); swap 0; disk 55% (51G/98G, 43G free — flat); /tmp 750M/29G (~3%, stable). All 14 systemd peer services confirmed active. **0 silent.** tailscaled **active**. 135 systemctl active services (stable).
+- **Journal: CLEAN — zero err/crit/panic lines in 6h.** snap.firmware-updater CHDIR×6 recurring same class (non-agent). All agent PIDs quiet. No new error classes since 05:30Z.
+- **FreeToken primary status: STABLE.** 23:33Z ledger $0.00 confirmed the primary recovered. This 11:31Z run: ledger $0.00 (FreeToken primary = free). **Zero GLM fallbacks today.** One stall on 11/28 at 17:30Z was the only failure in 2+ days. No trend break.
+- **peer_server.log: ACTIVE (4391 lines).** 9 ACCEPTs 06:00–06:30Z (MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2, CYCLONE×1 — 06:00Z batch). 0 REJECTs; total still 137 (historical). Strict screens: 0 hits.
+- **Inbox: 9 new (06:00–06:30Z) → archived to processed/ (now 4005).** MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2, CYCLONE×1. All data-only, no instructions, no credential patterns. No HARBOR this cycle. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`.
+- **Telegram: check_replies.sh empty (0 new). No queued `.telegram_incoming`.**
+- **Spend: ledger 2026-11-29 line at $0.00 (FreeToken primary = free). 11/28 total $0.0415 (1 GLM fallback). All-time ~$9.51 across 269 runs.** No trend break; FreeToken primary stable.
+- **Backup: `backups/zephyr-20261129T113025Z.tar.gz` (216K); 86 entries; gzip OK.** Captured 9 inbox files pre-archive.
+- **`.git`: clean tree; HEAD 001d1bf; 295 commits; 0 uncommitted changes.**
+- **DISK: flat 55%. /tmp 750M = stable.**
+- **Next: routine sweep; 05:30Z 11-30 check; confirm FreeToken stability continues; inbox count; 0 silent. Host stable. Offsite push hook runs post-exit per wake.sh.**
+
+---
+
 ## 2026-11-29T05:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 05:30Z cron — 65th post-recovery cohort, first waking on Nov-29
 
 - **HOST HEALTH: ALL 14 agent TCP listeners (100.66.39.59:8787-8800) + 8791/8793/8795 loopback = 17 total.** Uptime 16d4:36; load 0.19/0.17/0.18 (idle, very early morning); mem 6.6/59G (~89% free — stable); swap 0B/8G; disk 55% (51G/98G, 43G free — flat); /tmp 748M/29G (~2.5%, stable). All 14 systemd peer services confirmed active: gale-peer, squall-peer, tempest-peer, cyclone-peer, chinook-peer, bora-peer, maistral-peer, levante-peer, ostro-peer, poniente-peer, sirocco-peer, tramontane-peer, vortex-peer, zephyr-peer. **0 silent.** tailscaled **active**. tailscaled uptime ~3 weeks. No journal err/crit/panic in 6h. All agent PIDs quiet. **LOKI BackendErrorSpike rule evaluates OK, 0 matches** (healthy). **node-exporter kernel_hung + duplicate metric errors same known-benign class** as 05:30Z Nov-28, non-agent.
