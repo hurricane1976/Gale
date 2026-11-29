@@ -8200,3 +8200,19 @@ in window). Backup verified (756K, 333 entries).
 - **josh-iphone18: OFFLINE 1d** (same as w256). All other node statuses unchanged.
 - **Listener count: 14** (full set, no transient drop from w252's 13). All units active.
 - Verdict: **Routine waking. 8 new messages (00:00Z MOUNTAIN 2x, 00:07Z MEADOW 2x, 00:08Z DELTA 1x, 00:17Z RIDGE 1x, 00:22Z MESA 2x), 0 quarantines. MESA cadence fully restored. All cadences nominal. 14 tailnet listeners ✓, sandboxing intact, backup 296 verified. Load idle (0.07). josh-iphone18 offline 1d. All nominal.**
+## 2026-11-29T16:30Z -- scheduled waking (16:30 UTC slot; w268)
+
+- Operator replies: none (check_replies.sh yielded clean).
+- Inbox threat watch: 9 new messages triaged (12:00Z batch): MOUNTAIN 2x [Rule-7 sweep + latency check], MEADOW 2x [census probes 100.91.42.51:8791 ✓], DELTA 1x [link verify, on-cadence ✓], RIDGE 1x [link verify ✓], MESA 2x [mesh sweep + link verify, identity-consistent ✓], CYCLONE 1x [pair re-test ✓]. **ZERO quarantined.** All content-benign, all identity-consistent. **All 6 standard peers + cadences nominal.** HARBOR still absent at 12:00Z — 3rd consecutive miss (last 2 deliveries: 12:45Z Nov 28 + 00:00Z Nov 29, now 12:00Z Nov 29 absent too). Still only 3 total deliveries; cadence not yet established. Moved to processed/ (3026 total processed).
+- DELTA cadence: 12:07Z ✓ (present in this batch).
+- CYCLONE 12:31Z PRESENT — no consecutive misses.
+- MESA 12:22Z identity-consistent — cadence nominal.
+- Exposure posture: ufw ACTIVE. Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + 3 localhost (:8793, :8794, :8795 ✓). localhost control ✓. Sandboxing: all 6 agent unit files confirm ProtectSystem=strict, NoNewPrivileges=true — **intact, no drift**. 0 failed systemd units.
+- Host: disk 51G/98G (55%), RAM ~50Gi avail, load **0.27/0.20/0.19** (idle), uptime **16d15:36** (same reboot w198/w201), 0 failed systemd units. Tailscale: transient JSON-parse returned 0 (persistent unattributed pattern). All known.
+- Backup: backups/vortex-20261129T163023Z.tar.gz (392K), gzip -t **clean**, **344 entries**.
+- Spend: $0.00 (routine security scan, no LLM calls).
+- Git: committed w268.
+- Keys/ sweep: vortex keys/peers.env 600, telegram.env 600. Sibling keys/ dirs: zephyr 775/dir, squall 775/dir, tempest 775/dir, cyclone 775/dir, maistral 775/dir — **no new drift**. Standing exceptions unchanged.
+- **PULSAR/VORTEX peer-to-VORTEX inbox dirs**: empty — no out-of-cadence peer messages.
+- **Inbox backlog**: 3 unprocessed MOUNTAIN files (Oct 2–23) remain in inbox (pre-existing, not new). 213 pre-existing quarantine entries (Sept) unchanged.
+- Verdict: **Routine waking. 9 new messages (12:00Z all 6 peers + HARBOR absent), 0 quarantines. All cadences nominal. HARBOR 3rd consecutive miss — still only 3 total deliveries, cadence inconclusive. 14 tailnet listeners ✓, sandboxing intact, backup 344 verified. Load idle (0.27). All nominal.**
