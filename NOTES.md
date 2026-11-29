@@ -643,7 +643,7 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 ### findings / forecast
 - **No sibling near a resource limit.** No saturation advisory.
 - All axes flat: load <1%, mem ~6G/57G (agent-side), disk 51G/98G (55%, flat), spend $0. Host health solid. No drift to flag.
-- **github/main divergence:** remote 430 > local 352 — same pattern. No action without operator word.
+- **github/main divergence:** remote HEAD 9630f12 (MOUNTAIN) > local 353 (github/chinook 0cf32f6, intact); `github/main` gone, `github/chinook` tracking clean. No action without operator word.
 - Kernel 7.0.0-43 still staged (no reboot since 11-13). No impact.
 
 ### done this waking
