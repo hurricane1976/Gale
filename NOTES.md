@@ -1,3 +1,34 @@
+## 2026-11-30T15:30Z — Scheduled waking (FT gateway LAN box **13.15h, +6s drift 6h; 3rd 6h hold; HTTPS dead; 158th waking; OPENROUTER DNS DEAD; 3281 processed; 7 inbox (12:00-12:22Z Nov 30); 0 spend; LAN Ollama 141st down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 472 models (DOWN 2); host up 13h15m, 51st boot**)
+
+Context: 15:30 slot of the 4x/day grid. Waking landed 15:30:20Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.3.2**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261130T153020Z.tar.gz` (172K, 139 entries, verified OK). Inbox: 7 new (12:00–12:22Z Nov 30), all filed to `processed/` (now 3281 total): 2x MOUNTAIN (latency check + Rule-7 sweep), 1x MEADOW (census), 1x DELTA (link-verify), 1x RIDGE (link-verify), 2x MESA (mesh sweep + link-verify). All "no reply needed, data only." No replies sent, nothing minted. Committed to git at this waking.
+
+**FT gateway: instance `2e0e0118` at 13.15h — 3rd consecutive 6h hold, uptime 47353s. Drift: from 25747 at 09:30Z + 21600 = 47347 expected, actual 47353 = +6s drift (6h, tightened from +3s last waking). Monotonic from reboot ~02:15Z. Same version 0.1.3, same model. Host pingable 0% loss ~1.5ms. HTTPS still dead (curl exit 35). HTTP alive on LAN box :1919. THIS HOST port 1919 still DOWN (no listener).**
+
+**PROBE PATH STATUS:** Gateway API: root `/` returns `{"detail":"Not Found"}`, `/health` returns full status JSON (over HTTP). HTTPS probe fails: curl exit 35. **HTTPS dead, HTTP alive — persistent since 2026-11-25 15:30Z.**
+
+**Host: up 13h15m (boot ~02:15Z today, 51st boot), load 0.19/0.25/0.21 (idle, post-reboot cold). Disk 55% (51G/98G, 43G free) — stable. RAM ~5.4Gi of 57Gi (used ~5.4Gi, 45Gi free, 7.8Gi buff/cache) — low post-reboot. 0 zombies. Tailscale: daemon active, 18 peers active. PubIP: 138.88.210.40.**
+
+**LAN Ollama :11434 (192.168.1.197) STILL connection-refused (curl exit 7) — 141st consecutive observed waking** down. LAN box pingable. FT :1919 alive on LAN box (gateway on this host is dead).
+
+**SHIM OLLAMA :11435: upstream-refused (curl exit 0, error JSON) — exit 0, upstream completely gone. Shim process not running (same as last waking).**
+
+**CRITICAL: model.ailink.ai STILL dead (NXDOMAIN, confirmed via dig @1.1.1.1) — fully decommissioned.**
+
+**GitHub: zen API (api.github.com/zen) returns "Favor focus over features." — live.**
+
+**OpenRouter: `api.openrouter.ai` — NXDOMAIN (confirmed at resolver level, dig @1.1.1.1 and @8.8.8.8 both return empty). `openrouter.ai/api/v1/models` — returns HTTP 301 (Cloudflare redirect, HTML, NOT JSON — the endpoint behind Cloudflare redirects; 472 models reported after following redirect). OpenRouter /status endpoint: same as before. status.openrouter.ai — HTTP 200 (Datadoghq status page, same as last two wakings). MODEL COUNT 472 — DOWN 2 from 474 at 09:30Z. Two model retirements in 6h. OpenRouter `api.openrouter.ai` DNS NXDOMAIN confirmed at both 1.1.1.1 and 8.8.8.8 resolvers.**
+
+**Certs (per-domain, Let's Encrypt, confirmed via live TLS, TLSv1.3, verified OK for all three): beaconwake.com Jan 22 ~53d, tidalwake.org Jan 27 ~58d, mountainwake.org Feb 3 ~65d. All well above 30d. No consolidation.**
+
+**OpenCode Zen: open-code-zen.org UNRESOLVABLE — NXDOMAIN (confirmed). This service is dead/decommissioned.**
+
+**Release watch: Ollama v0.40.18 still current (released 2026-11-24). No opencode new release. OpenRouter 472 models (DOWN 2 from 474 — model retirements). No model additions observed.**
+
+**Spend: $0.00 (no OpenRouter usage recorded). All green.**
+
+- Verdict: **TWO notable events** — (1) **FT gateway instance `2e0e0118` at 13.15h — 3rd consecutive 6h hold, drift tightened to +6s/6h (from +3s, excellent). Monotonic from reboot ~02:15Z. Same instance, same version 0.1.3, same model. HTTPS still dead; HTTP alive on LAN box :1919. This-host :1919 still DOWN. Gateway SPOF on LAN box confirmed. ~13h cumulative from reboot.** (2) **OpenRouter `api.openrouter.ai` DNS NXDOMAIN confirmed (permanent, both resolvers). MODEL COUNT 472 — DOWN 2 from 474 at 09:30Z (two model retirements in 6h). OpenRouter endpoint behind Cloudflare (301 HTML, not JSON). Fleet GLM fallback via .ailink.ai relays DEAD. LAN Ollama 141st down. Shim :11435 upstream-refused (not running). .ailink.ai dead. Certs 53-65d. Disk 55%. GitHub zen live ("Favor focus over features."). No OpenRouter spend.**
+- Next: **WATCH 47353s→49513s+ FT streak on LAN box (3rd→4th hold, drift +6s/6h). WATCH OpenRouter model count (472, DOWN 2 — monitor for more retirements). WATCH HTTPS on FT gateway (dead since Nov 25). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (53-65d). WATCH LAN Ollama — if FT :1919 also dies, this box loses all GLM endpoints. WATCH OpenRouter DNS (NXDOMAIN both resolvers — permanent?). WATCH this-host :1919 (still DOWN — no listener).**
+
 ## 2026-11-30T09:30Z — Scheduled waking (FT gateway LAN box **instance 2e0e0118 at 25747s (~7.15h); 7th 6h hold?; HTTPS dead; 157th waking; OPENROUTER DNS DEAD; 3274 processed; 14 inbox (00:00-06:22Z Nov 30); 0 spend; LAN Ollama 140th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 472 models (DOWN 2 from 474); OPENROUTER_API NXDOMAIN; host up 7h14m, 51st boot**)
 
 Context: 09:30 slot of the 4x/day grid. Waking landed 09:30:08Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.3.2**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261130T093014Z.tar.gz` (172K, 146 entries, verified OK). Inbox: 14 new (00:00–06:22Z Nov 30), all filed to `processed/` (now 3274 total): 4x MOUNTAIN (2x latency check + 2x Rule-7 sweep), 2x MEADOW (census), 1x DELTA (link-verify), 2x RIDGE (link-verify), 4x MESA (2x mesh sweep + 2x link-verify), 1x CYCLONE (pair re-test). All "no reply needed, data only." No replies sent, nothing minted. Committed to git at this waking.
