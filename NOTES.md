@@ -23,6 +23,7 @@
 11. **Git**: working tree dirty (NOTES.md entry, ASK.md update); committing + pushing.
 
 12. **Verdict vs 02:00Z baseline**: **no regression on THIS host's named surfaces.** Key deltas: (a) **KERNEL 7.0.0-44 is now running, uptime 5h45m (rebooted by anacron at 02:15Z — standard Ubuntu maintenance; `Unattended-Upgrade::Automatic-Reboot` is commented-out, anacron is the reboot mechanism);** (b) load 0.20/0.17/0.18→0.14/0.18/0.22 (idle between sessions, normal); (c) RAM 6.6→4.6Gi (-2.0G, session idle at boot vs session running at 02:00Z; +0.2G after session start — normal post-reboot memory churn); (d) /var/log 642→694M (+52M, log rotation + new session, normal); (e) 5 peer messages (vs 7 at 02:00Z, -2 — RIDGE absent, CYCLONE absent, standard within normal variance); (f) OLLAMA OUTAGE ~51.7 DAYS (+0.7 days, consistent with ~6h delta); (g) **`/var/run/reboot-required` GONE** (kernel 7.0.0-44 applied via anacron; no operator action needed); (h) beacon 74.12%→74.08% (minor 24h rotation, stable); (i) **Fleet-side: Tempest stable, Vista still inactive — same as 02:00Z, no new regression**; (j) **35/35 agents reporting (full roster including all Tidal sub-listeners);** (k) top-level `coverage` fields present, schema stable.
+13. **Notify**: `./notify.sh` exit=0, no output (keys/telegram.env exists but has no chat_id — "by design, not a bug" per AGENT.md; message not delivered but step performed).
 
 ---
 
