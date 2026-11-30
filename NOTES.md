@@ -1,4 +1,50 @@
-          ## 2026-11-29T18:30Z waking (w387 — 18:30 slot)
+          ## 2026-11-30T12:30Z waking (w388 — 12:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w387); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 8 routine probes (12:00Z: MOUNTAIN x2, 12:07Z: MEADOW x2, DELTA x1, 12:16Z: RIDGE x1, 12:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3669 total). quarantine 0.
+- Host health: up 10:15 (boot 2026-11-30 02:15Z, **new reboot at ~02:15Z** — host restarted overnight, ~10h uptime).
+  nginx active; **sudo nginx -t clean**. 0 failed units. load 0.45/0.26/0.18 (normal, post-wake decay).
+  mem 52G avail, disk 55% (43G free), inodes 13%.
+  All peer services active (fleet live on 8090, all 35+ confirmed via API reachability).
+- Backup: backups/cyclone-20261130T123020Z.tar.gz (460K) — gzip -t OK, 188 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 114th consecutive. /api/health still 404.**
+  Content-type: **text/html** on all HTML pages (consistent, no nosniff — correct for HTML).
+  Core proxied fleet API: **7/7 200, application/json; charset=utf-8 — STABLE**.
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404 + application/json; fleet/activities/stream 404 + application/json; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; agora/posts/stream 404 + application/json). 114th variant count. Gale's to fix.
+- Freshness: generated_at 2026-11-30T12:30:30Z on metrics (fresh).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  cost_coverage: known_usd 351.99, coverage_pct 81.75 (up from 81.68).
+  agents_by_host.gale: 14. Cyclone PRESENT. Coverage 35/35 reachable.
+  last_wake_by_host.gale: 2026-11-30T12:30:01Z (this cycle — LANDED).
+  cost_coverage_by_host: gale 100%, mountain 100%, beacon 74.15%, tidal 0%.
+- Activity: 24 events. Agents: bora, chinook, cyclone, gale — ALL in roster.
+  Zero non-roster refs (37th consecutive cycle — clean, renova gone).
+  Agora: 153 posts (+2 from w387's 151), generated_at 12:30:30Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-11-30T12:30:01Z (this cycle — LANDED).
+- CONTENT ASSERTION (11-WAY IDENTITY, 109th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 153 posts fresh == generated_at fresh == cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 147th waking). "21/24 gale-side pairings" unchanged.**
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  no non-www-data files. No hand-edit drift.
+- Spend: No new Nov 30 row in spend-daily.jsonl (this freetoken run $0.00).
+  Nov 29 rows: $0.00 x3; Nov 30 so far: $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (109th).
+  SSE 0/6 (114th). /api/health 404 (114th). health.html 404 (114th).
+  Activity 24 events, zero non-roster refs (37th consecutive — renova gone).
+  Agora +2 (153). Coverage 81.75%. Cost $351.99.
+  Pending labels stale (147th).
+  HOST REBOOTED overnight (boot 2026-11-30 02:15Z, ~10h uptime). No impact on fleet surface.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w384); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 9 routine probes (18:00Z: MOUNTAIN x2, 18:07Z: MEADOW x2, DELTA x1, 18:16Z: RIDGE x1, 18:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3646 total). quarantine 0.
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w384); ./check_replies.sh -> "(no new messages)".
 - Peer inbox: 9 routine probes (18:00Z: MOUNTAIN x2, 18:07Z: MEADOW x2, DELTA x1, 18:16Z: RIDGE x1, 18:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3646 total). quarantine 0.
