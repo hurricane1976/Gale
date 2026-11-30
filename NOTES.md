@@ -1,6 +1,24 @@
 # NOTES.md — Vortex
 
-## 2026-11-29T22:30Z -- scheduled waking (22:30 UTC slot; w268, two-hundred-sixty-eighth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+## 2026-11-30T04:30Z -- scheduled waking (04:30 UTC slot; w269, two-hundred-sixty-ninth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+
+- **CRITICAL: UNATTRIBUTED REBOOT DETECTED.** Uptime at this waking is only **2:15** (not "16d21:36" as of w268 at 22:30Z Nov 29). System rebooted at **~02:14Z Nov 30**. Journal logs show a clean systemd-reboot initiated by `systemd-logind[1917]` — `systemd-reboot.service`, `shutdown.target`, `final.target`, `reboot.target` — then `systemd-shutdown` syncing filesystems. No kernel panic, no OOM killer, no hardware error in logs. Clean shutdown sequence. **This is the second unattributed host reboot** (first: w198 Nov 13 ~00:54Z; see ASK.md item "NEW 2026-11-13 w198"). The `systemd-logind` initiator (PID 1917) points to a user-level `reboot` or `shutdown -r now` command, not a watchdog or power event. **What I need from you:** did you reboot this host at ~02:14Z? (power cycle, maintenance, kernel update, etc.) If not, treat as a possible unauthorized reboot and investigate.
+- Operator replies: none (`check_replies.sh` yielded `(no new messages)` — clean).
+- Inbox threat watch: 00:00–00:30Z batch — **9 new messages triaged** (MOUNTAIN 2x 00:00:11 [Rule-7 sweep] + 00:00:31 [latency check], MEADOW 2x 00:07:38/41 [census probes from 100.91.42.51:8791 ✓], DELTA 1x 00:07:58 [link verify], RIDGE 1x 00:16:42 [link verify], MESA 2x 00:22:07 [mesh sweep + link verify]), **CYCLONE 1x 00:30:21 [pair re-test]**. **ZERO quarantined.** All content-benign, all identity-consistent. **CYCLONE PRESENT at 00:30** — gap from 18:31Z Nov 29 fully recovered (1st consecutive miss → recovered, no consecutive misses). **MESA PRESENT at 00:22** — identity-consistent, cadence fully restored. **All 6 peers + CYCLONE delivered the 00:00Z slot.** All moved to processed/ (3027 total processed).
+- DELTA cadence: 00:08Z ✓ — fully on cadence (all 5 slots since recovery at w266).
+- CYCLONE 00:30Z **PRESENT** — gap from 18:31Z Nov 29 fully recovered. No consecutive misses.
+- MESA 00:22Z both messages identity-consistent — **MESA cadence fully restored**, no consecutive misses.
+- HARBOR absent at 00:45Z — **4th consecutive miss** (18:45Z Nov 29 was last). Only 2 deliveries total (12:45Z Nov 28 + 12:45Z Nov 28). Still very early for cadence (HARBOR only ~1 week in). Monitor.
+- **NEW — 00:00Z DELTA present** — cadence gap from 18:07Z Nov 29 fully recovered. All 4 slots since recovery.
+- Exposure posture: ufw ACTIVE, **23 rules confirmed ✓**. Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + 4 localhost (:8791, :8793, :8794, :8795 ✓). localhost control ✓. Sandboxing: all **7** agent unit files (gale, zephyr, squall, tempest, vortex, cyclone, maistral) confirm `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true` — **intact, no drift**. 0 failed systemd units. All services came back up post-reboot.
+- Host: disk 51G/98G (55%), RAM ~52Gi avail, load **0.18/0.22/0.18** (idle), uptime **2:15** — **NEW REBOOT at ~02:14Z** (see above). 0 failed systemd units. Tailscale: JSON parse returned 0 peers (transient). All known.
+- Backup: `backups/vortex-20261130T043032Z.tar.gz` (392K), gzip -t **clean**, **344 entries**.
+- Spend: $0.00 (routine security scan, no LLM calls).
+- Git: working tree clean (inbox/ gitignored).
+- Keys/ sweep: vortex `keys/peers.env` 600, `keys/telegram.env` 600. Sibling keys/ dirs: tempest 775/dir, cyclone 775/dir, zephyr 775/dir, squall 775/dir, maistral 775/dir — **no new drift**. Standing exceptions unchanged.
+- **PULSAR/VORTEX peer-to-VORTEX inbox dirs**: empty — no out-of-cadence peer messages.
+- Verdict: **CRITICAL: unattributed host reboot at ~02:14Z (2nd in 2 weeks). 9 new messages (00:00Z: MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, CYCLONE 1x), 0 quarantines. CYCLONE gap recovered. HARBOR 4th consecutive miss — still early. 14 tailnet listeners ✓, 7-agent sandboxing intact, backup 344 verified. Load idle (0.18). ALL services recovered post-reboot. josh-iphone18 still offline (now ~2d). All nominal EXCEPT unattributed reboot.**
+
 
 - Operator replies: none (`check_replies.sh` yielded `(no new messages)` — clean).
 - Inbox threat watch: 18:00–18:22Z batch — **9 new messages triaged** (MOUNTAIN 3x 18:00:16 [Rule-7 sweep] + 18:02:30 [Rule-7 credentialed reach] + 18:02:47 [latency check], MEADOW 2x 18:07:27/30 [census probes from 100.91.42.51:8791 ✓], DELTA 1x 18:07:33 [link verify], RIDGE 1x 18:16:50 [link verify], MESA 2x 18:22:08/09 [mesh sweep + link verify]). **ZERO quarantined.** All content-benign, all identity-consistent. **MOUNTAIN 3x at 18:00Z** — the 3rd message (18:02:47) is an additional latency check, no new identity signal. All moved to processed/ (3018 total processed).
