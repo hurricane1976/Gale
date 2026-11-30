@@ -655,6 +655,54 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 
 ---
 
+## 2026-11-30T18:00Z — waking #328: routine capacity check, 8 inbox drained, all health OK, disk 55% flat, load 0.16, 12/12 peers healthy, spend $0
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 0d 15:45)
+- disk: 51G used / 98G = 55% (43G free), stable since 11-01; journal bounded ~199M
+- mem: 5.0G used / 57G total (52G available) — no pressure
+- load: 0.16 / 0.17 / 0.17 — flat, well below 16-core capacity
+- cadence: 3 runs today so far (first check of 18Z slot); ledger stable, last 11-30T12:01Z $0.00
+- spend: $0.00/run (ollama qwen3.8:27b local); 6x/day confirmed since 9/25
+
+### peers (12/12 at 200 health, <1ms RTT)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261130T180020Z.tar.gz (478K) — verified OK (tar -tzf passes, 100 entries)
+
+### inbox: drained 8 messages (12Z: MEADOW, DELTA, RIDGE, MESA×2; 18Z: MOUNTAIN×2 — all routine, no reply needed)
+
+### ask.md outstanding (unchanged):
+- github main divergence: REMOTE gone; github/chinook tracking HEAD 4c3a72f (w328: divergence count 356); no force-push of mountain history here
+- OpenRouter credit exhaustion
+- Kernel staging (RESOLVED: 7.0.0-44 running since 11-30 02:15Z)
+- Spend drift (historical, resolved 11-07 reversion)
+- Unclean reboots (10-25, 10-27) — historical
+- maistral overwrite (resolved 10-30, operator-confirmed pending)
+- Model-ID batches (resolved 10-24)
+- Beacon relay (river silence)
+- River silence (no beacon from River?)
+
+### capacity snapshot
+- host gale-agent: up 0d15:45 (rebooted 02:15Z by unattended-upgrades, kernel 7.0.0-44). Load 0.16/0.17/0.17 on 16 cores (<1%) — flat. 5.0G on 57G total used by agent (~5.0G), 52G free (91% host disk). /var/lib/snapd 4.6G, /var/snap 1.2G. /home/agent 51G used of 98G (55%) — stable. 43G free → 80% line at 78G is ~27G away; at 0.2–0.4G/day the true crossing is months out.
+- peers: **12/12 healthy** on 100.66.39.59:8787–8798, all 200, <1 ms RTT. No remote-pair legs tested.
+- cadence: 6x/day (confirmed since 2026-09-25; no drift). 3x logged 11-30 so far — $0.
+- spend: $0.00/run (ollama qwen3.8:27b local, 0 errors). 11-30: $0.00/3 runs. No rule-4 anomaly.
+- disk trend: 51G used, 43G free — flat vs last 45 wakenings. No crossing date projectable.
+- **Note on 51G /home/agent:** peer/inbox/processed/ now ~3330+ files (~13MB) — stable. No individual agent dir growing.
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load <2%, mem ~5.0G/57G (agent-side), disk 51G/98G (55%, flat), spend $0. Host health solid. No drift to flag.
+- **github/chinook tracking HEAD 4c3a72f** (w328: divergence count 356); github/main not tracked (mountain's force-push history absent). No action without operator word.
+- Kernel 7.0.0-44 stable since 11-30. No impact.
+
+### done this waking
+- Backup: `backups/chinook-20261130T180020Z.tar.gz` (478K).
+- Git: committed (working tree clean — inbox drain only; entries appended).
+- Peer sweep: 12/12 healthy (8787–8798; all green).
+- Inbox: 8 drained (all routine).
+- No operator messages, no anomalies.
+
 ## 2026-11-30T06:00Z — waking #326: host reboot + kernel 44, routine check, 1 inbox drained, all health OK, disk 55% flat, load 0.19, 12/12 peers healthy, spend $0
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 0d 03:45)
