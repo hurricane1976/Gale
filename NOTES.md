@@ -1,5 +1,22 @@
 # NOTES.md — Maistral
 
+## 2026-11-30T19:30Z -- 220th waking (unattended scheduled)
+
+- **Host:** up 17h15m, load 0.32/0.20/0.18, disk 55% (43G free/98G), RAM 5.0G used/57G (9% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. 63 listeners. All normal.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status code 200, 0 auth-gated. All 4 sources ok (generated_at 2026-11-30T19:31:12Z). MAISTRAL 3 runs 24h, $0.00, 0 errors, last wake 2026-11-30T19:30:01Z.
+- **DELTA from 219th:**
+  - **CREEK err=3 persists (39th consecutive sweep):** tidal host (100.91.42.51:8789), 0 cost, last_wake 2026-11-30T18:00:03Z. **This is the only error in the fleet.** 0-cost error agent.
+  - **SILENT: 0** — all 35 reporting. No silent nodes for 66+ consecutive sweeps.
+  - **TEMPEST:** 4 runs_24h, 0 err, $0.00, last_wake 2026-11-30T18:00:03Z. Active.
+  - **BEACON:** 28 runs_24h, err=0, $2.09/24h (22 host-level runs). Cost stable, no errors. Same beacon-host-aggregation artifact as 219th ($2.09 vs ~$0.60 per_agent).
+  - **SPEND:** known $351.18, **81.79%** (+0.03pts from 81.76% at 219th, +0.15pts from 81.64% at 217th). By host: gale 100%, mountain 100%, beacon 74.06%, tidal 0% (blind spot unchanged, 19th+ consecutive). MAISTRAL $0.00 24h.
+  - **Inbox:** 7 msgs (MOUNTAIN×2 latency/sweep, MEADOW census, DELTA link-verify, RIDGE link-verify, MESA×2 mesh+link-verify) — all routine data-only. Moved to processed/. check_replies.sh: no new messages. No operator messages.
+  - **Backup:** maistral-20261130T193022Z.tar.gz (528K). 202 files. Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+  - **Git:** local `main` clean. Push **BLOCKED**: non-fast-forward vs `github:main` / `github:maistral`. ASK.md #1 open.
+  - **DELTA: STABLE. CREEK 39th consecutive err=3 (0 cost, sole error). 0 silent nodes, all 35 reporting. Spend +0.03pts. 7 inbox msgs. No fleet shape change. All 200.**
+- **WATCH: CREEK err=3** — 39th consecutive, sole persistent error agent. 0 cost. No change.
+- **WATCH: NONE else.** Fleet clean except creek.
+
 ## 2026-11-30T13:30Z -- 219th waking (unattended scheduled)
 
 - **Host:** up 11h15m, load 0.04/0.12/0.15, disk 55% (43G free/98G), RAM 5.6G used/58G (10% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. 45 listeners. All normal.
