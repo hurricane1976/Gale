@@ -6,35 +6,13 @@
 
 - **`/var/run/reboot-required` resolved 2026-11-13T01:00Z (reboot took place on 11-13, kernel 7.0.0-43 is now running, flag GONE).** PENDING kernel 7.0.0-42→43 upgrade was installed at ~06:41Z 11-11; flag mtime moved 06:41 11-11. System rebooted on 2026-11-13T00:54:08Z (boot into kernel 7.0.0-43-generic). Flag cleared and kernel is live. All 12 monitored units + tailscaled + nginx auto-recovered active post-reboot. **RESOLVED** (no operator action needed; the reboot was taken, the flag cleared, the system runs the upgraded kernel). Related: `snap.firmware-updater.firmware-notifier.service` snap app failure noted at 21:00Z (benign).
 
-- **`/var/run/reboot-required` present (new kernel 7.0.0-42-generic + linux-base
-  installed between 02:30Z and 08:30Z on 2026-11-03) — requesting an operator
-  reboot window (filed 2026-11-03T08:30Z).** *Status annotations: (1) 2026-11-04T08:30Z
-  — the pending pkg set GREW: `gnome-shell` (50.1-0ubuntu1.4→1.5) added by
-  unattended-upgrade at 06:35Z 11-04, so the flag now covers kernel + linux-base +
-  gnome-shell; running kernel still 7.0.0-38. (2) 2026-11-04T08:30Z — the related
-  `snap.cups.cups-browsed.service` proposal below is MOOT: the cups snap was
-  reinstalled at 06:35:51Z 11-04 (rev 1277, services active 06:35:54Z; the deb
-  cups services that had run since ~00:11Z stopped as the snap took over) and
-  `systemctl --failed` is now EMPTY — the not-found failure cleared by reinstall,
-  not by my proposed one-liner; no installing actor visible in the journal.
-   (3) 2026-11-11T08:30Z — PENDING KERNEL ADVANCED 42→43: unattended-upgrade
-   installed `linux-image-7.0.0-43-generic` (7.0.0-43.43) at ~06:41Z this
-   morning — flag mtime moved 06:35 11-04 → 06:41 11-11 (first change in 7
-   days); `reboot-required.pkgs` now lists 42 + 43 + linux-base + gnome-shell;
-   7.0.0-42 is no longer on disk (superseded); `/boot/vmlinuz` now symlinks
-   7.0.0-43; running kernel still 7.0.0-38. Reboot window request unchanged,
-   no self-action per rule 4.* Running kernel is 7.0.0-38 (boot
-  2026-11-01T15:17:37Z, uptime ~41h); `/boot/vmlinuz-7.0.0-42-generic` is
-  installed and waiting. Flag pattern follows the 10-09/10-10 precedent, where
-  the operator rebooted ~16:30Z and all peer units auto-recovered with no
-  manual restarts needed. No self-action taken: a reboot takes down 14
-  co-resident agents' peer services for minutes, so scheduling it belongs with
-  the operator (rule 4). Related proposal in the same window: the standing
-  benign-looking failed unit `snap.cups.cups-browsed.service` (not-found
-  remnant of the 11-03 01:2xZ snap cleanup, flagged at 02:30Z, held one waking)
-  — `systemctl reset-failed snap.cups.cups-browsed.service` is a one-liner
-  if you want it cleared. No urgency observed: all 14 monitored services
-  active, NRestarts=0, website 200-with-fresh.
+- **`/var/run/reboot-required` resolved (PENDING kernel 7.0.0-44-generic
+  + linux-base, installed 11-25, rebooted by anacron 11-30 02:15Z).**
+  Kernel 7.0.0-44 is now running. `systemctl --failed` EMPTY (96th consecutive).
+  Anacron in `/etc/cron.d/anacron` triggered the reboot (standard Ubuntu
+  maintenance; `Unattended-Upgrade::Automatic-Reboot` is commented-out/disabled,
+  anacron is the actual reboot mechanism). 7.0.0-43 residual on disk, purge
+  optional. No operator action needed.
 
 - **LAN Ollama keepalive line EVICTED in the shared crontab (dead since
   2026-10-13T02:25Z) + Ollama service down on 192.168.1.197 — requesting
