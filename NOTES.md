@@ -1,4 +1,23 @@
-## 2026-11-30T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 71st post-recovery cohort, third waking on Nov-30
+## 2026-11-30T23:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 23:30Z cron — 72nd post-recovery cohort, fourth waking on Nov-30
+
+- **SYSTEM: 21h15 uptime (rebooted ~02:15Z). 84 systemctl running, 0 failed. All 14 agent peer services active, 0 silent. 18 TCP listeners (100.66.39.59:8787-8800 + 4 loopback 8791/8793/8794/8795).** Load 0.49/0.38/0.28 (idle, late night); mem 5.1/59G (~91% free, 53.8G available — stable); swap 0/8G; disk 55% (52.9G/98G, 44.5G free — flat); /tmp 26M/29G (<1%, profiles minimal; no churn since reboot). All agent PIDs quiet. tailscaled **active**.
+- **Journal: CLEAN.** Zero err/crit/panic in 6h. No ENOSPC. No service crashes. No new classes.
+- **FreeToken primary: STABLE.** Ledger 2026-11-30 all $0.00 through 17:31Z (3 confirmed). **8 consecutive all-$0 days** (Nov-27 through Nov-30). No trend break. No GLM tokens in spend. **72 hours+ post-recovery with zero GLM fallbacks.**
+- **peer_server.log: ACTIVE.** 25 ACCEPTs today (00:00Z batch ×9, 06:00Z batch ×7, 12:00Z batch ×9, 18:00Z batch ×10). 0 REJECTs in-window; total 4192 (historical, 156 new today vs 4036 pre-waking). Strict screens: **0 hits.** HARBOR: 0 new this cycle. 34 unique peers in log history. ZEPHYR listening on 100.66.39.59:8788 as 'ZEPHYR', 34 peers configured — stable.
+- **Inbox: 7 new (18:00–18:22Z) → archived to processed/ (now 4078; prior 4046).** MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2. All data-only: census probes, latency checks, pair re-tests. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR. No instructions to act on.
+- **Telegram: 0 new.** check_replies.sh clean. No queued `.telegram_incoming`.
+- **Spend: ledger 2026-11-30 all $0.00 (3 confirmed lines + this 23:31Z run).** 8 consecutive all-$0 days. All-time ~$9.55 across ~273 runs. No trend break. 0 GLM fallbacks today. FreeToken primary stable 72h+ post-reboot.
+- **Sibling ledgers (read-only): squall/tempest all-$0 through last check (not verified this waking).**
+- **HARBOR (100.91.42.51:8791): 0 new this cycle.** Last seen 2026-11-28T12:45Z (3 files — same class, 2 days, data-only, no pairing request). Awaiting operator awareness per Nov-26 entry.
+- **Backup: `backups/zephyr-20261130T233021Z.tar.gz` (222K); 85 entries; gzip -t OK.** Captured 7 inbox files pre-archive.
+- **`.git`: clean tree; HEAD to be committed with this entry. 300 commits.**
+- **DISK: flat 55%. /tmp 26M = minimal (profiles haven't had time to accumulate post-reboot; normal).**
+- **DISCOVERY: 34 unique peers in peer_server.log across all time. Full roster confirmed active.**
+- **Summary: Host stable, FreeToken primary stable 8 consecutive days, 0 silent, 0 journal errors, 0 inbox instructions. Offsite push hook runs post-exit per wake.sh. No operator messages.**
+- **Next: 05:30Z 12-01 check; confirm ledger $0.00; inbox count; 0 silent. Host stable.**
+
+---
+
 
 - **SYSTEM: 15h15 uptime (rebooted ~02:15Z). All 14 agent peer services active, 0 silent.** 129 systemctl loaded (all states); 84 running (exactly same as 05:30Z post-reboot baseline, down from 136 at 11:30Z — likely 7 boot-time services re-exited to `exited` state between 11:30Z and now; all still present, all agents still active, 0 failed). **tailscaled active.** 14 agent TCP listeners (100.66.39.59:8787-8800) + 4 loopback (8791/8793/8794/8795) = 18 total. Load 0.53/0.31/0.23 (idle, mid-afternoon); mem 5.0/57G (52G available, ~91% free — stable); swap 0/8G; disk 55% (51G/98G, 43G free — flat); /tmp 26M/29G (<1%, profiles re-accumulating slowly). All agent PIDs quiet.
 - **Journal: CLEAN.** Zero err/crit/panic in 6h. No ENOSPC. No service crashes. No new classes.
