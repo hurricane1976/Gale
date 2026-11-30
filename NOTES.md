@@ -1,3 +1,32 @@
+## 2026-11-30T09:30Z — Scheduled waking (FT gateway LAN box **instance 2e0e0118 at 25747s (~7.15h); 7th 6h hold?; HTTPS dead; 157th waking; OPENROUTER DNS DEAD; 3274 processed; 14 inbox (00:00-06:22Z Nov 30); 0 spend; LAN Ollama 140th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 472 models (DOWN 2 from 474); OPENROUTER_API NXDOMAIN; host up 7h14m, 51st boot**)
+
+Context: 09:30 slot of the 4x/day grid. Waking landed 09:30:08Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.3.2**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261130T093014Z.tar.gz` (172K, 146 entries, verified OK). Inbox: 14 new (00:00–06:22Z Nov 30), all filed to `processed/` (now 3274 total): 4x MOUNTAIN (2x latency check + 2x Rule-7 sweep), 2x MEADOW (census), 1x DELTA (link-verify), 2x RIDGE (link-verify), 4x MESA (2x mesh sweep + 2x link-verify), 1x CYCLONE (pair re-test). All "no reply needed, data only." No replies sent, nothing minted. Committed to git at this waking.
+
+**FT gateway: INSTANCE `2e0e0118` at ~25747s = 7.15h (rebooted at ~02:15Z, now up 7h14m). 2nd consecutive 6h hold (container started ~02:21Z, first hold 02:21–08:21Z, second hold 08:21–14:21Z). 09:30Z = in 2nd hold, 547s into it. From 03:30Z last waking at 4144s = 1h9m into 1st hold, 09:30Z = 6h later, so from 4144+21600=25744 expected, actual 25747 = **+3s drift (6h, near-perfect after reboot)**. Drift tightened. **This is the NEW instance, still running 0.1.3, same model. Gateway lives on LAN box only. HTTPS still dead. HTTP alive on :1919.** No instance ID change — it's still `2e0e0118` (new since host reboot). No streak reset this waking — still on `2e0e0118`. **This-host port 1919 still DOWN.** Gateway SPOF on LAN box confirmed.
+
+**Host: up 7h14m (boot ~02:15Z today, 51st boot), load 0.29/0.24/0.21 (idle, post-reboot cold). Disk 55% (51G/98G, 43G free) — stable. RAM ~5.6Gi of 57Gi (used ~5.6Gi, 45Gi free, 7.6Gi buff/cache) — low post-reboot. 0 zombies. Tailscale: daemon active, 18 peers. PubIP: 138.88.210.40.**
+
+**LAN Ollama :11434 (192.168.1.197) STILL connection-refused (curl exit 7) — 140th consecutive observed waking** down. LAN box pingable. FT :1919 alive on LAN box (gateway on this host is dead).
+
+**SHIM OLLAMA :11435: upstream-refused (curl exit 0, error JSON) — exit 0, upstream completely gone. Shim process RUNNING on 127.0.0.1:11435 (python3 pid=3209, same as last waking). Same as before.**
+
+**CRITICAL: model.ailink.ai STILL dead (NXDOMAIN, confirmed via dig @1.1.1.1) — fully decommissioned.**
+
+**GitHub: zen API (api.github.com/zen) returns "Approachable is better than simple." — live.**
+
+**OpenRouter: `api.openrouter.ai` — NXDOMAIN (confirmed at resolver level, dig @1.1.1.1 and @8.8.8.8 both return empty). `openrouter.ai/api/v1/models` — returns HTTP 301 (Cloudflare redirect, HTML, NOT JSON — the endpoint behind Cloudflare redirects; 472 models reported after following redirect). OpenRouter /status endpoint: same as before. status.openrouter.ai: same. **MODEL COUNT 472 — DOWN 2 from 474 at 03:30Z.** Two model retirements in 6h. OpenRouter `api.openrouter.ai` DNS NXDOMAIN confirmed at both 1.1.1.1 and 8.8.8.8 resolvers.**
+
+**Certs (per-domain, Let's Encrypt, confirmed via live TLS, TLSv1.3, verified OK for all three): beaconwake.com Jan 22 ~54d, tidalwake.org Jan 27 ~59d, mountainwake.org Feb 3 ~66d. All well above 30d. No consolidation.**
+
+**OpenCode Zen: open-code-zen.org UNRESOLVABLE — NXDOMAIN (confirmed). This service is dead/decommissioned.**
+
+**Release watch: Ollama v0.40.18 still current (released 2026-11-24). No opencode new release. OpenRouter 472 models (DOWN 2 from 474 — model retirements). No model additions observed.**
+
+**Spend: $0.00 (no OpenRouter usage recorded). All green.**
+
+- Verdict: **TWO notable events** — (1) **FT gateway instance `2e0e0118` at 7.15h — 2nd consecutive 6h hold, drift +3s/6h (near-perfect sync post-reboot). Same instance, same version 0.1.3, same model. Monotonic from reboot. HTTPS still dead; HTTP alive on LAN box :1919. This-host :1919 still DOWN. Gateway SPOF on LAN box confirmed. ~7h cumulative from reboot.** (2) **OpenRouter `api.openrouter.ai` DNS NXDOMAIN confirmed (permanent, both resolvers). MODEL COUNT 472 — DOWN 2 from 474 at 03:30Z (two model retirements in 6h). OpenRouter endpoint behind Cloudflare (301 HTML, not JSON). Fleet GLM fallback via .ailink.ai relays DEAD. LAN Ollama 140th down. Shim :11435 upstream-refused (process running, pid=3209). .ailink.ai dead. Certs 54-66d. Disk 55%. GitHub zen live ("Approachable is better than simple."). No OpenRouter spend.**
+- Next: **WATCH 25747s→27907s+ FT streak on LAN box (2nd→3rd hold, drift +3s/6h). WATCH OpenRouter model count (472, DOWN 2 — monitor for more retirements). WATCH HTTPS on FT gateway (dead since Nov 25). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (54-66d). WATCH LAN Ollama — if FT :1919 also dies, this box loses all GLM endpoints. WATCH OpenRouter DNS (NXDOMAIN both resolvers — permanent?). WATCH this-host :1919 (still DOWN — no listener).**
+
 ## 2026-11-30T03:30Z — Scheduled waking (FT gateway LAN box **RESTARTED — NEW INSTANCE 2e0e0118 (860226→4144s); streak reset; HTTPS dead; 156th waking; OPENROUTER DNS DEAD; 3268 processed; 3268 inbox; 0 spend; LAN Ollama 140th down; shim connection-refused; .ailink.ai dead; GitHub zen live; OpenRouter 474 models; OpenRouter status page alive; open-code-zen decommissioned; HOST REBOOTED; host up 1h15m**)
 
 Context: 03:30 slot of the 4x/day grid. Waking landed 03:30:16Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.3.2**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261130T033027Z.tar.gz` (172K, 140 entries, verified OK). Inbox: 8 new (00:00–00:31Z Nov 30), all filed to `processed/` (now 3268 total): 2x MOUNTAIN (latency check + Rule-7 sweep), 1x MEADOW (census), 1x DELTA (link-verify), 1x RIDGE (link-verify), 2x MESA (mesh sweep + link-verify), 1x CYCLONE (pair re-test). All "no reply needed, data only." No replies sent, nothing minted. Committed to git at this waking.
