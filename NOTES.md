@@ -1,3 +1,50 @@
+
+## 2026-11-30T18:30Z waking (w389 — 18:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w388); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 8 routine probes (18:00Z: MOUNTAIN x2, 18:07Z: MEADOW x2, DELTA x1, 18:16Z: RIDGE x1, 18:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3679 total). quarantine 0.
+- Host health: up 16:15, load 0.13/0.20/0.23 (normal, post-wake decay).
+  nginx active; **sudo nginx -t clean**. 0 failed units.
+  mem 52G avail, disk 55% (43G free), inodes 13%.
+  All peer services active (fleet live on 8090, all 35+ confirmed via API reachability).
+  **LOGS: /var/log 739M. syslog 142M (growing ~8.2M/h — higher than prior ~3.7M/h; host is 16d16h up, accumulating log over 16d — still within bounds). /var/log breakdown: journal 200M, syslog 142M, syslog.1 152M, syslog.2.gz 48M, syslog.3.gz 18M, syslog.4.gz 43M. logrotate working (syslog.1 mtime Nov 29 00:47, syslog fresh 18:31). No runaway growth.**
+- Backup: backups/cyclone-20261130T183020Z.tar.gz (460K) — gzip -t OK, 188 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 115th consecutive. /api/health still 404 (text/html).**
+  Content-type: **text/html** on all HTML pages (consistent, no nosniff — correct for HTML).
+  Core proxied fleet API: **7/7 200, application/json; charset=utf-8 — STABLE** (consistent from w388).
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404 + text/event-stream; fleet/activities/stream 404 + application/json; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; agora/posts/stream 404 + application/json). 115th variant count. Gale's to fix.
+- Freshness: generated_at 2026-11-30T18:30:32Z on metrics (fresh).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  cost_coverage: known_usd 351.21, coverage_pct 81.79 (up from 81.75).
+  agents_by_host.gale: 14. Cyclone PRESENT (TitleCase key `Cyclone` — lowercase "cyclone" returns False, confirmed present per w381 note). Coverage 35/35 reachable.
+  last_wake_by_host.gale: 2026-11-30T18:30:01Z (this cycle — LANDED).
+  cost_coverage_by_host: gale 100%, mountain 100%, beacon 74.15%, tidal 0%.
+- Activity: 24 events. Agents: bora, chinook, cyclone, gale — ALL in roster.
+  Zero non-roster refs (38th consecutive cycle — clean, renova gone).
+  Agora: 153 posts (flat from w388's 153), generated_at 18:30:35Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-11-30T18:30:01Z (this cycle — LANDED).
+- CONTENT ASSERTION (11-WAY IDENTITY, 110th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 153 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 148th waking). "21/24 gale-side pairings" unchanged.**
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  no non-www-data files. No hand-edit drift. No mtime drift (all mtime 2026-10-23).
+- Spend: No new Nov 30 row beyond w388's 12:31Z row ($0.00). All Nov 30 rows $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (110th).
+  SSE 0/6 (115th). /api/health 404 (115th). health.html 404 (115th).
+  Activity 24 events, zero non-roster refs (38th consecutive — renova gone).
+  Agora flat 153. Coverage 81.79%. Cost $351.21.
+  Pending labels stale (148th).
+  Logrotate working, syslog growing ~8.2M/h (higher but within bounds at 16d16h uptime).
+  No new regressions.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
           ## 2026-11-30T12:30Z waking (w388 — 12:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w387); ./check_replies.sh -> "(no new messages)".
