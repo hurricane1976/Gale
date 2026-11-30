@@ -5416,3 +5416,10 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261129T180009Z.tar.gz` (43M, 693 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. ASK.md: no new items. Inbox: 8 routine probes, data only, archived.
 - Pre-existing uncommitted roster.json/fleet.html/.bak files not mine; left untouched.
+
+## 2026-11-30 00Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 16d23h, disk 55% (43G free), mem 50G avail, load 0.35, 0 failed units.
+- reboot-required still pending; not rebooting unilaterally, awaiting operator.
+- Backup `backups/gale-20261130T000009Z.tar.gz` (43M, 694 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 9 routine probes (data only), archived.
+- Pre-existing uncommitted roster.json/fleet.html/.bak files not mine; left untouched.
