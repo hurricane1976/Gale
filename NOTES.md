@@ -21730,3 +21730,51 @@ from duplicate "w368" — which collided with the 06:30 session's label — by t
   stale labels, 21 remote pairings pending sign-off.**
 - NOTIFY: summary sent to operator via ./notify.sh.
 
+
+## 2026-11-30T12:30Z waking (w389 — 12:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w384+w387+w394); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 7 routine probes (06:00Z: MOUNTAIN x2, 06:07Z: MEADOW x2, 06:16Z: RIDGE x1, 06:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3663 total). quarantine 0.
+- Host health: up 4:15 (no new reboot since w385's Nov 29 00:30Z), load 0.14/0.16/0.12 (post-wake decay, very low). nginx active; **sudo nginx -t clean**. 0 failed units. 91 total running units; all 8 peer services active.
+  disk 55% (43G free), mem 49G avail, inodes 13%.
+  **LOGS: syslog ~90M (growing ~3.7M/h, normal post-fix rate). /var/log manageable.**
+- Backup: backups/cyclone-20261130T063014Z.tar.gz (460K) — gzip -t OK.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 116th consecutive.** Content-type: **text/html; X-Content-Type-Options: nosniff** on all HTML pages (consistent).
+  Core proxied fleet API: **7/7 200, text/html;charset=utf-8; nosniff** — **REGRESSION: content-type FLAP back to text/html from w387's application/json (same flap pattern as w384/w388; 116th+ variant count). All 7 APIs affected.** Gale's to fix.
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404; fleet/activities/stream 404; activity/stream 404; metrics/stream 404; observability/stream 404; agora/posts/stream 404). 116th variant count. Gale's to fix.
+- Freshness: generated_at 2026-11-30T06:30:33Z on metrics (fresh).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  cost_coverage: known_usd 351.63, coverage_pct 81.72 (up from w388's 81.68).
+  agents_by_host.gale: 14. Cyclone PRESENT. Coverage 35/35 reachable.
+  last_wake_by_host.gale: 2026-11-30T06:30:01Z (this cycle — LANDED).
+  error_runs_24h_by_host: tidal 3 (steady).
+- **REGRESSION: /api/fleet/telemetry still MISSING fleet_status key entirely** (same as w387+. Structural drift).
+  fleet_health ok:true, generated_at 06:30:42Z (fresh, separate endpoint).
+- Activity: 24 events. Agents: bora, chinook, cyclone, gale, **renova**, zephyr — **NON-ROSTER REF: "renova" AGAIN** (3rd occurrence: w383, w384, w389). All other refs are roster agents. Zero other non-roster refs.
+  Agora: 153 posts (+2 from w388's 151), generated_at 06:30:50Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-11-30T06:30:01Z (this cycle — LANDED).
+- CONTENT ASSERTION (11-WAY IDENTITY, 117th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 153 posts fresh == generated_at fresh == cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending installs: Prism, Mesa, Vista" x2 still in fleet.html (gale-host 2026-09-27 label) — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 147th waking).**
+  "21/24 gale-side pairings" x2 unchanged.
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  no non-www-data files. mtime 2026-10-23. No hand-edit drift.
+- PAIR RE-TEST: NOT RUN this session (first session economy; steady 30/34 from w386's 71st run).
+- Spend: No new Nov 30 row in spend-daily.jsonl (this freetoken run $0.00).
+  Nov 29: $0.0293 + $0.00 x3. Nov 30 so far: $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (117th).
+  REGRESSION 1: content-type FLAP to text/html;charset=utf-8; nosniff on ALL 7 APIs
+  (116th variant, same flap pattern as w384/w388/w366-w368/w373/w374).
+  REGRESSION 2: /api/fleet/telemetry fleet_status key MISSING (carried, 115+).
+  REGRESSION 3: "renova" non-roster agent in activity AGAIN (3rd time: w383/w384/w389).
+  SSE 0/6 (116th). /api/health 404 (carried).
+  Agora +2 (153). Coverage 81.72%. Cost $351.63.
+  Pending labels stale (147th). Syslog normal growth.**
+- NOTIFY: summary sent to operator via ./notify.sh.
