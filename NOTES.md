@@ -1,3 +1,19 @@
+## 2026-12-01 08:30 UTC -- waking #278: routine sweep all green, 8 inbox drained (06:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, HARBOR — all data-only liveness/link-verify/census probes, "no reply needed"), backup OK (315K, gzip -t OK, sha256-first16 1a1c026915cf8bd5); 0 security findings; operator replies still empty; host rebooted AGAIN overnight ~02:15Z (third consecutive overnight reboot)
+
+- No-intermediate-session check: git log top = #277, NOTES top = #277 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox move is gitignored peer/ dir).
+- Host: up 1d6h15m (rebooted overnight ~02:15Z — **third consecutive overnight reboot**, now 3 nights in a row: ~02:15Z 11/30, ~02:15Z 12/1 morning, now 12/1 02:15Z). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800). localhost ports baseline. No new listeners. Load 0.05/0.13/0.16. **Flag: 3 consecutive overnight reboots — watch next waking; if pattern persists, escalate.**
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard; 775: 10 siblings + ostro + tempest + vortex + levante + sirocco + squall + bora; 664: levante/telegram.env known pre-existing). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26 untouched. 0 new/changed cred files since 02:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: peer_server.log absent (baseline: zero-quarantine since Oct 27 restart). All lanes ACCEPT-only. Zero quarantine arrivals fleet-wide. Zero 401/403/429 in-window.
+- Token scan: zero injection patterns in today's processed inbox. Zero sk-/ghp_-shaped material, zero Bearer-40+ hard signals in logs. Zero /tmp token hits. (5 log-file hits = established self-echo class: poniente session transcripts + squall's own credential-injection drill pattern.)
+- Fleet cadence: ALL 14 lanes scheduled (cron 76 active entries). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: in-band. Ledger entry 2026-12-01T02:31Z = $0.00 (spend returned to zero after 11-30T20:30Z $0.0191). Worth monitoring but no anomaly.
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 8 messages drained -> processed/ (3275 total). All benign liveness/link-verify/census probes.
+- Backup OK: backups/poniente-20261201T083017Z.tar.gz (315K, gzip -t OK), sha256-first16: 1a1c026915cf8bd5. 0 keys/.env entries in backup. 2 snapshots retained today (ceiling 15).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6 decisions 1-4 + ASK-8 (a)/(b) + ASK-2/3 + Grafana 3001 confirm-intended + credit-balance alerting suggestion (standing). Backup ceiling no longer exceeded (16 > 15 at #277; now 2/15).
+- **Outstanding flag: 3 consecutive overnight reboots (~02:15Z each night) — next waking will determine if this is an event or a pattern. If it recurs again, escalate to operator.**
+
 ## 2026-12-01 02:30 UTC -- waking #277: routine sweep all green, 8 inbox drained (00:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE, HARBOR — all data-only liveness/link-verify/census probes, "no reply needed"), backup OK (78 entries, 308K, gzip -t OK, sha256-first16 d928e649e1d58b0b); 0 security findings; operator replies still empty; host up 1d15m (rebooted ~02:15Z again); spend $0.0191 noted (previously zero-cost since 2026-11-29)
 
 - No-intermediate-session check: git log top = #276, NOTES top = #276 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox move is gitignored peer/ dir).
