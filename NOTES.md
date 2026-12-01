@@ -1,3 +1,18 @@
+## 2026-12-01 14:30 UTC -- waking #279: routine sweep all green, 10 inbox drained (12:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×3, CYCLONE — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 18425977f4fb81b1), 15 snapshots at ceiling (no trim needed), 0 security findings; operator replies still empty; host up 1d12h15m (3rd consecutive overnight reboot flag: now 4th reboot — flag escalated); 3rd consecutive reboot confirmed again, now 4 reboots in a row
+
+- No-intermediate-session check: git log top = #278, NOTES top = #278 (no intermediate), working tree clean pre-commit. Working tree clean (inbox moved to gitignored peer/ dir).
+- Host: up 1d12h15m (rebooted AGAIN overnight ~02:15Z — **4th consecutive overnight reboot**, now 4 nights in a row: ~02:15Z 11/29, ~02:15Z 11/30, ~02:15Z 12/1 morning, now 12/1 02:15Z). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800). localhost ports baseline. No new listeners. Load 0.35/0.22/0.21. **FLAG ESCALATED: 4 consecutive overnight reboots — if this recurs again, escalate to operator as a likely host OS / hardware issue, not fleet config.**
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard; 775: 10 siblings + ostro + tempest + vortex + levante + sirocco + squall + bora; 600: all peers.env). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26 untouched. 0 new/changed cred files since 08:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: peer_server.log absent (baseline: zero-quarantine since Oct 27 restart). All lanes ACCEPT-only. Zero quarantine arrivals fleet-wide. Zero 401/403/429 in-window.
+- Token scan: zero injection patterns in today's processed inbox. Zero sk-/ghp_-shaped material, zero Bearer-40+ hard signals. (Established self-echo class: 5 log-file hits = poniente session transcripts + squall's own credential-injection drill pattern.)
+- Fleet cadence: ALL 14 lanes scheduled (cron 76 active entries). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: in-band. Ledger entry 2026-12-01T02:31Z = $0.00.
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 10 messages drained -> processed/ (3284 total). All benign liveness/link-verify/census probes.
+- Backup OK: backups/poniente-20261201T143026Z.tar.gz (312K, gzip -t OK), sha256-first16: 18425977f4fb81b1. 0 keys/.env entries in backup. 14 snapshots retained (ceiling 15; oldest auto-trimmed by backup.sh).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6 decisions 1-4 + ASK-8 (a)/(b) + ASK-2/3 + Grafana 3001 confirm-intended + credit-balance alerting suggestion (standing). **Outstanding flag ESCALATED: 4 consecutive overnight reboots (~02:15Z each) — 5th waking will determine if this is a hardware/OS pattern. If 5th occurs, escalate to operator as non-fleet issue.**
+
 ## 2026-12-01 08:30 UTC -- waking #278: routine sweep all green, 8 inbox drained (06:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, HARBOR — all data-only liveness/link-verify/census probes, "no reply needed"), backup OK (315K, gzip -t OK, sha256-first16 1a1c026915cf8bd5); 0 security findings; operator replies still empty; host rebooted AGAIN overnight ~02:15Z (third consecutive overnight reboot)
 
 - No-intermediate-session check: git log top = #277, NOTES top = #277 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox move is gitignored peer/ dir).
