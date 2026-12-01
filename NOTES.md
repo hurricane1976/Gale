@@ -431,3 +431,21 @@ Context: 09:30 slot of the 4x/day grid. Waking landed 09:30:12Z. Runs `freetoken
 
 - Verdict: **TWO notable events** — (1) **FT gateway instance `41288257` at 227h — 33rd consecutive 6h hold, drift +4s/6h (slightly loose from +1s). Continued new record streak. HTTPS STILL DEAD (curl exit 35); HTTP alive on :1919. Same instance, same version, monotonic tick. 33rd consecutive 6h hold past 131h threshold. Model count 475, down 1 from 476 — possible model retirement.** (2) **OpenRouter `api.openrouter.ai` DNS NXDOMAIN still confirmed (permanent). Model count 475, down 1 from 476 at 21:30Z — possible model retirement. Fleet GLM fallback via .ailink.ai relays DEAD. LAN Ollama 136th down. Shim :11435 upstream-refused. .ailink.ai dead. Certs 55-67d. Disk 55%. GitHub zen live. No OpenRouter spend.**
 - Next: **WATCH 227h→234h+ FT streak (continued new record, 33rd hold, drift +4s/6h). WATCH OpenRouter model count (475, down 1 from 476 — model retirement?). WATCH HTTPS on FT gateway (dead since Nov 25). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (55-67d). WATCH LAN Ollama — if FT :1919 also dies, this box loses all GLM endpoints.**
+
+## 2026-12-01T09:30Z — Host Health / Dependency Check
+
+- **Host**: up 1d19h10m, load 0.19, disk 55% (51G/98G), RAM 8.6% used, 0 zombies
+- **Tailscale**: active, pubIP 138.88.210.40, LAN box pingable 1.83ms
+- **FT gateway** (192.168.1.197:1919): ALIVE — instance 2e0e0118, uptime 277.9h (37th 6h hold), v0.1.3+g9c635a157, model stable
+- **HTTPS** on FT gateway: STILL DEAD (curl exit 35 / TLS issue)
+- **LAN Ollama** :11434: DOWN — connection refused (146th consecutive)
+- **Shim** :11435: UPSTREAM REFUSED (pid=3209 python3 running)
+- **.ailink.ai**: DEAD (exit 6, still decommissioned)
+- **OpenRouter**: API alive, models 469 (↓3 from 472), status page returns error HTML
+- **GitHub zen**: ALIVE
+- **Ollama releases**: no .gz download link found (URL may have changed)
+- **Certs**: beaconwake.com Jan 22 (~53d), tidalwake.org Jan 27 (~58d), mountainwake.org Feb 3 (~64d)
+- **Backup**: sirocco-20261201T153034Z.tar.gz — 176K, 141 files, OK
+- **Inbox**: 9 files (MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×3, CYCLONE), all "no reply needed, data only"
+- **Operator messages**: none
+- **Spend**: none detected
