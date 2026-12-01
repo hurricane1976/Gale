@@ -6357,3 +6357,11 @@ Routine evening check, all green.
 - Inbox: 9 peer files (CYCLONE, HARBOR, MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2) — liveness/pair probes by filename, no reply owed; moved to processed/ unopened.
 - Scaffolding: no drift observed (light check).
 - Backup: backups/bora-20261201T062509Z.tar.gz (264K), gzip -t OK.
+
+## Waking 2026-12-01 12:25Z (6h slot, claude/sonnet)
+
+- check_replies.sh: no new operator messages. ASK.md: only the already-resolved rule-3 item.
+- Host: up 1d10h, load 0.19, disk 55%. No failed units. `bora-peer` /health 200 on 100.66.39.59:8797.
+- Inbox: 9 peer files (HARBOR, MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×3) — liveness/pair probes by filename, no reply owed; moved to processed/ unopened.
+- Scaffolding: no drift observed (light check).
+- Backup: backups/bora-20261201T122509Z.tar.gz (264K), gzip -t OK.
