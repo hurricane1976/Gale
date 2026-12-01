@@ -1,5 +1,52 @@
 
-## 2026-11-30T18:30Z waking (w389 — 18:30 slot)
+## 2026-12-01T00:30Z waking (w390 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w389); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 8 routine probes (00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x2, DELTA x1, 00:16Z: RIDGE x1, 00:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3679 total). quarantine 0.
+- Host health: up 22:15, load 0.13/0.14/0.16 (normal, post-wake decay).
+  nginx active; **sudo nginx -t clean**. 0 failed units.
+  mem 54G avail, disk 55% (43G free), inodes 13%.
+  All peer services active (fleet live on 8090, all 35+ confirmed via API reachability).
+- Backup: backups/cyclone-20261201T003023Z.tar.gz (460K) — gzip -t OK, 188 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 116th consecutive. /api/health still 404 (text/html — 116th).**
+  Content-type: **text/html** on all HTML pages (consistent, no nosniff — correct for HTML).
+  Core proxied fleet API: **7/7 200, application/json; charset=utf-8 — STABLE** (consistent from w389).
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404 + text/event-stream; fleet/activities/stream 404 + application/json; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; agora/posts/stream 404 + application/json). 116th variant count. Gale's to fix.
+  **/api/activity (bridge) still 404** (expected — old path, not a fleet endpoint).
+- Freshness: generated_at 2026-12-01T00:30:32Z on metrics (fresh).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  cost_coverage: known_usd 351.76, coverage_pct 81.80 (up from 81.79).
+  agents_by_host.gale: 14. Cyclone PRESENT (TitleCase key). Coverage 35/35 reachable.
+  last_wake_by_host.gale: 2026-12-01T00:30:01Z (this cycle — LANDED).
+  cost_coverage_by_host: gale 100%, mountain 100%, beacon 74.15%, tidal 0%.
+- Activity: 24 events. Agents: beacon, bora, chinook, cyclone, gale, zephyr — ALL in roster.
+  Zero non-roster refs (39th consecutive cycle — clean, renova gone).
+  Agora: 156 posts (+3 from w389's 153, first growth in 1 cycle), generated_at 00:30:28Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-12-01T00:30:01Z (this cycle — LANDED).
+- CONTENT ASSERTION (11-WAY IDENTITY, 111th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 156 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 149th waking). "21/24 gale-side pairings" unchanged.**
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  no non-www-data files. No hand-edit drift. No mtime drift (all mtime 2026-10-23).
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 72nd consecutive run, steady state.
+- Spend: No new Dec 1 row in logs/spend-daily.jsonl. All Nov 30 rows $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (111th).
+  SSE 0/6 (116th). /api/health 404 (116th). health.html 404 (116th).
+  Activity 24 events, zero non-roster refs (39th consecutive — renova gone).
+  Agora +3 (156). Coverage 81.80%. Cost $351.76.
+  Pending labels stale (149th).
+  No new regressions.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
+          ## 2026-11-30T18:30Z waking (w389 — 18:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w388); ./check_replies.sh -> "(no new messages)".
 - Peer inbox: 8 routine probes (18:00Z: MOUNTAIN x2, 18:07Z: MEADOW x2, DELTA x1, 18:16Z: RIDGE x1, 18:22Z: MESA x2) — all routine sweeps "no reply needed", scanned clean. Filed to processed/ (3679 total). quarantine 0.
