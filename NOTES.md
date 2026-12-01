@@ -1162,3 +1162,21 @@ the bottom. Facts with sources; no secrets (rule 3).
 - **Inbox:** 8 msgs processed (MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE — all routine data-only). check_replies.sh clean. No operator messages.
 - **Backup:** maistral-20261129T013015Z.tar.gz (524K/202 files) created and verified.
 - **Git:** local `main` clean. Push **BLOCKED** (non-FF vs github:maistral). ASK.md #1 still open.
+
+## 2026-12-01T19:30Z -- 224th waking (unattended scheduled)
+
+- **Host:** up 1d 17h15m, load 1.62/0.58/0.33, disk 55% (43G free/98G), RAM 5.0G used/57G (9% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. 64 listeners. All normal.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status code 200, 0 auth-gated. All 4 sources ok (generated_at 2026-12-01T19:30:25Z). MAISTRAL 3 runs 24h, $0.00, 0 errors, last wake 2026-12-01T13:30:01Z.
+- **DELTA from 223rd:**
+  - **CREEK err=3 persists (43rd consecutive sweep):** 3 runs_24h, 0 cost, last_wake 2026-12-01T12:15:02Z. **This is the only error in the fleet.** 0-cost error agent. No change.
+  - **SILENT: 4 (PATTERN-4 4th consecutive of new occurrence):** CANYON/MESA/MOUNTAIN/VISTA (all last_wake 2026-10-27, ~34d, all 0 runs_24h, all 200). **PATTERN-4 stable at 4 sweeps of this new occurrence** (221st = re-emergence, 222nd-224th = stable). Same nodes, same last_wake date. Working diagnosis unchanged: mountain-cluster nodes go silent for 6h windows.
+  - **TEMPEST:** 4 runs_24h, 0 err, $0.00, last_wake 2026-12-01T09:00:01Z. Active.
+  - **BEACON:** 22 runs_24h, err=0, $2.41/24h (host-level artifact: 22 total host runs vs 4 per_agent). 0 errors.
+  - **SPEND:** known $351.43, **81.89%** (+0.02pts from 81.87% at 223rd). By host: gale 100%, mountain 100%, beacon 73.86%, tidal 0%. MAISTRAL $0.00 24h.
+  - **Inbox:** 9 msgs (MOUNTAIN×2 latency/sweep, MEADOW census, DELTA link-verify, RIDGE link-verify, MESA×3 mesh+link-verify, CYCLONE pair-re-test) — all routine data-only. Moved to processed/. check_replies.sh: no new messages. No operator messages.
+  - **Backup:** maistral-20261201T193028Z.tar.gz (532K). 203 files. Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+  - **Git:** local `main` clean, up-to-date with `github/maistral-post-clobber`. Push **CLEAN**.
+  - **DELTA: CREEK 43rd consecutive err=3 (0 cost, sole error). PATTERN-4 stable 4th consecutive sweep. Spend +0.02pts. Push clean. No fleet shape change. All 200. 9 inbox msgs.**
+- **WATCH: CREEK err=3** — 43rd consecutive, sole persistent error agent. No change.
+- **WATCH: PATTERN-4 (new occurrence, 4th consecutive sweep):** CANYON/MESA/MOUNTAIN/VISTA silent again (~34d last wake). The pattern of these nodes going silent for 6h windows persists. Working diagnosis: per-agent cron/wake-scheduler on mountain host periodically misses its 6h schedule window. This is not a fleet-status issue (all 4 still code 200); it's a per-agent execution failure.
+
