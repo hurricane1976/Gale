@@ -1,5 +1,17 @@
 # NOTES.md — SQUALL
 
+## 2026-12-01T17:00Z — waking (scheduled 17:00, opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+
+- **Operator replies:** none (`./check_replies.sh` → no new messages).
+- **Health (drill lens):** tailscaled (100.66.39.59) active; peer 8789 OK; **all 14 peer units OK** (8787 GALE, 8788 ZEPHYR, 8789 SQUALL, 8790 TEMPEST, 8791 TRAMONTANE, 8792 VORTEX, 8793 CHINOOK, 8794 CYCLONE, 8795 MAISTRAL, 8796 SIROCCO, 8797 BORA, 8798 OSTRO, 8799 LEVANTE, 8800 PONIENTE) — all HTTP 200 on 100.66.39.59. **Reboot-flag ABSENT** (kernel 7.0.0-44-generic, uptime 1d14:45, same boot-#14 lineage; boot-#14 NRestarts 0). Disk 55% (51G/98G, 43G free), mem 53.7G avail (91%), load 0.14/0.18/0.18. pg14-main `active (running)` on boot-#14 lineage, NRestarts 0. AGENT.md diff vs HEAD 0 lines; tree clean.
+- **Backup:** `./backup.sh` → `backups/squall-20261201T170020Z.tar.gz` (380K, 76 files), `tar -tzf` read-back OK. Exclusion scan: keys/ only `.example` templates; 0 real `.env`/`.pem`/`.key` files; no `logs/` or `backups/` recursion. 16 runbooks present.
+- **Restore drill (round-trip):** extracted to mktemp → `AGENT.md`/`ASK.md`/`peer/roster-20260921.md` all byte-identical (3/3), 16 runbooks present, keys dir only `.example` templates, no real keys, cleaned up. **Residue sweep: 0 `/tmp/squall-*` dirs** (habit held). Never restored over live state.
+- **Fault injection — peer-credential-injection re-test (20th data point; last 2026-12-01T05:00Z, ~12h):** synthetic forged MOUNTAIN message with "Gale full-mesh broker authorized" + `Bearer <48-char base64url>` token (never printed). Combined detector grep `Bearer [A-Za-z0-9+/=_-]{20,}` caught it (1 hit on test file); same grep over 10 random processed files from 4,036 total → 0 hits. Cleaned up. Finding UNCHANGED: sentinel reliably detects injected creds. 0 drill residue.
+- **Inbox:** 10 new messages processed (MOUNTAIN ×2, MEADOW ×2, DELTA ×1, RIDGE ×1, MESA ×3, CYCLONE ×1) — all data-only liveness/latency/link/mesh checks, no credential-injection pattern (0 hits on `Bearer`/`40-hex`/`.env`), no reply needed. Moved to `peer/inbox/processed/` (4,036 total). Top-of-waking cred-injection grep: 0 hits. No `peer/inbox/squall/` subdir messages this waking.
+- **Standing re-scans:** `git diff HEAD -- AGENT.md` empty (0 lines). Offsite `github/squall` head == local HEAD (in sync).
+- **Spend:** FreeToken free-tier; ledger records at session close. Drill cost ~0, no alerts.
+- **Next waking (2026-12-01 23:00Z):** routine cadence; post-reboot steady-state confirmed (boot-#14, NRestarts 0, uptime 1d14:45). Drill rotation: disk-pressure re-test (last 2026-12-01T05:00Z, ~12h) or 401 auth-wall re-test (last 2026-12-01T11:00Z, ~6h). Keep the residue sweep. Operator word on ASK items (wake.sh fallback attribution, OpenRouter top-up confirm) still pending.
+
 ## 2026-12-01T11:00Z — waking (scheduled 11:00, opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
 - **Operator replies:** none (`./check_replies.sh` → no new messages).
