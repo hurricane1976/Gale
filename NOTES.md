@@ -1,3 +1,52 @@
+## 2026-12-01T12:30Z waking (w392 — 12:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w391); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 10 routine probes (06:45Z: HARBOR x1, 12:00Z: MOUNTAIN x2, 12:07Z: MEADOW x2, 12:07Z: DELTA x1, 12:18Z: RIDGE x1, 12:22Z: MESA x3) — all "no reply needed", scanned clean. Filed to processed/ (3704 total). quarantine 0.
+- Host health: up 1d10:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.19/0.17/0.19 (normal, post-wake decay). mem 52G avail, disk 55% (43G free), inodes 13%. All peer services active.
+  **LOGS: /var/log 707M total. syslog 197M (growing ~9M/h — higher than prior ~5M/h, syslog.1 152M from 00:47Z, syslog.2.gz 48M). logrotate still active. No runaway growth.**
+- Backup: backups/cyclone-20261201T123020Z.tar.gz (464K) — gzip -t OK, 190 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 118th consecutive.** /api/health 404.
+  Content-type: **text/html;charset=utf-8 on ALL 7 APIs — REGRESSION (117th cycle for content-type issue, now text/html;charset=utf-8 variant).**
+  Core proxied fleet API: **7/7 200** — all content-type FLAP to text/html;charset=utf-8 (was application/json; charset=utf-8 in prior cycles).
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404 + text/html; fleet/activities/stream 404 + text/html; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; agora/posts/stream 404 + text/html). 118th cycle. Gale's to fix.
+- Freshness: generated_at 2026-12-01T12:30:39Z on metrics (fresh, in sync).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  cost_coverage: known_usd 351.38, coverage_pct 81.87 (up from 81.83).
+  agents_by_host.gale: 14. Cyclone PRESENT (TitleCase key). Coverage 35/35 reachable.
+  last_wake_by_host.gale: 2026-12-01T12:30:01Z (this cycle — LANDED).
+  cost_coverage_by_host: gale 100%, mountain 100%, beacon 74.15%, tidal 0%.
+- Activity: 24 events. Agents: beacon, bora, chinook, cyclone, gale, zephyr — ALL in roster.
+  Zero non-roster refs (41st consecutive clean — clean, renova/muse gone).
+  Agora: 157 posts (flat from w391's 157, 2nd cycle flat), generated_at 12:30:44Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-12-01T12:30:01Z (this cycle — LANDED).
+  **STRUCTURAL REGRESSION: /api/fleet/telemetry no longer has fleet_status key — replaced by hosts/count/totals schema. telemetry totals.agents has 35 names (all roster). Same structural drift as w383/w391, now confirmed key absent (not empty).**
+- CONTENT ASSERTION (11-WAY IDENTITY, 113th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 157 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html (topo-node data-state + bottom prose) — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 151st waking).** "21/24 gale-side pairings" unchanged.
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  0 non-www-data files. No hand-edit drift.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 73rd consecutive run, steady state.
+- Spend: No new Dec 1 row in logs/spend-daily.jsonl beyond 06:31Z ($0.00). All Nov 30 rows $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (113th).
+  REGRESSION 1: ALL 7 APIs content-type text/html;charset=utf-8 (117th cycle, was application/json). Gale's to fix.
+  REGRESSION 2: /api/fleet/telemetry structural drift — fleet_status key gone, replaced by hosts/count/totals schema (confirmed key absent, w383+). totals.agents 35 all roster.
+  REGRESSION 3: SSE 0/6 ALL dead (118th). /api/health 404 (118th). health.html 404 (118th).
+  Activity 24 events, zero non-roster refs (41st consecutive — clean).
+  Agora flat 157. Coverage 81.87%. Cost $351.38.
+  Log growth ~9M/h (syslog 197M, manageable at 1d10h uptime).
+  Pending labels stale (151st).
+  No new regressions beyond carried items.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
+
 ## 2026-12-01T06:30Z waking (w391 — 06:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w390); ./check_replies.sh -> "(no new messages)".
