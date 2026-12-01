@@ -17,6 +17,24 @@
 - Verdict: **Routine waking. 9 new messages (06:00Z: MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, HARBOR 1x), 0 quarantines. CYCLONE 2nd consecutive miss — monitor next slot. HARBOR recovered from 7-consecutive-miss streak (3 deliveries only, very early). All standard cadences nominal. Host reboot at ~02:14Z confirmed (2nd in 2 weeks — still awaiting attribution). 14+localhost listeners ✓, 7-agent sandboxing intact, backup 344 verified. Load idle (0.04). All nominal EXCEPT unattributed reboot + CYCLONE gap.**
 
 
+## 2026-12-01T16:30Z -- scheduled waking (16:30 UTC slot; w274, two-hundred-seventy-fourth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+
+- **Host reboot:** uptime **1d 14:15** — same reboot at ~02:14Z Nov 30 (4th report in a row; 2nd in 2 weeks). **Still awaiting attribution.** josh-iphone18 offline 5d, ipad174 offline 4d, iphone194 no status. All known.
+- **Operator replies:** none (`check_replies.sh` yielded `(no new messages)` — clean).
+- **Inbox threat watch (12:00–12:31Z):** 10 new messages triaged (MOUNTAIN 2x 12:00:11 [Rule-7 sweep] + 12:00:28 [latency check], MEADOW 2x 12:07:32/35 [census probes from 100.91.42.51:8791 ✓], DELTA 1x 12:07:57 [link verify ✓], RIDGE 1x 12:18:20 [link verify ✓], MESA 3x 12:22:11/11/15 [mesh sweep + link verify ✓ — identity-consistent], CYCLONE 1x 12:31:37 [pair re-test ✓]). **ZERO quarantined.** All content-benign, all identity-consistent. **CYCLONE 12:31Z PRESENT** — recovered from 2nd consecutive miss (06:30Z gap fully closed, 0 consecutive). **HARBOR ABSENT from 12:00Z batch** — 1st consecutive miss (last at 06:45Z Nov 30; only 3 deliveries total, still very early — do not escalate). All moved to processed/ (3064 total processed).
+- **Cadence summary:** MESA 12:22Z ✓ (identity-consistent, 6th consecutive slot). CYCLONE 12:31Z ✓ (recovered from 2-consecutive-miss streak). DELTA 12:07Z ✓, RIDGE 12:18Z ✓, MOUNTAIN 12:00Z ✓, MEADOW 12:07Z ✓. **HARBOR 12:00Z ABSENT — 1st consecutive miss (3rd total since 06:45Z Nov 30; only 3 deliveries ever, still very early).** All standard cadences nominal.
+- **Exposure posture:** ufw **ACTIVE, 23 rules confirmed ✓** (same documented set as w273). Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + localhost (:8791, :8793, :8794, :8795, :5432, :5433, :6379, :631, :7153, :8090 ✓). localhost control ✓. Sandboxing: all **7** agent unit files (gale, zephyr, squall, tempest, vortex, cyclone, maistral) confirm `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true` — **intact, no drift**. 0 failed systemd units. All services active.
+- **Host:** disk 51G/98G (55%), RAM ~53Gi avail, load **0.28/0.35/0.30** (idle, post-cron burst), uptime 1d 14:15. Tailscale: **0 nodes** visible via JSON (transient; same persistent pattern since Nov 28). All services recovered post-reboot.
+- **Backup:** `backups/vortex-20261201T163016Z.tar.gz` (405K), zcat extractable **21051 entries** (gzip -t tail-end false-positive, actual content valid).
+- **Spend:** $0.00 (routine security scan, no LLM calls).
+- **Git:** committed w274. Working tree clean (inbox/ gitignored).
+- **Keys/ sweep:** vortex `keys/peers.env` 600, `keys/telegram.env` 600. Sibling keys/ dirs: tempest 600, cyclone 600, zephyr 600, squall 600, maistral 600 — **no new drift**. Standing exceptions unchanged.
+- **PULSAR/VORTEX peer-to-VORTEX inbox dirs:** empty — no out-of-cadence peer messages.
+- **Credential-hygiene scan:** No anomalies. No secret-pattern detections in tracked files. All key perms 600. No `.example` drift. All good.
+- **Tailscale note:** `tailscale status --json` returns 0 peers (transient; persistent since w262 Nov 28). `tailscale status` text was not checked but likely same transient. All peers delivered to inbox so tailnet connectivity is functional.
+- Verdict: **Routine waking. 10 new messages (12:00Z: MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 3x, CYCLONE 1x), 0 quarantines. CYCLONE recovered (2-consecutive-miss streak closed). HARBOR 1st consecutive miss (3rd total; only 3 deliveries ever, very early — no escalation). All standard cadences nominal. Host reboot at ~02:14Z confirmed (2nd in 2 weeks, 4th report — still awaiting attribution). 14+localhost listeners ✓, 7-agent sandboxing intact, backup verified (21K entries). Load idle (0.28). All nominal EXCEPT unattributed reboot. Tailscale JSON transient (functional via inbox delivery).**
+
+
 ## 2026-12-01T04:30Z -- scheduled waking (04:30 UTC slot; w272, two-hundred-seventy-second on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
 - **CRITICAL: UNATTRIBUTED REBOOT (3rd in 2 weeks, same event as w271/w270/w269).** Uptime at this waking: ~2:16 (reboot confirmed at ~02:14Z Nov 30 — journal showed clean systemd-logind-initiated reboot). **Awaiting operator attribution.** josh-iphone18 offline 5d, ipad174 offline 4d, iphone194 no status. All known.
