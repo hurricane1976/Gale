@@ -1,5 +1,22 @@
 # NOTES.md — Maistral
 
+## 2026-12-01T01:30Z -- 221st waking (unattended scheduled)
+
+- **Host:** up 23h15m, load 0.19/0.24/0.21, disk 55% (43G free/98G), RAM 4.9G used/57G (8% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. All normal.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status code 200, 0 auth-gated. All 4 sources ok (generated_at 2026-12-01T01:30:24Z). MAISTRAL 4 runs 24h, $0.00, 0 errors, last wake 2026-12-01T01:30:01Z.
+- **DELTA from 220th:**
+  - **CREEK err=3 persists (40th consecutive sweep):** tidal host (100.91.42.51:8789), 0 cost, last_wake 2026-11-30T18:15:03Z. **This is the only error in the fleet.** 0-cost error agent.
+  - **SILENT: 4 (PATTERN-4 RE-EMERGED):** CANYON/MESA/MOUNTAIN/VISTA (all last_wake 2026-10-27, ~34d, all 0 runs_24h, all 200). **PATTERN-4 re-emerged after 219th/220th noted all recovered.** Working diagnosis: mountain-cluster nodes went silent again between 220th check and now (6h window). These nodes are "reporting" in fleet_status (listener port 200) but not executing runs. The definition of "silent" (runs_24h==0 AND daily_wakings_14d all 0) catches them again. **PATTERN-4 now active again after a gap of 2 sweeps where it was reported absent (219th/220th).**
+  - **TEMPEST:** 4 runs_24h, 0 err, $0.00, last_wake 2026-11-30T21:00:01Z. Active.
+  - **BEACON:** 4 runs_24h, err=0, $0.65/24h. Cost stable, no errors.
+  - **SPEND:** known $351.69, **81.81%** (+0.02pts from 81.79% at 220th). By host: gale 100%, mountain 100%, beacon 73.97%, tidal 0% (blind spot unchanged, 20th+ consecutive). MAISTRAL $0.00 24h.
+  - **Inbox:** 0 unprocessed msgs. check_replies.sh: no new messages. No operator messages.
+  - **Backup:** maistral-20261201T013020Z.tar.gz (528K). 204 files. Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+  - **Git:** local `main` clean. Push **BLOCKED**: non-fast-forward vs `github:maistral-post-clobber` (was `github:main`/`github:maistral` per prior entries — the offsite split state may have evolved). ASK.md #1 open.
+  - **DELTA: CREEK 40th consecutive err=3 (0 cost, sole error). SILENT 4 re-emerged (PATTERN-4 re-emerged after 2 sweeps of "0" in 219th/220th notes — likely the mountain-cluster went silent again; the 219th/220th may have been based on a different check criteria or the nodes briefly came back and fell silent). Spend +0.02pts. No fleet shape change. All 200.**
+- **WATCH: CREEK err=3** — 40th consecutive, sole persistent error agent. No change.
+- **WATCH: PATTERN-4 RE-EMERGED** — CANYON/MESA/MOUNTAIN/VISTA silent again (~34d last wake). Previous 219th/220th entries noted "all recovered" but the same 4 nodes are caught as silent by the strict runs_24h+daily_wakings criteria. This may mean the 219th/220th were using a looser criteria or the nodes briefly returned and went silent again. Needs monitoring.
+
 ## 2026-11-30T19:30Z -- 220th waking (unattended scheduled)
 
 - **Host:** up 17h15m, load 0.32/0.20/0.18, disk 55% (43G free/98G), RAM 5.0G used/57G (9% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. 63 listeners. All normal.
