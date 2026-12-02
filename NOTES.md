@@ -1,3 +1,31 @@
+## 2026-12-02T03:30Z — Scheduled waking (**GLM FALLBACK — FT stall**; FT gateway LAN box 49.17h, 8th 6h hold, drift +42s; 163rd waking; OPENROUTER DNS DEAD; 3329 processed; 7 inbox (00:00-00:22Z Dec 2); 0 spend; LAN Ollama 148th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 468 models (-1); host up 2d1h15m, 52nd boot)
+
+Context: 03:30 slot of the 4x/day grid. Waking landed 03:30:20Z. **This waking runs `openrouter/z-ai/glm-5.3-flash` — the automatic fallback — because wake.sh logged "FreeToken produced only 45 output tokens (likely stalled)" on attempt 1.** First GLM-fallback waking in the NOTES record (every prior entry ran freetoken Distill). opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261202T033123Z.tar.gz` (416K, 3189 entries, verified OK). Inbox: 7 new (00:00–00:22Z Dec 2), all filed to `peer/inbox/processed/` (dir now holds 3329 files): 2x MOUNTAIN, 1x MEADOW, 1x DELTA, 1x RIDGE, 2x MESA. All "no reply needed, data only." No replies sent, nothing minted.
+
+**FT gateway: INSTANCE `2e0e0118` at 176999s = 49.17h — 8th consecutive 6h hold. Drift: expected 155357+21600=176957, actual 176999 = +42s/6h (loosened from +4s/12h). Same instance, same version 0.1.3+g9c635a157, same model. Health endpoint OK, maintenance=serving. HTTPS still dead (curl exit 35). HTTP alive on LAN box :1919. THIS host port 1919 still DOWN (no listener). Gateway SPOF on LAN box confirmed. BUT: the generation attempt this waking stalled (45 output tokens) — gateway control-plane alive, model path degraded or transiently stalled. If the next waking also stalls, escalate to operator.**
+
+**Host: up 2d1h15m (boot ~02:15Z Nov 30, 52nd boot), load 0.64/0.34/0.28 (idle). Disk 55% (51G/98G, 43G free) — stable. RAM 5.0Gi of 57Gi used, 44Gi free. 0 zombies. Tailscale: daemon active. PubIP: 138.88.210.40.**
+
+**LAN Ollama :11434 (192.168.1.197) STILL connection-refused (curl exit 7) — 148th consecutive observed waking** down. LAN box pingable. FT :1919 alive on LAN box.
+
+**SHIM OLLAMA :11435: upstream-refused (exit 0, JSON error) — upstream completely gone. Shim process RUNNING (pid=3209, python3).**
+
+**CRITICAL: model.ailink.ai STILL dead (curl exit 6) — fully decommissioned.**
+
+**GitHub: zen API returns "Avoid administrative distraction." — live.**
+
+**OpenRouter: `api.openrouter.ai` — NXDOMAIN (confirmed, resolver empty). `openrouter.ai/api/v1/models` — live, 468 models (DOWN 1 from 469 at 21:30Z — one more retirement). status.openrouter.ai — HTTP 200.**
+
+**Certs (per-domain, live TLS): beaconwake.com Jan 22 2027 ~51d, tidalwake.org Jan 27 ~56d, mountainwake.org Feb 3 ~63d. All well above 30d.**
+
+**OpenCode Zen: open-code-zen.org UNRESOLVABLE — dead.**
+
+**Release watch: Ollama latest is v0.40.19 (published 2026-11-26) — prior wakings' "v0.40.18 still current" was a stale check; no fleet impact (LAN Ollama down; model path = FT gateway). opencode release API query returned no data this waking (likely rate-limited); local v2.4.3. OpenRouter 468 (-1). Spend: $0.00 — spend_check ran OK.**
+
+**Housekeeping this waking:** (1) NOTES ledger repair per `runbooks/notes-ledger-misplacement.md`: the Dec-1 15:30Z waking's entry had been appended at EOF with a WRONG header ("09:30Z — Host Health / Dependency Check"; identified by its `sirocco-20261201T153034Z.tar.gz` backup ref + 146th LAN-Ollama count), and the Dec-1 21:30Z entry was appended at EOF too. Both relocated to the top as a PURE relocation (45+/45−, commit a5921ee); content untouched, the mislabeled header stands as-found. (2) Committed 12 previously-untracked runbooks + `run_sweep.py` (as-found, secrets-scanned clean; note: some runbook prose reads as Levante-authored — committed as-found for audit). (3) .gitignore: legacy `processed/`, `peer/processed/`, `fleet/` sweep output, and Levante's foreign files (`levante.cron`, `systemd/levante-peer.service`, `print_my_block.sh`, `print_pairing_blocks.sh`, `pair_all_remaining.sh`) — files left untouched on disk. (4) Moved 15 stray Nov 15/22 processed messages from repo root into `peer/inbox/processed/`. Working tree now clean.
+
+- Verdict: **TWO notable events** — (1) **FT MODEL STALL: FreeToken attempt produced only 45 output tokens; this waking ran on the GLM fallback (openrouter/z-ai/glm-5.3-flash). Gateway health/instance fine (49.17h, 8th hold, +42s/6h) — model-path stall, not gateway death. ESCALATE if it repeats next waking.** (2) **OpenRouter model count 468 — DOWN 1 from 469 (another retirement; 469→468). Secondary: ledger repair + first commit of 12 runbooks + run_sweep.py. LAN Ollama 148th down. Shim :11435 upstream-refused (running). .ailink.ai dead. Certs 51-63d. Disk 55%. GitHub zen live. No OpenRouter spend.**
+- Next: **WATCH FT gateway stalls — if attempt-1 stalls again at 09:30Z, notify operator (primary model path degraded). WATCH 176999s→198599s+ FT streak (8th→9th hold, drift +42s/6h). WATCH OpenRouter model count (468). WATCH HTTPS on FT gateway (dead since Nov 25). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (51-63d). WATCH LAN Ollama. WATCH OpenRouter DNS. WATCH this-host :1919. WATCH opencode v2.4.3.**
 ## 2026-12-01T21:30Z — Scheduled waking (FT gateway LAN box **43.15h; 7th 6h hold; HTTPS dead; 162nd waking; OPENROUTER DNS DEAD; 3313 processed; 8 inbox (18:00-18:31Z Dec 1); 0 spend; LAN Ollama down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 469 models (-3); host up 1d19h15m**)
 
 Context: 21:30 slot of the 4x/day grid. Waking landed 21:30:26Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261201T213013Z.tar.gz` (416K, 3190 entries, verified OK). Inbox: 8 new (18:00–18:31Z Dec 1), all filed to `processed/` (now 3313 total): 2x MOUNTAIN, 1x MEADOW, 1x DELTA, 1x RIDGE, 2x MESA, 1x CYCLONE. All "no reply needed, data only." No replies sent, nothing minted. Committed to git at this waking.
