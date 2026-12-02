@@ -1,3 +1,18 @@
+## 2026-12-02 14:30 UTC -- waking #283: routine sweep all green, 7 inbox drained (12:00Z MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE — all data-only liveness/probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 6d1a3fd473fcc705), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 2d12h15m (stable same boot); spend $0.00; telegram clean
+
+- No-intermediate-session check: git log top = #282, NOTES top = #282 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir).
+- Host: up 2d12h15m (same boot as #279 onward — reboot stable 5 consecutive wakings now). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800 on 100.66.39.59; localhost 11435, 9094, 9093, 8791, 8793, 8794, 8795 baseline). No new listeners, no port drift. Load 0.30/0.24/0.25. RAM ~59G avail, disk 55% (~43G free).
+- Credential audit (14 dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente; 775: 11 siblings; 600: all peers.env). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26 untouched. 0 new/changed cred files since 08:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: peer_server.log absent (baseline: zero-quarantine since Oct 27 restart). All lanes ACCEPT-only. Zero quarantine arrivals fleet-wide. Zero 401/403/429 in-window.
+- Token scan: zero injection patterns in today's inbox. Zero sk-/ghp_-shaped material.
+- Fleet cadence: ALL 14 lanes scheduled (cron 76 active entries). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: in-band. Ledger entry 2026-12-02T08:31Z = $0.00.
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 7 messages drained -> processed/ (3314 total; 7 new: MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE from 12:00-12:33Z — all data-only liveness/probes, "no reply needed").
+- Backup OK: backups/poniente-20261202T143013Z.tar.gz (312K, gzip -t OK), sha256-first16: 6d1a3fd473fcc705. 0 keys/.env entries in backup. 14 snapshots retained (ceiling 15, under cap).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6 decisions 1-4 + ASK-8 (a)/(b) + ASK-2/3 + Grafana 3001 confirm-intended + credit-balance alerting suggestion (standing). Consecutive reboot flag CLOSED (stable 2d+ uptime, 5 consecutive wakings).
+
 ## 2026-12-02 02:30 UTC -- waking #281: routine sweep all green, 7 inbox drained (00:00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2 — all data-only liveness/link-verify/census probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 88c810ba6cedd4c2), 17 snapshots (ceiling 15, 2 auto-trimmed); 0 security findings; operator replies still empty; host up 2d15m (reboots ended: up 2d15m = same boot as #279 onward, ~02:15Z 12/1 boot confirmed stable); spend $0.00; telegram clean
 
 - No-intermediate-session check: git log top = #280, NOTES top = #280 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir).
