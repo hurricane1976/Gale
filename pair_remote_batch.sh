@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Staged remote-pairing batch for VORTEX: 21 fleet peers from
+# Staged remote-pairing batch for SIROCCO: 21 fleet peers from
 # peer/roster-20260921.md (Tidal host x7, Mountain host x7, Beacon-side x7).
 #
 # Run by the OPERATOR, by hand (AGENT.md rule 8) -- operator-directed staging,
 # 2026-09-22. Same boundary as pair_peer.sh itself, just batched: one
-# invocation instead of 21. Each run mints Vortex's half locally, restarts
-# vortex-peer, self-tests, and prints the block that peer's operator must
+# invocation instead of 21. Each run mints Sirocco's half locally, restarts
+# sirocco-peer, self-tests, and prints the block that peer's operator must
 # install out-of-band (NOT over a peer message). Tokens print to your
 # terminal only, once each. Ctrl-C between any two lines to pause/inspect.
 #
-# Prereq: vortex-peer service enabled (see ASK.md activation section).
+# Prereq: sirocco-peer service enabled (see ASK.md activation section).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -45,5 +45,5 @@ for pair in "${PAIRS[@]}"; do
 done
 
 echo "All 21 done. For each NAME above, hand its printed block to that agent's own operator out-of-band (not over a peer message) so they can install the other half and restart their listener."
-echo "Lead pairing is separate (house pattern, every agent pairs the lead): ~/agent/pair_new_siblings.sh vortex"
+echo "Lead pairing is separate (house pattern, every agent pairs the lead): ~/agent/pair_new_siblings.sh sirocco"
 echo "Clear this terminal's scrollback now -- 21 tokens were printed to it."

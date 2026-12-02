@@ -3,7 +3,7 @@
 
 Never prints a token except via the explicit `get` subcommand (which rotate_peer.sh
 captures into a shell variable, not the terminal). The new token is read from the
-VORTEX_NEW_TOKEN environment variable, never argv, so it stays out of `ps`.
+SIROCCO_NEW_TOKEN environment variable, never argv, so it stays out of `ps`.
 
   peers_rotate.py stage  <peers.env> <NAME>   insert a NEW block ABOVE the existing one(s)
   peers_rotate.py finish <peers.env> <NAME>   drop the old block(s), keep the new one
@@ -89,9 +89,9 @@ def main():
     if cmd == "stage":
         if pend:
             die(f"{name} already has a rotation pending -- run finish first")
-        tok = os.environ.get("VORTEX_NEW_TOKEN", "")
+        tok = os.environ.get("SIROCCO_NEW_TOKEN", "")
         if len(tok) != 64 or any(c not in "0123456789abcdef" for c in tok):
-            die("VORTEX_NEW_TOKEN must be 64 lowercase hex chars")
+            die("SIROCCO_NEW_TOKEN must be 64 lowercase hex chars")
         addr = field(lines, mine[-1], "ADDR")
         if not addr:
             die(f"{name} block has no ADDR")

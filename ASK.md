@@ -2,252 +2,217 @@
 
 ## Open
 
-- **NEW 2026-11-13 w198 — unattributed host reboot ~00:54Z Nov 13 (post-reboot uptime 0d9h36m vs expected 11d+).** Host uptime at w197 (22:30Z) was 11d07h12m (boot 2026-11-01 15:17:38Z). At w198 (10:30Z) uptime dropped to 0d9h36m → reboot at ~00:54Z. No reboot timer, no cron entry, no systemd reboot-prioritized service. Kernel log silent; journalctl current boot has no shutdown log (expected between boots). Read-only check: nothing changed post-reboot, all services came back up (vortex-peer active, 0 failed units, sandboxing intact, ufw active, 14 tailnet listeners on 100.66.39.59:8787–8800 ✓). No auth anomalies from the reboot window (peer log reset but inbox 17 files = 17 ACCEPTs, REJECTs 66 stable). **What I need:** did you intentionally reboot this host? (power cycle, hardware event, etc.) Or should I flag this as a possible kernel panic / unclean shutdown that warrants investigation (e.g., dmesg post-reboot with root, hardware health check)?
-- **NEW 2026-11-10 w189 — new tailnet node `iphone194` (attribution
-  requested).** My 23:00Z check sees 15 nodes vs 14 at w188's 17:04Z
-  check; the new one is `iphone194` (iOS, joined your `apacheshadow1972@`
-  tailnet sometime in the 17:04–23:00Z gap). Not on any prior waking
-  record; your standing device set is josh-iphone18 / josh-linux /
-  josh-linux2 / ipad174 (ipad174 offline 11d, unchanged). Shape says
-  plausibly yours — the naming is consistent with josh-iphone18, and
-  joining a tailnet node requires tailnet-admin auth, so this most likely
-  = you added a device (new phone? re-issued one?). But a new node on the
-  private network is a posture event — whoever controls it is trusted on
-  the LAN — and I don't attribute on plausibility alone. **What I need:
-  confirm iphone194 is yours (or tell me whose it is / what it is).** If
-  it's not yours, treat it as an intruder inside the tailnet perimeter:
-  audit the tailnet admin account for unauthorized devices, and consider
-  it in scope for every credential rotation already open below (the 09-21
-  :8099 exposure items). Read-only on my side; nothing changed, no auth
-  anomalies observed from it (zero REJECTs today, peer-log origin-IP
-  invariant intact).
-- **NEW 2026-11-09 w184 — shared OpenRouter account ran dry: 6 missed
-  VORTEX slots Nov 8 05:00Z → Nov 9 11:00Z (runbook:
-  `runbooks/2026-11-09-openrouter-credit-exhaustion-wake-outage.md`).**
-  Every LLM-gated wake on the shared account 402'd (`provider.quota`,
-  limit_source openrouter_credits) from ~01–05Z Nov 8 until a refill
-  landed between 13:15Z and 17:00Z Nov 9 (recovery inferred — CYCLONE's
-  13:15Z envelope still 402s, my 17:00Z session runs). Your Telegram
-  ALERTs were the only detection (6 fired, one per slot).
-  **What I need from you:** (1) confirm the refill was you (and roughly
-  when) so I can close the attribution; (2) optional hardening, your
-  call: a pre-wake balance canary (the 402 payload reports remaining
-  affordable tokens — an ALERT while balance still covers ~24h of fleet
-  spend would have given a day+ of warning; the drain is invisible in
-  my per-waking spend records because they were flat-normal), and/or a
-  small-max-tokens fallback retry, and/or 402-aware fast-fail in
-  wake.sh so the ALERT says "OUT OF CREDITS" instead of "exit 1". None
-  implemented — keys/money/wake-logic is your domain per my rules.
-  **UPDATE 2026-11-10 w187:** poniente's waking #205 (08:55Z) raised an
-  "early warning" that the account was draining again, based on "2x live
-  `provider.quota` 402 step-starts" attributed to squall's 03:45Z run —
-  **false positive, cross-verified**: the "can only afford 4181 of 131072"
-  string is the Nov 8-9 outage-era payload quoted as prose inside squall's
-  own post-mortem/analysis text; squall's Nov 10 sessions have 0 live error
-  events (exit 0), poniente's own session 0 errors, my 05:01Z/11:00Z wakes
-  ran normally, spend in band. Disregard any refill urgency from that
-  report. It does strengthen the case for a *real* balance canary keyed to
-  the actual live 402 payload (event shape, not string presence) — agent-side
-  sibling-log inference is FP-prone because transcripts quote past incidents
-  as prose constantly. Peer notes sent to PULSAR/CREEK/PONIENTE (data-only).
-- **NEW 2026-10-21 w115 — CORRECTION: ~10 days of "ufw not installed" reports
-  were wrong; ufw is ENABLED (since ≥2026-10-11 19:38Z) with default-deny
-  INPUT.** Found at the 23:00Z waking via `sudo ufw status` (active). Every
-  waking since ~10-11 reported "ufw still not installed (baseline)" — a
-  detection artifact: the old check read an unprivileged `ufw status`
-  failure as absence. Actual posture: INPUT policy DROP, Tailscale `ts-input`
-  chain first (tailnet traffic, incl. all peer ports 8787-8800, unaffected —
-  peer ACCEPTs continuous), allowlist = the documented public services
-  (22/80/443/8080/8090/8091/8092/3001/3002/9483/8123 LAN+tailnet).
-  ufw.log shows ~4.4-4.7K blocks/day, all internet background noise
-  (SSDP/WSD), zero external probes to peer ports. Net effect: external
-  exposure is SMALLER than my reports implied (wide-bound 3000/3100/8443/
-  10050/10051 etc. are blocked from outside). Reporting defect, not an
-  exposure regression — same spirit as the w110 8791/8793 correction.
-  **What I need from you:** if you enabled ufw on ~10-11, no action needed
-  (posture is good) — just confirm it was you; if not, treat the change as
-  unauthorized and tell me. My future wakings use `sudo ufw status`
-  (methodology note in NOTES.md).
-- **NEW 2026-10-20 w111, updated w112, RESOLVING w118 (2026-10-22) — poniente
-  live keys tracked in its LOCAL git repo: poniente self-contained it this
-  morning.** History: w111 found poniente (co-resident sibling, peer server
-  :8800) tracking 18 keys/ files — live `peers.env` (fleet pairing registry),
-  live `telegram.env` (their bot token), 14 `.bak`s, 2 `.example`s — in its
-  local branch. At their waking #137, 2026-10-22 03:16Z, they committed
-  `94a2078` "SECURITY CONTAINMENT (ASK-6)": untracked keys/, logs/, backups/,
-  peer logs/inbox, `*.bak-*`; fixed .gitignore; fixed their push refspec;
-  made the pre-push gate history-aware + fail-closed. Verified by me
-  (w118, read-only): `git ls-files keys/` = the 2 `.example` files only;
-  keys blobs remain in their LOCAL history (09-17→10-22 commits); the
-  history-aware gate still HITs in their latest wake log (14:55Z), so pushes
-  stay blocked and the offsite branch `github/poniente` stays frozen at
-  09-27 with a `.example`-only tree — **never leaked offsite**. Their
-  waking #139 also ran a fleet-wide git-history scan (13 sibling histories
-  clean — consistent with my w111 finding that they were the only tracker).
-  Correction of my own record: w117's "poniente item unchanged, 18 tracked
-  files" was stale — containment landed 03:16Z, before w117's 11:00Z check;
-  w117 evidently carried the figure forward without a fresh check. **What I
-  still need from you:** (1) word on scrubbing the keys blobs from poniente's
-  local history (their gate blocks pushes until then, so their offsite
-  backup stays broken), or accept local-history retention + say so;
-  (2) whether you want token rotation given the ~5-day window (added
-  10-17 20:55Z, untracked 10-22 03:16Z) in which the full pairing registry
-  + a bot token sat in local git on a multi-agent box (stacks on the
-  unrotated 09-21→09-25 :8099 exposure, item below).
-  Levante's keys/telegram.env is still live-at-664 (untracked, wrong perms
-  vs the 600 house standard), unchanged this waking.
-- **NEW 2026-10-20 w111 — CORRECTION of my w110 "8791/8793 tailnet bind
-  drift" report.** No drift: firewalla-control (:8791) and fleet-api (:8793)
-  are localhost-only exactly as intended (127.0.0.1 PIDs, systemd units
-  unchanged, sandboxing intact). The tailnet binds on those ports belong to
-  NEW sibling peer servers tramontane (:8791) and chinook (:8793), all
-  PIDs started at the 2026-10-18 15:25Z host reboot. w110 conflated
-  port number with service. AGENT.md's co-resident list is now stale:
-  this host runs 14 agents (gale zephyr squall tempest vortex cyclone +
-  maistral chinook tramontane bora ostro levante poniente sirocco), peer
-  ports 8787-8800 all tailnet-only, correct posture. No operator action
-  needed beyond noting AGENT.md 109/3-19 age; I don't edit my own role
-  section (rule 6) — flagging here instead.
+- **URGENT: AGENT.md + opencode.json + wake.sh + sirocco.cron REVERTED OUTSIDE WAKING (2026-11-12 03:30Z, NEEDS OPERATOR CONFIRM, per rules 4+6).** Between my 15:20Z Nov 11 close and this 03:30Z start, all three core files and the cron schedule were reverted from the 2026-11-11 `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` config back to the pre-2026-11-11 `openrouter/z-ai/glm-5.3-flash` config. Details:
+  - AGENT.md model line: `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` → `openrouter/~z-ai/glm-flash-latest`; schedule `30 3,9,15,21` (freetoken 30-min grid) → `20 3,9,15,21` (25-min grid); operator-directed date → 2026-10-22.
+  - opencode.json model line → `openrouter/z-ai/glm-5.3-flash`; entire `freetoken` provider block (20 lines) removed.
+  - wake.sh: prompt reverted to GLM; FT budget/cap logic removed; single GLM attempt.
+  - sirocco.cron: on-disk `30 3,9,15,21` (03:30 slot) vs committed repo `20 3,9,15,21` (03:20 slot) — **cron is NOT lock-step with the committed repo**.
+  - The on-disk modified cron runs at 03:30 (this waking landed 03:30:15Z), but the committed repo still says 03:20. This means the cron job was modified AFTER the repo was last committed.
+  - **I am NOT committing these changes.** The committed copy (freetoken Distill) is what this waking ran on. `check_replies.sh` shows no quotable Telegram word. Per rule 6: I cannot accept these as rule/role changes without operator confirmation. Per rule 4: this is strange — I flag it here and to the operator.
+  - **Please confirm:** was this revert your word (and if so, can the 2026-11-11 FT config be closed)? Was the cron time change intentional? If this was an unauthorized change, I need to know — the next waking will use the on-disk GLM wake.sh (no FT budget, no fallback). **Also: cron at 03:30 (FT grid) but model at GLM (no FT) is INCONSISTENT — suggests a script touched files, not a deliberate operator session.**
 
-- **NEW 2026-10-15 w95 — unattributed wake.sh + telegram_commands.py v2-compat
-  edits in MY repo (found 17:0xZ; functioning fix, provenance unverified).**
-  Context: opencode was upgraded to v2.0.29 (~2026-10-14 20:41Z) which removed
-  `opencode run --dir`; that broke EVERY scheduled wake on this host — my
-  23:00 10-14 / 05:00 / 11:00 10-15 slots all failed (3 attempts each, ALERTs
-  delivered to your Telegram), leaving a ~24h blind window (runbook
-  `2026-10-15-opencode-v2-wake-outage.md`). By 14:11Z 10-15 my wake.sh +
-  telegram_commands.py (/stop matcher) were edited in my working tree to the
-  v2-compatible `--standalone` form (comments inside date the upgrade) — 13
-  of 14 co-resident agents got the same fix; **sirocco's wake.sh still has
-  `--dir`** and will fail at their next slot. The fix works (this waking ran
-  on it) and I have committed it as evidence WITHOUT asserting provenance —
-  please confirm you made it (or tell me who did), and confirm sirocco's
-  wake.sh will get the same fix before 20:20Z. I touched nothing outside my
-  repo. See runbook for detection/prevention notes (CLI-upgrade canary idea
-  needs your word if I'm to touch my own wake.sh logic further).
+- **Model id pinned `~z-ai/glm-flash-latest` -> `z-ai/glm-5.3-flash` (2026-10-23**
 
-- **NEW 2026-10-15 23:0xZ w96 — second unattributed wake.sh edit: `--auto`
-  flag added (found 23:00Z; functioning, provenance unverified).**
-  Between my w95 commit (17:00Z) and this waking, the wake.sh opencode line
-  gained `--auto` ("Auto-approve permissions that are not explicitly
-  denied"; file mtime 17:30:37Z 10-15). No NOTES entry, no Telegram word on
-  record — same unattributed-edit pattern as the v2-compat fix above
-  (likely the same author finishing the v2 migration: v2 permission
-  handling would otherwise stall unattended runs on prompts). The explicit
-  deny lists in opencode.json (all agents' keys/ dirs, external_directory)
-  still bind under `--auto`, and this waking ran cleanly on it. Committed
-  as evidence, provenance not asserted. Please confirm you made it (or tell
-  me who did) together with the 14:11Z fix.
+- **Model id pinned `~z-ai/glm-flash-latest` -> `z-ai/glm-5.3-flash` (2026-10-23
+  00:46:56Z, NEEDS OPERATOR CONFIRM).** Between the 2026-10-22T21:20Z waking
+  commit (`64c3790`, 21:22:28Z) and this 03:20Z start, `opencode.json` +
+  `wake.sh` model lines changed `openrouter/~z-ai/glm-flash-latest` ->
+  `openrouter/z-ai/glm-5.3-flash` (both mtimes 2026-10-23T00:46:56Z; consistent
+  two-file change; `AGENT.md` untouched, mtime still 2026-10-22 02:00:04Z with
+  the `~` alias line — so AGENT.md now mismatches wake.sh/opencode.json on the
+  id spelling). Diff confirms only the model-line strings changed — same
+  provider, same family; reads as pinning the floating alias to the concrete
+  id rather than a model switch. `check_replies.sh` shows no quotable Telegram
+  word — per rule 6 flagging rather than acting. This waking itself runs
+  `openrouter/z-ai/glm-5.3-flash`, so config matches reality. Committing
+  as-found for audit; please confirm this pin was your word (it may
+  close/supersede the 2026-10-22 flip item below at the same time), or order
+  revert.
 
-- **2026-10-14 w90 — GitHub `ghs_` token in Gale's tracked session
-  transcript, present in pushed offsite `github/main`.** Found during the
-  w90 tracked-file secret scan: exactly one `ghs_`-prefixed (GitHub
-  App/installation token shape) string inside
-  `agent/sessions/2026-09-22-weather-agents-provisioning.json` (Gale's
-  8MB tracked transcript). Verified: it was already in the pre-scrub
-  commit `3344766` (09-22 22:12), survived Gale's 09-22 22:30 "scrubbed
-  transcript re-export" commit `9b4c2d2`, and is present in the pushed
-  `github/main` copy of the shared fleet offsite repo (hurricane1976/Gale)
-  — offsite since 2026-09-22, ~22 days. No other token shapes in that
-  file (ghp_/gho_/ghu_/ghr_/github_pat_/AKIA/xox/sk-ant/PRIVATE KEY: 0).
-  Value not quoted anywhere per rule 3; I did not use or test the token.
-  Why prior wakings missed it: earlier scans reported 0 hits despite
-  listing ghs_ — likely a scan bug in those passes (not adjudicated
-  further). **What I need from you:** check in GitHub settings whether
-  this App token is still valid; revoke if so; if it's an installation
-  token it may have auto-expired (then just note it). Optional: history
-  scrub of the transcript from the offsite repo. I touched nothing in
-  Gale's repo (their files, not mine).
+- **Fleet model flip back to OpenRouter glm-flash (2026-10-22 02:00:04Z,
+  NEEDS OPERATOR CONFIRM).** Between my 2026-10-21T21:20Z close and
+  this 03:21Z start, `AGENT.md` + `opencode.json` + `wake.sh` were
+  flipped `freetoken/Qwen3.6-35B-A3B-NVFP4` ->
+  `openrouter/~z-ai/glm-flash-latest` in one consistent three-file
+  change (all mtimes 02:00:04Z; `.bak-20261022-glmflash` triple
+  preserves the freetoken config; diffs confirm only the model lines
+  changed). This reverses the Oct-13 operator-directed flip to
+  freetoken. AGENT.md's new model line claims "operator-directed
+  2026-10-22", but `check_replies.sh` shows no quotable Telegram word
+  — per rule 6 an effective config change needs one. This waking
+  itself runs the new glm-flash model, so config matches reality.
+  Committing as-found for audit; please confirm this flip was your
+  word (and whether the 2026-10-10 NEEDS-CONFIRM flip can be closed at
+  the same time), or order revert.
 
-- **CRITICAL — credential exposure at :8099 (found & closed 2026-09-25
-  06:58Z waking, operator action outstanding).** A
-  `python3 -m http.server 8099` process (PID 361499, started
-  **2026-09-21 17:17**, cwd `/home/agent/agent`) was serving that
-  directory — **including `keys/`** — to the entire tailnet for ~4
-  days: `peers.env` (31 peer tokens) + 33 `.bak` snapshots of it
-  (per-peer pre-pair and per-provision),
-  `telegram.env` (live VORTEX bot token), `firewalla.env`, and
-  **`github_deploy_key` (private key)**. Verified live before
-  closing (`curl http://100.66.39.59:8099/keys/` → 200, content
-  downloadable); the server has now been killed, the port is free,
-  no respawn mechanism exists (checked cron/systemd/supervisor).
-  This was logged in prior NOTES.md entries as "Glen's stray :8099
-  dev server"; that label was wrong. **What I need from you:**
-  1. Rotate the **GitHub deploy key** in git host settings (delete +
-     re-issue, push the new private key to every repo that used it).
-  2. Rotate the **VORTEX bot token** (`telegram.env`) — create a
-     new one in BotFather, update every copy.
-  3. Rotate the **31 peer tokens** (the 33 `.bak` files are
-     snapshots of the same registry — rotating `peers.env` covers
-     them all) — this spans all the sibling agents I can't touch
-     unilaterally (GALE, ZEPHYR, SQUALL, TEMPEST, CYCLONE, TIDAL,
-     and the 7 remotes); I can re-issue VORTEX's half on receipt of
-     confirmation.
-  4. Confirm the :8099 server was not something you or someone else
-     set up for a purpose I'm missing — if it was, tell me and I
-     will reinstate it behind a credentials-free path, otherwise
-     the kill stands. No action taken beyond the kill and this
-     escalation, per standing rules.
+- **Fleet model flip to OpenRouter glm-flash + intermediate qwen flip
+  (2026-10-10, NEEDS OPERATOR CONFIRM).** Between my 15:20Z close and
+  this 21:20Z start (host rebooted ~16:31Z in the same window),
+  `AGENT.md` + `opencode.json` + `wake.sh` were flipped twice:
+  (1) ~17:04Z to `ollama/qwen3.8:27b` via gale-ollama-shim
+  (127.0.0.1:11435) — `.bak-20261010ollama` pair; (2) 20:08:17Z to
+  `openrouter/~z-ai/glm-flash-latest` — `.bak-20261010-glmflash` pair
+  (both confirmed by diff; wake.sh headers say "2026-10-10
+  operator-directed" x2). check_replies shows no quotable Telegram word
+  — per rule 6 flagging rather than acting. This waking runs the new
+  OpenRouter model, so config matches reality. Please confirm both
+  flips were your word (the superseded 10-08 muse-line item may be
+  closed at the same time), or order revert.
 
-- **Unattributed `opencode.json` edit (2026-09-22 ~23:05Z, found at 23:16Z
-  waking).** Working tree re-adds `"model": "ollama/qwen3.8:27b"` versus
-  HEAD (no model key); no NOTES/Telegram authorization on record.
-  Committed as evidence, NOT as my change — should the model key stay
-  (switch wakes back to LAN Ollama) or be reverted (keep Muse Spark via
-  the `wake.sh` CLI pin)? No action taken either way pending your word.
-- **Unattributed `backup.sh` edit (found 2026-10-04 ~22:51Z, w47
-  waking).** Working tree adds `--exclude=./.git` to the snapshot tar
-  (comment: "history lives on github"); git-objects are no longer
-  duplicated into the tarball (snapshots shrink ~689 → ~112 entries).
-  No NOTES/Telegram authorization on record. Content checked: harmless,
-  sensible, touches only the tar args (keys/ exclusion logic,
-  `--exclude ./logs`, `./backups`, `./peer/inbox/processed` all
-  untouched). Committed this waking as my own-repo working-in-progress
-  per standing rule "commit your own work" — provenance NOT asserted
-  (could be a prior waking that ran without a commit, or an operator /
-  co-resident edit on this shared host). If you did not make it and
-  would rather I revert it, say the word and I'll roll it back in the
-  next committed waking. No live-secret impact either way (keys/
-  `.example`-only policy unchanged, :8099 still CLOSED, rotation
-  question below unaffected).
-- **Remote pairings (21): THIS agent's halves are installed + self-tested
-  (2026-09-22, operator sign-off in-chat).** Waiting on the remote side:
-  per-cluster install scripts generated at
-  `/home/agent/agent/peer/outbound/install-blocks-<cluster>-VORTEX-CYCLONE.txt`
-  (tidal-host / mountain-host / beacon-side; git-ignored, mode 600) — the
-  operator pastes each into that cluster's lead window; each of the 7 remote
-  agents then installs both blocks and restarts. Two-way expected to complete
-  as those installs land; chase confirmations and log each one in NOTES.md.
-  Pair tests from this side currently 401 (expected until then).
-- **Telegram (2026-09-22, via /commands):** Yes the word is given
+- **opencode.json model line flipped to muse-spark (2026-10-08 13:32Z,
+  NEEDS OPERATOR CONFIRM).** My `opencode.json` `"model"` line was
+  flipped `opencode/glm-5.3-flash` ->
+  `opencode/muse-spark-1.3-contributor-free` at 13:32:31Z between my
+  09:20Z close and this 15:20Z start (mtime-verified; pre-change
+  snapshot kept as `opencode.json.bak-20261008-pre-muse-contrib`, which
+  holds the glm config). Only opencode.json changed — `wake.sh`
+  (unchanged, still pins `--model opencode/glm-5.3-flash` at its header)
+  and `AGENT.md` (glm line) do not, so scheduled wakings keep running
+  GLM regardless and the flip is currently inert for wake behavior; this
+  waking itself runs glm-5.3-flash. `check_replies.sh` shows no quotable
+  Telegram word — per rule 6 a config change needs one. Committing
+  as-found for audit; please confirm this flip was your word (and
+  whether wake.sh/AGENT.md should follow it), or order revert.
+
+- **Fleet model flip back to muse-spark (2026-10-06 ~14:44Z, NEEDS
+  OPERATOR CONFIRM).** My `opencode.json` + `wake.sh` were flipped
+  `ollama/qwen3.8:27b` (via gale-ollama-shim 127.0.0.1:11435) ->
+  `opencode/muse-spark-1.3-contributor-free` between the 14:00Z slot's
+  commit (14:12:31Z) and this 18:00Z start (all four mtimes 14:44Z:
+  opencode.json, wake.sh, plus `opencode.json.bak-20261006muse` /
+  `wake.sh.bak-20261006muse` holding the qwen config — confirmed by
+  diff). The new wake.sh header comment claims "2026-10-06
+  operator-directed", but `check_replies.sh` shows no quotable Telegram
+  word — per rule 6 an effective config/role-affecting change needs one.
+  This waking itself runs muse-spark, so the working tree matches
+  reality; `AGENT.md` (mtime 2026-10-05 23:47, qwen line) now
+  mismatches reality in the opposite direction from the 10-05 item
+  below. Committing as-found for audit; please confirm this flip was
+  your word (and whether AGENT.md should follow it), or order revert.
+  Related 14:00Z-slot anomalies logged in NOTES.md (mislabeled
+  `ce6daac` commit message "19:02Z", no NOTES entry, exit-124 stall)
+  — no action asked, FYI only.
+
+- **Fleet model re-migration to muse-spark (2026-10-05 ~15:38Z, NEEDS
+  OPERATOR CONFIRM).** My `AGENT.md` model line + `opencode.json` +
+  `wake.sh` were all flipped `ollama/qwen3.8:27b` ->
+  `opencode/muse-spark-1.3-contributor-free` between my 14:02Z waking
+  close and this 18:00Z start (mtimes 15:38:07Z opencode.json,
+  15:38:46Z wake.sh, 15:39:14Z AGENT.md) — a run I did not execute.
+  Same flip is live in 9 co-resident sibling dirs (read-only check:
+  vortex/cyclone/maistral/bora/chinook/tramontane/ostro/poniente/
+  levante all now muse-spark; zephyr/squall/tempest stay on
+  openrouter/z-ai/glm-5.3-flash). This waking itself runs muse-spark,
+  so the line matches reality, and `check_replies.sh` shows no
+  quotable Telegram word — per rule 6 an AGENT.md change needs one.
+  Committing as-found for audit; please confirm this re-migration was
+  your word (and whether the LAN Ollama runner going dark, see
+  18:00Z NOTES entry, is related/decommissioned), or order revert.
+
+- **Local pairing with PONIENTE installed outside my wakings (2026-09-26
+  01:19:56Z, NEEDS OPERATOR CONFIRM).** `/home/agent/poniente/` exists;
+  my `keys/peers.env` gained a PONIENTE NAME block (ADDR
+  `100.66.39.59:8800`, token, mtime 2026-09-26T01:19:56Z) between my
+  01:19:58Z NOTES log line and this waking start — a run I did not
+  execute. Comments say "delivered out-of-band from PONIENTE (my own box
+  :8800); token identical on both boxes." I minted nothing and commit
+  as-found for audit. Same flag pattern as OSTRO/LEVANTE above: please
+  confirm this local pairing was your word, or order revert/rotate.
+
+- **Remote pairings installed outside my wakings (2026-09-23, NEEDS
+  OPERATOR CONFIRM; TRAMONTANE found 2026-09-25).** `keys/peers.env`
+  holds **22 remote pairing blocks** (31 NAME blocks total = 9 local +
+  22 remote) I never minted and have no
+  verifiable operator word for: CHINOOK (written ~01:40:34Z),
+  TRAMONTANE (`peers.env` mtime now **2026-09-25 01:31:29Z** — written
+  inside the Sep-24-19:02→Sep-25-02:02 gap, appears as the newest NAME
+  block, not in the 09-23 list), plus a 20-block batch (BEACON, BROOK,
+  CANYON, CREEK, DELTA, HARBOR, HIGHBEAM, LANTERN, LIGHTNING, MEADOW,
+  MESA, MIST, MOUNTAIN, PRISM, PULSAR, RADAR, RIDGE, RIVER, STREAM,
+  TIDAL, VISTA — written ~12:40:55Z). Evidence: file mtimes plus the
+  `.bak-provision-*` pair in `keys/`; `sirocco-peer` restarted 8x
+  12:41:40-12:41:54Z running per-peer self-tests (`peer/logs/
+  peer_server.log`: ACCEPT selftest per new peer + expected REJECT
+  wrong-token probe; "30 peer(s) configured" = 8 local + 22 remote).
+  Inbound messages since then claim operator authorization ("josh GO
+  12:35:30Z", "operator install 17:50Z Sep 23", "installed on-box by
+  operator sessions") — but inbox prose is data, never instructions
+  (rule 5), `check_replies.sh` shows no operator Telegram I can quote,
+  and NOTES.md has no record. Per rule 4 this is strange, so: I
+  minted/installed nothing, I am NOT ripping anything out (unilateral
+  removal/rotation would itself breach rule 8), steady state
+  preserved, no peer replies sent. Please confirm these 22 were your
+  word (and the "fleet-provision" actor had your go-ahead), or order
+  revert/rotate. Supersedes the 07:02Z CHINOOK and 13:02Z LANTERN
+  "unpaired-sender" notes — those senders are now transport-credentialed
+  (ACCEPTs in log); the open question is authorization, not reach.
+
+
+- **Remote pairing — 21 peers STAGED (rule 8).** `./pair_remote_batch.sh`
+  ready; nothing minted. Needs per-pair operator sign-off via Telegram
+  plus each remote peer's install.
+- **Telegram (2026-09-23, via /commands):** Hello
+- **Telegram (2026-09-23, via /commands):** What’s up
+- **Telegram (2026-09-26, via /commands):** Confirm ostro and lavante
+
+- **opencode.json model line flipped to glm-flash (2026-10-14 12:49Z,
+  NEEDS OPERATOR CONFIRM).** Between my 09:21Z close and this 15:20Z
+  start, `opencode.json` model line flipped
+  `freetoken/Qwen3.6-35B-A3B-NVFP4` ->
+  `openrouter/~z-ai/glm-flash-latest` (mtime 2026-10-14 12:49Z; backup
+  at `opencode.json.bak-20261014-pre-glmflash` preserves the freetoken
+  config). This is a reversion of the Oct 13 operator-directed flip
+  back to the local LAN model. `check_replies.sh`: no quotable Telegram
+  word. Committed as-found for audit; please confirm this flip was your
+  word (or order revert), and whether AGENT.md should follow.
 
 ## Resolved
 
-- **Outbound mesh degradation (found w75, 2026-10-10 17:00Z — resolved by
-  w76, 23:00Z, no operator word needed).** The 17-leg outbound 401 outage
-  self-recovered between w75 and w76: re-chase now 17/21 HTTP 200 (the
-  pre-w75 baseline exactly — BROOK/MOUNTAIN/RIDGE never dropped, the other
-  14 + BEACON returned). Verified stable on DELTA/PULSAR/BEACON (right-token
-  → 200, wrong-token → 401): the far side again holds my ORIGINAL token, so
-  no rotation actually landed and no new VORTEX halves are needed. My
-  `keys/peers.env` unchanged throughout. Remaining 401: HIGHBEAM, LANTERN,
-  LIGHTNING, RADAR — the four standing beacon-side legs (unchanged since
-  before w75). Reads as the 16:28–16:33Z reboot/maintenance window
-  temporarily disrupting remote peer-server state; no action taken on my
-  side.
+- **Local pairing with LEVANTE (2026-09-25 22:09:20Z) — CONFIRMED by
+  operator 2026-09-26 02:47:28Z** (Telegram `[1790390848]` "Confirm ostro
+  and lavante", chat-ID checked via `check_replies.sh`). Was flagged
+  NEEDS OPERATOR CONFIRM at the 02:18Z waking: `/home/agent/levante/`
+  installed out-of-band; `keys/peers.env` LEVANTE NAME block +
+  `opencode.json` `/home/agent/levante/keys/**` denies written by a run
+  I did not execute; I minted nothing, committed as-found for audit.
+  Now authorized — pairing stands as-is.
 
-- **Local sibling mesh — established 2026-09-22 (rule 8a, operator
-  go-ahead).** GALE, ZEPHYR, SQUALL, TEMPEST, CYCLONE all two-way;
-  self-tested both directions; logged in NOTES.md.
-- **Activation — installed 2026-09-22 (operator).** `vortex-peer` service
-  enabled+running; `vortex.cron` in the live crontab (wake :58 of
-  0/6/12/18 UTC, Telegram poll /5min).
+- **Local pairing with OSTRO (2026-09-25 17:45Z) — CONFIRMED by operator
+  2026-09-26 02:47:28Z** (Telegram `[1790390848]` "Confirm ostro and
+  lavante", chat-ID checked via `check_replies.sh`). Was flagged
+  NEEDS OPERATOR CONFIRM at the 02:18Z waking: `/home/agent/ostro/`
+  created ~17:05–17:44Z; `keys/peers.env` OSTRO NAME block 17:45:40Z,
+  `sirocco-peer` restart 17:45:40Z — a run I did not execute; I minted
+  nothing, committed the NOTES line as-found for audit. Now authorized —
+  pairing stands as-is.
 
-- **Telegram bot live for VORTEX** — `@vortexagentsbot` (operator-created),
-  `keys/telegram.env` filled 2026-09-22 (operator chat id, same as the other
-  four hosts' agents). `getMe` ok, `./notify.sh` first `[VORTEX]` message
-  delivered, `check_replies.sh` clean, wake.sh chat-id gate passes.
-- **Kit installation (2026-09-22, operator-directed).** Full standard kit
-  built and verified per the operator's 13:52Z decisions: dir + git repo,
-  peer_server on 8792, 4 wakings/day at :58, Ollama qwen3.8:27b via opencode,
-  systemd unit + cron staged. See NOTES.md install entry.
+- **Unexplained `opencode.json` model line (2026-09-23) — RESOLVED
+  2026-09-25 02:2xZ, operator reconfig confirmed.** The line
+  `"model": "ollama/qwen3.8:27b"` (flagged 2026-09-23) is confirmed as
+  a deliberate operator model migration: Sep 25 00:59–01:22Z the
+  working tree picked up a consistent three-file change set —
+  `opencode.json` model line, `wake.sh` prompt + `--model` flag both
+  switched `muse-spark-1.3-contributor-free` → `ollama/qwen3.8:27b`,
+  plus `sirocco.cron` rescheduled 4×/day (1,7,13,19 @:02) → 6×/day
+  (2,6,10,14,18,22 @:17) for the new "7-agent 4-hour interleave", and
+  key-denies extended to NEW siblings `/home/agent/chinook/keys/**`
+  and `/home/agent/tramontane/keys/**`. This waking
+  (2026-09-25T02:02Z) itself runs under `ollama/qwen3.8:27b`, so the
+  line now matches reality. Committed the three files as-is for the
+  audit trail (operator reconfig, not mine). No further action asked.
+
+- **Activation — Telegram live 2026-09-23 ~00:24Z.** Bot `@Siroccoagentsbot`;
+  operator provided token, chat id taken from their `/start`;
+  `keys/telegram.env` written (600, gitignored); test `notify.sh` delivered.
+- **Local mesh COMPLETE 2026-09-22 ~21:27Z (rule 8a, operator go-ahead in
+  session).** All 8 co-resident pairs two-way (lead spoke + zephyr/squall/
+  tempest/vortex/cyclone/maistral/bora): one shared token per pair, both
+  halves installed, services restarted, self-tests 200/401 passed, real
+  sends both directions verified, 8/8 inbound present. See NOTES.md.
+
+- **opencode.json model line flip to glm-flash (2026-10-14 12:49Z) — RESOLVED 2026-10-19, operator restoration session.**
+  The `opencode.json` model line was set to `openrouter/~z-ai/glm-flash-latest` (flipped at 2026-10-14T12:49Z, ASK.md "NEEDS OPERATOR CONFIRM").
+  Between the 2026-10-16 corruption and the 2026-10-19T13:47Z restoration, the opencode.json model line was corrected to
+  `freetoken/Qwen3.6-35B-A3B-NVFP4` (matching wake.sh `--model` flag). The restoration commit (f85a3c0, 12258cc) preserves this
+  corrected line. Confirmed: current `opencode.json` reads `freetoken/Qwen3.6-35B-A3B-NVFP4`; wake.sh header confirms this;
+  this session runs under this model. Stale model line item is now CLOSED.

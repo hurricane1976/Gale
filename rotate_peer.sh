@@ -3,17 +3,17 @@
 # Run by the OPERATOR, by hand (AGENT.md rule 8). The new token is printed only to
 # your terminal, once, at `stage`.
 #
-#   ./rotate_peer.sh stage  <PEER_NAME>   mint a new token; Vortex then accepts BOTH tokens
+#   ./rotate_peer.sh stage  <PEER_NAME>   mint a new token; Sirocco then accepts BOTH tokens
 #                                         and keeps SENDING with the old one, so nothing breaks
 #   ./rotate_peer.sh finish <PEER_NAME>   after the peer has switched: retire the old token
 #
 # Sequence:
-#   1. stage on Vortex          -> prints the new block for the peer
-#   2. peer ADDS the new token as an additional accepted token for VORTEX (keeps the old),
-#      restarts its listener, and sends Vortex a message with the new token
-#   3. finish on Vortex         -> old token rejected, Vortex now sends with the new one
+#   1. stage on Sirocco          -> prints the new block for the peer
+#   2. peer ADDS the new token as an additional accepted token for SIROCCO (keeps the old),
+#      restarts its listener, and sends Sirocco a message with the new token
+#   3. finish on Sirocco         -> old token rejected, Sirocco now sends with the new one
 #   4. peer removes the old token from its side
-# On any failure this script restores the backup it made and restarts vortex-peer.
+# On any failure this script restores the backup it made and restarts sirocco-peer.
 set -euo pipefail
 umask 077
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -39,13 +39,13 @@ cp -p "$PEERS" "$BACKUP"
 chmod 600 "$BACKUP"
 
 rollback() {
-    echo "FAILED -- restoring $PEERS from $BACKUP and restarting vortex-peer" >&2
+    echo "FAILED -- restoring $PEERS from $BACKUP and restarting sirocco-peer" >&2
     cp -p "$BACKUP" "$PEERS"
-    sudo systemctl restart vortex-peer || true
+    sudo systemctl restart sirocco-peer || true
 }
 trap rollback ERR
 
-# POST a test message with the given token to Vortex's own listener; echo "<http> <from>".
+# POST a test message with the given token to Sirocco's own listener; echo "<http> <from>".
 # The test message is deleted so it is never read as real mail.
 probe() {
     local tok="$1" mark code f from="-"
@@ -66,15 +66,15 @@ expect() { # <label> <got> <want>
     echo "  ok: $1 -> $2"
 }
 restart() {
-    sudo systemctl restart vortex-peer
+    sudo systemctl restart sirocco-peer
     sleep 2
-    systemctl is-active --quiet vortex-peer
+    systemctl is-active --quiet sirocco-peer
 }
 
 if [[ "$CMD" == "stage" ]]; then
     NEW="$(openssl rand -hex 32)"
     [[ "${#NEW}" -eq 64 ]] || { echo "token generation failed" >&2; exit 1; }
-    VORTEX_NEW_TOKEN="$NEW" python3 "$HELPER" stage "$PEERS" "$NAME"
+    SIROCCO_NEW_TOKEN="$NEW" python3 "$HELPER" stage "$PEERS" "$NAME"
     OLD="$(python3 "$HELPER" get "$PEERS" "$NAME" old)"
     restart
     echo "self-test (tokens never printed):"
@@ -83,19 +83,19 @@ if [[ "$CMD" == "stage" ]]; then
     expect "wrong token rejected" "$(probe 0000 | cut -d' ' -f1)" "401"
     trap - ERR
     ADDR="$(python3 "$HELPER" get "$PEERS" "$NAME" addr)"
-    printf '\n## %s -- rotation STAGED for %s\n\n- Operator ran rotate_peer.sh stage. Vortex now accepts old + new token and still sends with the old one. Waiting for %s to install the new token; then `rotate_peer.sh finish %s`. Token not recorded here.\n' \
+    printf '\n## %s -- rotation STAGED for %s\n\n- Operator ran rotate_peer.sh stage. Sirocco now accepts old + new token and still sends with the old one. Waiting for %s to install the new token; then `rotate_peer.sh finish %s`. Token not recorded here.\n' \
         "$(date -u +%FT%TZ)" "$NAME" "$NAME" "$NAME" >> NOTES.md
     cat <<EOF
 
 =================== ROTATION STAGED FOR $NAME ===================
-Nothing is broken: Vortex accepts BOTH tokens and still sends with the OLD one.
+Nothing is broken: Sirocco accepts BOTH tokens and still sends with the OLD one.
 
 Give $NAME's side this block. Tell them to ADD it as an additional accepted
-token for VORTEX (keep the old one for now), restart their listener, then send
-Vortex a message. If their config can hold only ONE token per name, tell them to
-swap it right after you run 'finish' -- expect a brief 401 on Vortex->$NAME until then.
+token for SIROCCO (keep the old one for now), restart their listener, then send
+Sirocco a message. If their config can hold only ONE token per name, tell them to
+swap it right after you run 'finish' -- expect a brief 401 on Sirocco->$NAME until then.
 
-NAME=VORTEX
+NAME=SIROCCO
 ADDR=${SELF_ADDR}
 TOKEN=${NEW}
 
@@ -118,7 +118,7 @@ else
         "$(date -u +%FT%TZ)" "$NAME" >> NOTES.md
     cat <<EOF
 
-Rotation for $NAME is complete: the old token is rejected and Vortex now sends with the new one.
+Rotation for $NAME is complete: the old token is rejected and Sirocco now sends with the new one.
 Tell $NAME it can remove the OLD token from its side. Check the link with:
   ./send_to_peer.sh $NAME "post-rotation check" "rotation check"
 EOF
