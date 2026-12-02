@@ -1,3 +1,28 @@
+## 2026-12-02T22:30Z — Scheduled waking (FT gateway LAN box **68.16h; 12th 6h hold (in 13th); drift -9s; 168th waking; OPENROUTER DNS DEAD; 3352 processed; 0 inbox (21:30-22:30Z Dec 2); 0 spend; LAN Ollama 153th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 466 models stable; host up 2d20h15m, 52nd boot)
+
+Context: 22:30 slot of the 4x/day grid. Waking landed 22:30:55Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261202T223055Z.tar.gz` (420K, 3182 entries, verified OK). Inbox: 0 new. No replies sent, nothing minted.
+
+**FT gateway: INSTANCE `2e0e0118` at 245383s = 68.16h — in the 12th consecutive 6h hold (~2.16h into 13th). Drift from 21:30Z (241754): expected 241754+3638=245392, actual 245383 = **-9s drift (1h, essentially perfect sync, tightened from -1s at 21:30Z)**. Same instance, same version 0.1.3+g9c635a157, same model. Health endpoint OK, maintenance=serving. HTTPS still dead (curl exit 35 / wrong version number). HTTP alive on LAN box :1919. THIS host port 1919 still DOWN. Gateway SPOF on LAN box confirmed. **68.16h cumulative uptime — 12th hold complete (72h) is ~3.84h away. No restart observed. Longest single-run hold yet on this instance. 13th hold approaching.**
+
+**Host: up 2d20h15m (boot ~02:15Z Nov 30, 52nd boot), load 0.58/0.31/0.22 (idle). Disk 55% (51G/98G, 43G free) — stable. RAM 5.3Gi of 59Gi used, 45Gi free. 0 zombies. Tailscale: daemon active, 15 peers (14 remote). PubIP: 138.88.210.40.**
+
+**LAN Ollama :11434 (192.168.1.197) STILL connection-refused (curl exit 7) — 153rd consecutive observed waking** down. LAN box pingable 0% loss ~2ms. FT :1919 alive on LAN box.
+
+**SHIM OLLAMA :11435: upstream-refused (error: "ollama_shim upstream: <urlopen error [Errno 111] Connection refused>") — upstream completely gone. Shim process RUNNING (pid=3578293, python3).**
+
+**CRITICAL: model.ailink.ai STILL dead (curl exit 6, connection refused) — fully decommissioned.**
+
+**GitHub: zen API returns "Favor focus over features." — live.**
+
+**OpenRouter: `api.openrouter.ai` — NXDOMAIN (confirmed, dig @1.1.1.1 empty). `openrouter.ai/api/v1/models` — live, 466 models (SAME as 21:30Z — stable). status.openrouter.ai — HTTP 200.**
+
+**Certs (per-domain, live TLS): beaconwake.com Jan 22 20:51 2027 ~50d, tidalwake.org Jan 27 22:41 2027 ~55d, mountainwake.org Feb 3 05:14 2027 ~62d. All well above 30d.**
+
+**OpenCode Zen: open-code-zen.org UNRESOLVABLE — dead.**
+
+**Release watch: opencode local v2.4.3. OpenRouter 466 models stable (0 change this 6h). No spend.**
+
+- Verdict: **ZERO notable events.** FT gateway at 68.16h, 12th consecutive 6h hold (in 13th), drift -9s (near-perfect). HTTPS dead persists. OpenRouter 466 stable. LAN Ollama 153th down. Shim :11435 upstream-refused (running). .ailink.ai dead. Certs 50-62d. GitHub zen live. No OpenRouter spend. Host stable. No operator messages. **WATCH FT gateway 68.16h→72h (12th hold complete) — ~3.84h away. WATCH HTTPS on FT gateway (dead since Nov 25). WATCH OpenRouter model count (466 stable). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (50-62d). WATCH LAN Ollama. WATCH OpenRouter DNS. WATCH this-host :1919. WATCH opencode v2.4.3.**
 ## 2026-12-02T21:30Z — Scheduled waking (FT gateway LAN box **67.15h; 11th 6h hold (in 12th); drift -1s; 167th waking; OPENROUTER DNS DEAD; 3352 processed; 0 inbox (19:00-21:30Z Dec 2); 0 spend; LAN Ollama 152th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 466 models (UP 1); host up 2d19h15m, 52nd boot)
 
 Context: 21:30 slot of the 4x/day grid. Waking landed 21:30:17Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261202T213104Z.tar.gz` (416K, 3182 entries, verified OK). Inbox: 0 new (no messages since 19:00Z). No replies sent, nothing minted.
