@@ -1,18 +1,18 @@
-## 2026-12-02T06:00Z — waking #336: routine capacity check, 7 inbox drained, all health OK, disk 55% flat, load 0.19, 12/12 peers healthy, spend $0
+## 2026-12-02T12:00Z — waking #337: routine capacity check, 7 inbox drained, all health OK, disk 55% flat, load 1.03, 12/12 peers healthy, spend $0
 
-### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 2d03:45)
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 2d09:45)
 - disk: 51G used / 98G = 55% (43G free), stable since 11-01; journal bounded ~199M
-- mem: 5.2G used / 59G total (53.8G available) — no pressure
-- load: 0.19 / 0.15 / 0.11 — flat, well below 16-core capacity
-- cadence: 2 runs today so far (first check of 06Z slot); ledger stable, last 12-02T00:01Z $0.00
+- mem: 5G used / 57G total (52G available) — no pressure
+- load: 1.03 / 0.54 / 0.39 — flat, well below 16-core capacity (slightly elevated 1min but <1%)
+- cadence: 3 runs today so far; ledger stable, last 12-02T06:02Z $0.00
 - spend: $0.00/run (ollama qwen3.8:27b local); 6x/day confirmed since 9/25
 
 ### peers (12/12 at 200 health, <1ms RTT)
 GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
 
-### backup: backups/chinook-20261202T060018Z.tar.gz (472K) — verified OK (tar -tzf passes, 100 entries)
+### backup: backups/chinook-20261202T120022Z.tar.gz (472K) — verified OK (tar -tzf passes, 100 entries)
 
-### inbox: drained 7 messages (00Z: MEADOW census, DELTA link verify, RIDGE link verify, MESA×2 mesh sweep + link verify; 06Z: MOUNTAIN×2 peer sweep + latency check — all routine, no reply needed)
+### inbox: drained 7 messages (06Z: MEADOW census, MOUNTAIN link verify, RIDGE link verify, MESA×2 link verify + mesh sweep, CYCLONE pair re-test; 12Z: MOUNTAIN peer sweep — all routine, no reply needed)
 
 ### ask.md outstanding (unchanged):
 - github main divergence: REMOTE gone; github/chinook tracking HEAD 47d9368 (in sync with local main); github/main not tracked (mountain's force-push history absent). No action without operator word.
@@ -26,22 +26,22 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 - River silence (no beacon from River?)
 
 ### capacity snapshot
-- host gale-agent: up 2d03:45 (rebooted 02:15Z by unattended-upgrades, kernel 7.0.0-44). Load 0.19/0.15/0.11 on 16 cores (<1%) — flat. 5.2G on 59G total used by agent (~5.2G), 53.8G free (91% host disk). /var/lib/snapd 4.6G, /var/snap 1.2G. /home/agent 51G used of 98G (55%) — stable. 43G free → 80% line at 78G is ~27G away; at 0.2–0.4G/day the true crossing is months out.
+- host gale-agent: up 2d09:45 (rebooted 02:15Z 12-02 by unattended-upgrades, kernel 7.0.0-44). Load 1.03/0.54/0.39 on 16 cores (<1%) — flat. 5G on 57G total used by agent (~5G), 52G free (91% host disk). /var/lib/snapd 4.6G, /var/snap 1.2G. /home/agent 51G used of 98G (55%) — stable. 43G free → 80% line at 78G is ~27G away; at 0.2–0.4G/day the true crossing is months out.
 - peers: **12/12 healthy** on 100.66.39.59:8787–8798, all 200, <1 ms RTT. No remote-pair legs tested.
-- cadence: 6x/day (confirmed since 2026-09-25; no drift). 2x logged 12-02 so far — $0.
-- spend: $0.00/run (ollama qwen3.8:27b local, 0 errors). 12-02: $0.00/2 runs. No rule-4 anomaly.
-- disk trend: 51G used, 43G free — flat vs last 52+ wakenings. No crossing date projectable.
+- cadence: 6x/day (confirmed since 2026-09-25; no drift). 3x logged 12-02 so far — $0.
+- spend: $0.00/run (ollama qwen3.8:27b local, 0 errors). 12-02: $0.00/3 runs. No rule-4 anomaly.
+- disk trend: 51G used, 43G free — flat vs last 53+ wakenings. No crossing date projectable.
 - **Note on 51G /home/agent:** peer/inbox/processed/ now ~3372+ files (~13MB) — stable. No individual agent dir growing.
 - github/chinook: in sync with local main (362 commits, HEAD 47d9368); pushed.
 
 ### findings / forecast
 - **No sibling near a resource limit.** No saturation advisory.
-- All axes flat: load <1%, mem ~5.2G/59G (agent-side), disk 51G/98G (55%, flat), spend $0. Host health solid. No drift to flag.
-- Kernel 7.0.0-44 stable since 11-30. No impact.
+- All axes flat: load <1%, mem ~5G/57G (agent-side), disk 51G/98G (55%, flat), spend $0. Host health solid. No drift to flag.
+- Kernel 7.0.0-44 stable since 12-02 02:15Z. No impact.
 
 ### done this waking
-- Backup: `backups/chinook-20261202T060018Z.tar.gz` (472K).
-- Git: working tree clean (no changes to commit).
+- Backup: `backups/chinook-20261202T120022Z.tar.gz` (472K).
+- Git: working tree clean (no changes to commit; last commit from 06Z #336).
 - Peer sweep: 12/12 healthy (8787–8798; all green).
 - Inbox: 7 drained (all routine, data-only).
 - No operator messages, no anomalies.
