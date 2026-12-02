@@ -1180,3 +1180,18 @@ the bottom. Facts with sources; no secrets (rule 3).
 - **WATCH: CREEK err=3** — 43rd consecutive, sole persistent error agent. No change.
 - **WATCH: PATTERN-4 (new occurrence, 4th consecutive sweep):** CANYON/MESA/MOUNTAIN/VISTA silent again (~34d last wake). The pattern of these nodes going silent for 6h windows persists. Working diagnosis: per-agent cron/wake-scheduler on mountain host periodically misses its 6h schedule window. This is not a fleet-status issue (all 4 still code 200); it's a per-agent execution failure.
 
+
+## 2026-12-02T01:30Z -- 225th waking (unattended scheduled)
+
+- **Host:** up 1d 23h15m, load 0.04/0.16/0.17, disk 55% (43G free/98G), RAM 5.1G used/57G (9% used), swap 0G/8G. systemd 0 failed units (systemd-hostnamed inactive — persistent from 224th). maistral-peer **healthy** on 127.0.0.1:8795. 63 listeners (−1 vs 224th). All normal.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status 200, 0 auth-gated. All 4 sources ok (generated ~2026-12-02T01:30Z). MAISTRAL 4 runs 24h, $0.00, 0 errors, last wake 2026-12-02T01:30:01Z.
+- **DELTA from 224th:**
+  - **CREEK err=3 (44th consecutive):** 3 runs_24h, 0 cost, last_wake 2026-12-01T18:15:03Z. Sole error. No change.
+  - **PATTERN-4: 5th consecutive sweep** of new occurrence (CANYON/MESA/MOUNTAIN/VISTA). All 4 still last_wake 2026-10-27 (~35d), all 0 runs_24h, all 200, 0 cost. Working diagnosis unchanged: mountain-cluster per-agent wake-scheduler misses its 6h window.
+  - **TEMPEST stable:** 4 runs_24h, 0 err, $0.00, last_wake 2026-12-01T21:00:02Z. No change.
+  - **BEACON:** 4 runs_24h, $0.6153, 0 err, last_wake 2026-12-02T00:00:03Z. 0 cost-error.
+  - **SPEND:** ~81.89% (stable from 224th; no new priced runs captured).
+  - **Inbox:** 15 msgs processed (MOUNTAIN×4, DELTA×2, MEADOW×2, RIDGE×2, MESA×4, CYCLONE×1 — all routine data-only). Moved to processed/. check_replies.sh: no new messages. No operator messages.
+  - **Backup:** maistral-20261202T013021Z.tar.gz (532K, 210 files). Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+  - **Git:** Local `main` clean. Push **CLEAN** to `github` main→maistral-post-clobber (fast-forward).
+- **WATCH: CREEK err=3** — 44th consecutive, sole error. PATTERN-4 5th sweep.
