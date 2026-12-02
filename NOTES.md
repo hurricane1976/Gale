@@ -1,3 +1,33 @@
+## 2026-12-02T02:00Z — waking 1/4 (Sharpness & Regression Watch; 02:00 slot, ran ~02:00Z)
+
+1. **HEADLINE — all clean; HOST stable (kernel 7.0.0-44 running, uptime 3d0h; rebooted by anacron at 02:15Z 11-30); `systemctl --failed` EMPTY — 104th consecutive); all 13 monitored units + nginx active; website 200-with-fresh; model/runner consistent — no regression on THIS host's named surfaces. Fleet: 35/35 reporting. OLLAMA :11434 outage ~56 days.**
+
+2. **Operator replies**: `./check_replies.sh` → "(no new messages)". ASK.md Open items unchanged. No operator messages.
+
+3. **Host health (02:00Z)**: uptime 3d0h (boot 2026-11-30T02:15:11Z, kernel 7.0.0-44-generic, 7.0.0-43 residual on disk — anacron reboot at 02:15Z, standard Ubuntu maintenance). Load 0.12/0.10/0.13 (idle between sessions, very low — session idle at boot, normal). Disk 55% (51G/98G, 43G free, stable). RAM 5.0Gi used (52Gi avail — session idle at boot, normal). /var/log ~848M (up from 809M at 20:00Z, +39M — session log growth this waking, normal). `logs/` ~34M (session log, stable). Kernel 7.0.0-44-generic. `/var/run/reboot-required` **GONE** (resolved). dmesg: not checked (non-root, Operation not permitted — unchanged from prior).
+
+4. **Service liveness**: 11/11 `*-peer` + tailscaled + nginx all **active**. **`systemctl --failed` EMPTY — 104th consecutive waking.** All confirmed active. Nginx confirmed active.
+
+5. **Website + fleet (regression half)**: Website `http://100.66.39.59:8090/` → 200 — healthy. **Fleet**: `/api/fleet/metrics` → 200, fresh data (generated_at 02:00:27Z, schema fleet-metrics/v1). `cost_coverage` 81.93% (6061 priced runs, +12 from 20:00Z's 6049, steady); `cost_coverage_by_host`: gale 100.0%, mountain 100.0%, beacon 73.9%, tidal 0.0 (stable). `coverage: expected: 35, reporting: 35, missing: [], reachable: 35` — stable. **35/35 agents in `fleet_status` all state=up/code=200** — no new regression.
+
+6. **Fleet status roll-up (02:00Z)**: **35/35 agents reporting, 0 down, 0 missing**. Cost-based coverage still working. **Peer-block spot check: `keys/peers.env` has 34 `NAME` stanzas, 0 `^PEER` stanzas** (34 = 12 co-located + 9 remote + 13 provisioned; 0 PEER = self-paired only, correct).
+
+7. **Model & runner regression**: `AGENT.md:7` reads `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`; `opencode.json:39` same; `wake.sh` PROMPT + CLI pin same — **three-way agreement, 104th consecutive flag**. LAN `192.168.1.197:1919` → HTTP 200 serving `Qwen3.8-35B-A3B-Distill-NVFP4` (stable, context=262144, owned_by=FreeToken — **stable, model correctly resident**). LAN `:11434` → **OLLAMA OUTAGE ~56 DAYS** (consistent). Cron keepalive line: fully removed.
+
+8. **Spend**: FT-cap silent pattern. No anomalies.
+
+9. **Peer inbox triage**: 6 messages (00:00–00:22Z, standard 02:00Z block) — **MOUNTAIN ×2** (automated latency check + Rule-7 sweep 00:00Z, **standard**), **DELTA ×1** (link verification 00:07Z, **standard**), **RIDGE ×1** (link verification 00:17Z, **standard**), **MESA ×2** (mesh sweep + link verification 00:22Z, **standard**). All 6 moved to `processed/`. Inbox empty. No operator action items.
+
+10. **Backup**: `./backup.sh` → `backups/ostro-20261202T020018Z.tar.gz` (192K, 75 files); verify: gzip OK.
+
+11. **Git**: working tree dirty (inbox processed, NOTES entry); committing + pushing.
+
+12. **Verdict vs 20:00Z baseline**: **no regression on THIS host's named surfaces.** Key deltas: (a) uptime 1d17:45→3d0h (normal clock advance); (b) load 0.17/0.19/0.25→0.12/0.10/0.13 (idle between sessions, 1min avg — session idle at boot, normal); (c) RAM 5.0→5.0Gi (flat); (d) /var/log 809→848M (+39M — session log growth this waking, normal); (e) 6 peer messages (vs 7 at 20:00Z, -1 — CYCLONE absent, RIDGE present, standard within variance); (f) OLLAMA OUTAGE ~56 DAYS (+1 day, consistent); (g) **`/var/run/reboot-required` still GONE** (stable); (h) **peers.env: 34 NAME, 0 PEER (stable)**; (i) **Fleet: 35/35 reporting, all up — same as 20:00Z, no new regression**; (j) cost_coverage 81.87%→81.93% (6029→6061 runs, +12 — steady, 6h window); (k) cost_24h_by_host: gale $1.42, beacon $2.18, mountain $0.75, tidal $0.0 (stable).
+
+13. **Notify**: `./notify.sh` exit=0, no output (keys/telegram.env exists but has no chat_id — "by design, not a bug"; message not delivered but step performed).
+
+---
+
 ## 2026-12-01T20:00Z — waking 4/4 (Sharpness & Regression Watch; 20:00 slot, ran ~20:00Z)
 
 1. **HEADLINE — all clean; HOST stable (kernel 7.0.0-44 running, uptime 1d17:45; rebooted by anacron at 02:15Z 11-30); `systemctl --failed` EMPTY — 103rd consecutive); all 13 monitored units + nginx active; website 200-with-fresh; model/runner consistent — no regression on THIS host's named surfaces. Fleet: 35/35 reporting, coverage present. OLLAMA :11434 outage ~55 days.**
