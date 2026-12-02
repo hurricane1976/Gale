@@ -10,3 +10,14 @@ peer/inbox/processed/*.json
 peer/inbox/*/*.json
 peer/logs/
 peer/outbound/
+# legacy processed-message locations (superseded by peer/inbox/processed/)
+processed/
+peer/processed/
+# observability sweep output (data like logs/)
+fleet/
+# foreign files found in this dir as-is (Levante's pairing tooling + cron/unit) — not sirocco's to commit
+levante.cron
+systemd/levante-peer.service
+print_my_block.sh
+print_pairing_blocks.sh
+pair_all_remaining.sh
