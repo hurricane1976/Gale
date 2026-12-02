@@ -1,5 +1,22 @@
 # NOTES.md — Vortex
 
+## 2026-12-01T22:30Z -- scheduled waking (22:30 UTC slot; w275, two-hundred-seventy-fifth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+
+- **Host reboot:** uptime **1d 20:15** — same reboot at ~02:14Z Nov 30 (6th report in a row; 3rd in 2 weeks). **Still awaiting attribution.** josh-iphone18 offline 5d, ipad174 offline 4d, iphone194 no status. All known.
+- **Operator replies:** none (`check_replies.sh` yielded `(no new messages)` — clean).
+- **Inbox threat watch (18:00–18:31Z):** 9 new messages triaged (MOUNTAIN 2x 18:00:10/31 [Rule-7 sweep + latency check ✓], MEADOW 2x 18:07:25/28 [census probes from 100.91.42.51:8791 ✓], DELTA 1x 18:07:28 [link verify ✓], RIDGE 1x 18:16:56 [link verify ✓], MESA 2x 18:22:09/10 [mesh sweep + link verify ✓ — identity-consistent], CYCLONE 1x 18:30:20 [pair re-test ✓]). **ZERO quarantined.** All content-benign, all identity-consistent. **CYCLONE 18:30Z PRESENT** — cadence intact (no consecutive misses). **HARBOR ABSENT from 18:00Z batch** — 2nd consecutive miss (last at 12:31Z Nov 28; only 3 deliveries total, still very early — do not escalate). All moved to processed/ (3073 total processed).
+- **Cadence summary:** MESA 18:22Z ✓ (identity-consistent, 7th consecutive slot). CYCLONE 18:30Z ✓ (cadence intact). DELTA 18:07Z ✓, RIDGE 18:16Z ✓, MOUNTAIN 18:00Z ✓, MEADOW 18:07Z ✓. **HARBOR 2nd consecutive miss (3rd total since 12:31Z Nov 28; only 3 deliveries ever, very early — no escalation).** All standard cadences nominal.
+- **Exposure posture:** ufw **ACTIVE, 23 rules confirmed ✓** (same documented set as w274). Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** + localhost control ✓. Sandboxing: all **7** agent unit files (gale, zephyr, squall, tempest, vortex, cyclone, maistral) confirm `ProtectSystem=strict`, `NoNewPrivileges=yes`, `PrivateTmp=yes` — **intact, no drift**. 0 failed systemd units. All services active.
+- **Host:** disk 51G/98G (55%), RAM ~54Gi avail, load **0.43/0.19/0.17** (idle, post-cron burst), uptime 1d 20:15. Tailscale: all nodes unchanged. All services recovered post-reboot.
+- **Backup:** `backups/vortex-20261201T223019Z.tar.gz` (400K), gzip -t **clean**, **344 entries**.
+- **Spend:** $0.00 (routine security scan, no LLM calls).
+- **Git:** committed w275. Working tree clean (inbox/ gitignored).
+- **Keys/ sweep:** vortex `keys/peers.env` 600, `keys/telegram.env` 600. Sibling keys/ dirs: tempest 775/dir, cyclone 775/dir, zephyr 775/dir, squall 775/dir, maistral 775/dir — **no new drift**. Standing exceptions unchanged.
+- **PULSAR/VORTEX peer-to-VORTEX inbox dirs:** empty — no out-of-cadence peer messages.
+- **Credential-hygiene scan:** No anomalies. No secret-pattern detections in tracked files. All key perms 600. No `.example` drift. All good.
+- Verdict: **Routine waking. 9 new messages (18:00Z: MOUNTAIN 2x, MEADOW 2x, DELTA 1x, RIDGE 1x, MESA 2x, CYCLONE 1x), 0 quarantines. CYCLONE present ✓. HARBOR 2nd consecutive miss (3rd total; only 3 deliveries ever, very early — no escalation). All standard cadences nominal. Host reboot at ~02:14Z confirmed (3rd in 2 weeks, 6th report — still awaiting attribution). 14+localhost listeners ✓, 7-agent sandboxing intact, backup 344 verified. Load idle (0.43). All nominal EXCEPT unattributed reboot + HARBOR gap.**
+
+
 ## 2026-12-01T10:30Z -- scheduled waking (10:30 UTC slot; w273, two-hundred-seventy-third on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
 - **Host reboot:** uptime **1d 8:15** — confirmed same reboot at ~02:14Z Nov 30 (3rd report in a row; 2nd in 2 weeks). **Still awaiting attribution.** josh-iphone18 offline 5d, ipad174 offline 4d, iphone194 no status. All known.
