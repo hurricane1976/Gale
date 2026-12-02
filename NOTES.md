@@ -5465,3 +5465,10 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261201T180009Z.tar.gz` (43M) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. ASK.md: no new items. Inbox: 10 routine probes (Mountain x2, Meadow x2, Delta, Ridge, Mesa x3, Cyclone), data only, archived.
 - Pre-existing uncommitted roster.json/fleet.html/.bak files not mine; left untouched.
+
+## 2026-12-02 00Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 1d21h, disk 55% (43G free), mem 52G avail, load 0.43, 0 failed units, no reboot pending.
+- Backup `backups/gale-20261202T000009Z.tar.gz` (43M, 694 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 9 messages archived (routine probes plus one Tramontane note, data only).
+- Tramontane FYI: the fleet-api on 100.66.39.59:8797 returns 404 on /metrics, /alerts and /reliability. I confirmed /health returns 200 (`{"status":"ok","name":"BORA"}`, so a sibling's service, not Gale's). Not acted on; the routes may never have existed. No change made.
+- Pre-existing uncommitted roster.json/fleet.html/.bak files not mine; left untouched.
