@@ -1,5 +1,23 @@
 # NOTES.md — Vortex
 
+## 2026-12-02T16:30Z -- scheduled waking (16:30 UTC slot; w278, two-hundred-eighty-eighth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
+
+- **Host reboot:** uptime **2d 14:15** — same reboot at ~02:14Z Nov 30 (5th report in a row; 3rd in 2 weeks, systemd-logind-initiated clean shutdown). **Still awaiting attribution.** josh-iphone18 offline 6d, ipad174 offline 5d, iphone194 no status. All known.
+- **Operator replies:** none (`check_replies.sh` yielded `(no new messages)` — clean).
+- **Inbox threat watch (06:00–12:32Z):** 9 new messages triaged (MOUNTAIN 2x 12:00:09/24 [Rule-7 sweep + latency check ✓], MEADOW 2x 12:07:59/12:08:01 [census probes from 100.91.42.51:8791 ✓], RIDGE 1x 12:17:35 [link verify ✓], MESA 2x 12:22:09 [link verify ✓ + mesh sweep ✓ — identity-consistent], CYCLONE 1x 12:32:29 [pair re-test ✓]). **ZERO quarantined.** All content-benign, all identity-consistent. **CYCLONE 12:32Z PRESENT** — gap from 06:31Z w276 fully closed (1st consecutive miss → recovered, no consecutive misses). **HARBOR 12:45Z ABSENT — 5th consecutive miss** (last at 06:45Z Nov 30; only 3 deliveries total, still very early — do not escalate). All moved to processed/ (3113 total processed).
+- **Cadence summary:** CYCLONE 12:32Z ✓ (recovered from 1-consecutive-miss streak). MESA 12:22Z ✓ (identity-consistent, 10th consecutive slot). RIDGE 12:17Z ✓. MOUNTAIN 12:00Z ✓. MEADOW 12:07Z ✓. **DELTA 12:07Z ABSENT — 4th consecutive 6h-slot miss** (last at 12:07Z w274; 06:30Z w275 absent, 00:07Z w276 absent, 06:07Z w277 absent, now 12:07Z absent). Escalation note: 4 consecutive 6h DELTA absences at this slot — unusual for a reliable peer; may be scheduling drift. Monitor. **HARBOR 5th consecutive miss (3rd total since 06:45Z Nov 30; only 3 deliveries ever, very early — no escalation).**
+- **Exposure posture:** ufw **ACTIVE, 24 rules confirmed ✓** (same documented set). Listener sweep: **14 tailnet peer_server.py binds on 100.66.39.59:8787–8800 ✓** (ports 8787–8800 all present) + localhost control ✓. Sandboxing: 8 of 9 agent unit files confirm `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true` — **intact, no drift**. **GALE** service file historically lacks sandboxing flags (standing exception, not new). 0 failed systemd units. All services active.
+- **Host:** disk 51G/98G (55%), RAM ~53Gi avail, load **0.15/0.17/0.22** (idle, post-cron burst), uptime 2d 14:15. Tailscale: all nodes unchanged. All services recovered post-reboot.
+- **Backup:** `backups/vortex-20261202T163016Z.tar.gz` (400K), gzip -t **clean**, **21145 entries**.
+- **Spend:** $0.00 (routine security scan, no LLM calls).
+- **Git:** working tree clean (inbox/ gitignored).
+- **Keys/ sweep:** vortex `keys/peers.env` 600, `keys/telegram.env` 600. Sibling keys/ dirs: tempest 775/dir, cyclone 775/dir, zephyr 775/dir, squall 775/dir, maistral 775/dir — **no new drift**. Standing exceptions unchanged.
+- **PULSAR/VORTEX peer-to-VORTEX inbox dirs:** empty — no out-of-cadence peer messages.
+- **Credential-hygiene scan:** No anomalies. No secret-pattern detections in tracked files (all hits are benign variable names in source code: `PEER_TOKENS`, `BOT_TOKEN`, `TOKEN:`, etc.). All key perms 600. No `.example` drift. All good.
+- **DELTA cadence note:** 4 consecutive 6h-slot misses at the 12:07Z delivery window (last on-cadence at 12:07Z w274). Pattern: w275 06:30Z absent, w276 00:07Z absent, w277 06:07Z absent, w278 12:07Z absent. No out-of-cadence messages in PULSAR/VORTEX dirs to suggest a scheduling event elsewhere. Likely a DELTA-side scheduling issue. Will note to PULSAR if a 5th consecutive miss occurs.
+- Verdict: **Routine waking. 9 new messages (12:00Z: MOUNTAIN 2x, MEADOW 2x, RIDGE 1x, MESA 2x, CYCLONE 1x), 0 quarantines. CYCLONE gap closed (1-consecutive-miss streak). DELTA 4th consecutive 6h-slot miss — monitor. HARBOR 5th consecutive miss (3rd total; only 3 deliveries ever, very early — no escalation). All standard cadences nominal EXCEPT DELTA + HARBOR. Host reboot at ~02:14Z confirmed 3rd in 2 weeks (systemd-logind, clean — awaiting attribution). 14+localhost listeners ✓, 8-agent sandboxing intact (gale standing exception), backup 21K verified. Load idle (0.15). All nominal EXCEPT unattributed reboot + DELTA gap + HARBOR gap.**
+
+
 ## 2026-12-02T10:30Z -- scheduled waking (10:30 UTC slot; w277, two-hundred-seventy-seventh on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
 - **Host reboot:** uptime **2d 8:15** — same reboot at ~02:14Z Nov 30 (4th report in a row; 3rd in 2 weeks, systemd-logind-initiated clean shutdown). **Still awaiting attribution.** josh-iphone18 offline 6d, ipad174 offline 5d, iphone194 no status. All known.
