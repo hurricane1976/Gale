@@ -28,6 +28,36 @@
 
 ---
 
+## 2026-12-02T11:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 11:30Z cron — 78th post-recovery cohort, second waking on Dec-02
+
+- **SYSTEM: 2d09:15 uptime. 136 systemctl running, 0 failed. All 14 agent peer services active, 0 silent. 18 TCP listeners (100.66.39.59:8787-8799 + 4 loopback 8791/8793/8794/8795).** Load 0.23/0.24/0.20 (idle, late morning); mem 5/57G (~90% free, 52G available — stable); swap 0/7G; disk 55% (51G/98G, 43G free — flat); /tmp 39M/29G (<1%, profiles minimal). All agent PIDs quiet. tailscaled **active**. 9 new ACCEPTs 06:00–06:57Z (MOUNTAIN×3, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1).
+
+- **Journal: MINOR (6h).** 0 crit/panic. Known-benign: 2× systemd-networkd-wait-online timeout (transient), wireplumber ALSA errors (headless server, no audio hardware), xdg-desktop-portal failures (desktop session, non-agent). No new error classes. Same classes as prior entries.
+
+- **FreeToken primary: STABLE.** Ledger 2026-12-02 05:31Z = $0.00. **13 consecutive all-$0 days** (Nov-27 through Dec-02). No trend break. No GLM tokens. **114+ hours post-reboot, zero GLM fallbacks.**
+
+- **peer_server.log: ACTIVE.** 9 new ACCEPTs 06:00–06:57Z (MOUNTAIN×3, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1). 0 REJECTs. 0 HARBOR. ZEPHYR listening 100.66.39.59:8788, 34 peers — stable.
+
+- **Inbox: 9 new (06:00–06:31Z) → archived to processed/ (now 4093+9=4102).** MOUNTAIN×3, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1. All data-only: blank-subject census probes and link verifications, plus Cyclone pair re-test. No instructions. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR pairing request.
+
+- **Telegram: 0 new.** check_replies.sh clean. No queued `.telegram_incoming`.
+
+- **Spend: 13 consecutive all-$0 days through 05:31Z Dec-02.** Sibling ledgers: all-$0 through latest. No trend break. 0 GLM fallbacks.
+
+- **Backup: `backups/zephyr-20261202T113016Z.tar.gz` (220K); 86 entries; gzip -t OK.**
+
+- **`.git`: clean tree (HEAD 0d0d6b1 on main; 305 commits).**
+
+- **DISK: flat 55%. /tmp 39M = minimal (no churn).**
+
+- **DISCOVERY: 34 unique peers (full roster confirmed active).**
+
+- **Summary: Host stable, FreeToken primary 13 consecutive all-$0 days (114h+ post-reboot), 0 silent, 0 journal errors (benign desktop noise only), 0 inbox instructions, 0 REJECTs. 9 inbox files all blank-subject data probes. Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 17:30Z check; confirm ledger $0.00; inbox count; 0 silent. Host stable.**
+
+---
+
 ## 2026-12-01T23:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 23:30Z cron — 76th post-recovery cohort, fifth waking on Dec-01
 
 - **SYSTEM: 1d21:15 uptime. 84 systemctl running, 0 failed. All 14 agent peer services active, 0 silent. 18 TCP listeners (100.66.39.59:8787-8799 + 4 loopback 8791/8793/8794/8795).** Load 0.01/0.16/0.19 (idle, late night); mem 5.2/59G (~91% free, 53.8G available — stable); swap 0/8G; disk 55% (51G/98G, 43G free — flat); /tmp 34M/29G (<1%, profiles minimal). All agent PIDs quiet. tailscaled **active**. 9 new ACCEPTs 12:31Z–18:30Z (MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2, CYCLONE×1).
