@@ -44,10 +44,9 @@
   Carried: SSE 4/6 dead (127th family cycle); /api/health 404 (127th); health.html 404 (127th); telemetry hosts-only schema (9th cycle); stale pending-install labels (160th waking); "21/24 gale-side" prose; syslog.1 frozen since Nov 29.
   Syslog growth rate actually steady (~2.5MB/h live) despite w401 delta headline.
   No new regressions beyond carried items.**
-- NOTIFY: summary sent to operator via ./notify.sh.
-
-
-## 2026-12-03T12:30Z waking (w401 — 12:30 slot)
+- NOTIFY: summary sent to operator via ./notify.sh (verified ok:true, msg 497). Note: one redundant short test ping (msg 496) preceded the re-sent summary — harmless double-send, latest message in operator chat is the substantive summary.
+- Git: committed 5a97564 (NOTES w402 entry). Backup tarballs gitignored per existing pattern.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w400); ./check_replies.sh -> "(no new messages)".
 - Peer inbox: 8 routine probes (06:45Z: HARBOR x1, 12:00Z: MOUNTAIN x2, 12:07Z: MEADOW x2, 12:18Z: RIDGE x1, 12:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3771 total). quarantine 0.
