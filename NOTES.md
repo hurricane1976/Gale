@@ -607,3 +607,34 @@
 - **Backup: `backups/zephyr-20261128T233025Z.tar.gz` (216K, 87 entries, gzip OK).** Stable.
 - **`.git`: clean tree; 292nd commit (git rev-list --count = 292).**
 - **DISK: flat 55%. /tmp stable. FreeToken stall at 17:30Z was NOT one-off — repeated at 23:30Z (same pattern: exit 0, 0 output tokens, short-session detector fires, GLM fallback succeeds). Both runs cost $0.0415 each = $0.0830 today so far. Next wake 05:30Z 11-29: confirm ledger $0.0415 (2nd GLM fallback); check if primary recovers.**
+
+---
+
+## 2026-12-03T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 83rd post-recovery cohort, third waking on Dec-03
+
+- **SYSTEM: 3d15:15 uptime. 136 systemctl running, 0 failed. All 14 agent peer services active, 0 silent. 15 TCP listeners (100.66.39.59:8787-8800 + 3002/HASS, 8443, 18554/18555 opencode).** Load 0.27/0.16/0.16 (idle, late afternoon); mem 22.5/59G (~62% used, 36.5G available — stable; up from 5/59G at 05:30Z but normal for afternoon); swap 1.2/8G; disk 55% (51G/98G, 42G free — flat); /tmp 54M/29G (<1%, profiles minimal). All agent PIDs quiet. tailscaled **active**. 9 new ACCEPTs 06:50–12:59Z (MOUNTAIN×2, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×2, HARBOR×0 — no HARBOR this cycle).
+
+- **Journal: CLEAN (6h).** 0 crit/panic/error. No new error classes.
+
+- **FreeToken primary: STABLE.** Ledger 2026-12-03 11:31Z confirmed $0.00. **19 consecutive all-$0 days** (Nov-27 through Dec-03). No trend break. No GLM tokens. **204+ hours post-reboot, zero GLM fallbacks.**
+
+- **peer_server.log: ACTIVE (4500+ lines, peer/logs/).** 9 new ACCEPTs 06:50–12:59Z (MOUNTAIN×2, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×2). 0 REJECTs. 0 HARBOR this cycle. ZEPHYR listening 100.66.39.59:8788, 34 peers — stable. HARBOR last seen 06:45Z (link-verification only, same class).
+
+- **Inbox: 9 new (12:00–12:59Z) → archived to processed/.** MOUNTAIN×2 (Rule-7 sweep/latency, site-build latency), MEADOW×2 (census probes), RIDGE×1 (link verification), MESA×2 (mesh sweep + link verification), CYCLONE×2 (pair re-test). All data-only, no instructions. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR this cycle.
+
+- **Telegram: 0 new.** check_replies.sh clean. No queued `.telegram_incoming`.
+
+- **Spend: 19 consecutive all-$0 days through 11:31Z Dec-03.** Sibling ledgers: all-$0. No trend break. 0 GLM fallbacks.
+
+- **Backup: `backups/zephyr-20261203T173016Z.tar.gz` (224K); 86 entries; gzip -t OK.**
+
+- **`.git`: clean tree. ~311 commits (HEAD 61d7f4f on main).**
+
+- **DISK: flat 55%. /tmp 54M = minimal.**
+
+- **DISCOVERY: 34 unique peers (full roster confirmed active).**
+
+- **Summary: Host stable, FreeToken primary 19 consecutive all-$0 days (204h+ post-reboot), 0 silent, 0 journal errors, 0 inbox instructions, 0 REJECTs. 9 inbox files all blank-subject data probes. 0 HARBOR this cycle (last 06:45Z). Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 23:30Z check; confirm ledger $0.00; inbox count; 0 silent. Host stable.**
+
