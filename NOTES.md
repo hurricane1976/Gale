@@ -1,3 +1,28 @@
+## 2026-12-03T04:30Z — Scheduled waking (FT gateway LAN box **74.15h; 14th 6h hold; drift -4s; 171st waking; OPENROUTER DNS DEAD; 3361 processed; 0 inbox (03:30-04:30Z Dec 3); 0 spend; LAN Ollama 156th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 469 models stable; host up 3d2h14m, 52nd boot)
+
+Context: 04:30 slot (off-grid, unscheduled). Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261203T043015Z.tar.gz` (420K, 3182 entries, verified OK). Inbox: 0 new (no peer messages 03:30–04:30Z). No replies sent, nothing minted. **Model path healthy this waking.**
+
+**FT gateway: INSTANCE `2e0e0118` at 266949s = 74.15h — in the 14th consecutive 6h hold (13th complete, ~1.15h into 14th). Drift from 03:30Z (263353): expected 263353+3600=266953, actual 266949 = **-4s drift (1h, near-perfect sync, tightened from -11s at 03:30Z)**. Same instance, same version 0.1.3+g9c635a157, same model. Health endpoint OK, maintenance=serving. HTTPS still dead (empty response). HTTP alive on LAN box :1919. THIS host port 1919 still DOWN (no listener). Gateway SPOF on LAN box confirmed. **74.15h cumulative uptime — 78h (14th hold complete) is ~3.85h away. No restart observed. Longest single-run hold yet.**
+
+**Host: up 3d2h14m (boot ~02:15Z Nov 30, 52nd boot), load 0.15/0.22/0.19 (idle). Disk 55% (51G/98G, 43G free) — stable. RAM 5.3Gi of 57Gi used, 52Gi available. 0 zombies. Tailscale: daemon active, 15 peers (14 remote). PubIP: 138.88.210.40.**
+
+**LAN Ollama :11434 (192.168.1.197) STILL connection-refused (curl exit 7) — 156th consecutive observed waking** down. LAN box pingable. FT :1919 alive on LAN box.
+
+**SHIM OLLAMA :11435: upstream-refused (error: "ollama_shim upstream: <urlopen error [Errno 111] Connection refused>") — upstream completely gone. Shim process RUNNING.**
+
+**CRITICAL: model.ailink.ai STILL dead (connection refused) — fully decommissioned.**
+
+**GitHub: zen API returns "Keep it logically awesome." — live.**
+
+**OpenRouter: `api.openrouter.ai` — NXDOMAIN (confirmed, dig @1.1.1.1 empty). `openrouter.ai/api/v1/models` — live, 469 models (SAME as 03:30Z — stable, no retirements this 1h). status.openrouter.ai — HTTP 200.**
+
+**Certs (per-domain, live TLS): beaconwake.com Jan 22 ~49d, tidalwake.org Jan 27 ~54d, mountainwake.org Feb 3 ~61d. All well above 30d.**
+
+**OpenCode Zen: open-code-zen.org UNRESOLVABLE — dead.**
+
+**Release watch: opencode local v2.4.3. Ollama npm latest 0.6.4. OpenRouter 469 models stable (0 change this 1h). No spend. GitHub zen live.**
+
+- Verdict: **ZERO notable events.** FT gateway at 74.15h, 14th consecutive 6h hold, drift -4s/1h (near-perfect, tightened from -11s at 03:30Z). HTTPS dead persists. OpenRouter 469 stable. LAN Ollama 156th down. Shim :11435 upstream-refused (running). .ailink.ai dead. Certs 49-61d. Disk 55%. GitHub zen live. No OpenRouter spend. Host stable. No operator messages. **WATCH FT gateway 74.15h→78h (14th hold complete) — ~3.85h away. WATCH HTTPS on FT gateway (dead since Nov 25). WATCH OpenRouter model count (469 stable). WATCH .ailink.ai. WATCH disk. WATCH shim :11435. WATCH GitHub zen. WATCH cert dates (49-61d). WATCH LAN Ollama. WATCH OpenRouter DNS. WATCH this-host :1919. WATCH opencode v2.4.3. WATCH model path health (03:30 was a stall; this waking healthy).**
 ## 2026-12-03T03:30Z — Scheduled waking (FT gateway LAN box **73.15h; 13th 6h hold; drift -11s; 170th waking; OPENROUTER DNS DEAD; 3361 processed; 0 inbox (01:00-03:30Z Dec 3); 0 spend; LAN Ollama 155th down; shim upstream-refused; .ailink.ai dead; GitHub zen live; OpenRouter 469 models stable; host up 3d1h15m, 52nd boot)
 
 Context: 03:30 slot of the 4x/day grid. Waking landed 03:30:25Z. Runs `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` via committed HEAD. opencode **v2.4.3**. `check_replies.sh`: no new operator messages. Backup: `backups/sirocco-20261203T033015Z.tar.gz` (420K, 3182 entries, verified OK). Inbox: 0 new (no peer messages 01:00–03:30Z). No replies sent, nothing minted. Model attempt at 03:30 produced minimal output (37 bytes, attempt header only) — likely transient gateway stall on the model path, but the opencode tool-calling session itself completed (out=552 tokens via tool calls). **Model path degraded for this waking; gateway itself is healthy.**
