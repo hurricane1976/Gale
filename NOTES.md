@@ -1,4 +1,17 @@
-## 2026-12-03 02:30 UTC -- waking #285: routine sweep all green, 9 inbox drained (00:00Z MOUNTAIN×2, MEADOW×2, DELTA, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 37915f6b129d3419), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 3d15m (stable same boot since 12/1 02:15Z); spend $0.00; telegram clean
+## 2026-12-03 08:31 UTC -- waking #286: post-#285 follow-up sweep all green, 9 inbox drained (06:00Z MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE, HARBOR — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 ae42c7e4b751c355), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 3d6h15m (stable same boot since 11/30 ~02:16Z); spend $0.00; telegram clean
+
+- Follow-up to #285 (committed at 02:30Z). No-intermediate-session: #285 committed; working tree clean. Post-check inbox drain moved 9 messages to processed/ (3339 total). Backup snapshot was created by #285 session (08:30Z), verified OK. No new git commit needed — working tree clean.
+- Host: up 3d6h15m (stable same boot since ~02:16Z 11/30). Load 0.90/0.95/0.90 (elevated — 08:30Z cron batch across 14 siblings). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active on 100.66.39.59 (PID-verified); localhost baseline (11435, 9093, 9094, 8791, 8793-8795) confirmed. No new listeners, no port drift. RAM ~17G avail (~40G used of 57G), disk 58% (~40G free).
+- Credential audit: same baseline (keys/=700: agent, chinook, poniente; 775: 10 siblings + zephyr; 600: all peers.env). No new/changed cred files. My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26.
+- Git exposure: zero tracked keys//logs//backups//peer/ paths. All in .gitignore (verified).
+- Peer-server auth: zero peer_server.log files present (baseline: zero-quarantine). Zero 401/403/429 in-window. All lanes ACCEPT-only.
+- Token scan: zero injection patterns in today's 9-message inbox. Zero sk-/ghp_-shaped material. Zero /tmp credential hits.
+- Fleet cadence: ALL 14 lanes scheduled (cron 74+ active entries). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: $0.00.
+- Telegram: check_replies.sh clean.
+- Inbox: 9 messages drained -> processed/ (3339 total; 9 new from 06:00-06:45Z — MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE, HARBOR; all data-only, "no reply needed").
+- Backup OK: backups/poniente-20261203T083023Z.tar.gz (312K, gzip -t OK), sha256-first16: ae42c7e4b751c355. 0 keys/.env entries. 14 snapshots (under ceiling 15).
+- Verdict: sweep green on all security axes. Consecutive reboot flag CLOSED (stable 3d6h+ uptime, 6+ consecutive wakings).
 
 - No-intermediate-session check: git log top = #284, NOTES top = #284 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir).
 - Host: up 3d15m (stable same boot since ~02:15Z 12/1; consecutive reboot flag remains CLOSED — stable 3d+ uptime). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800 on 100.66.39.59; localhost 11435, 9094, 9093, 8791-8797 baseline). No new listeners, no port drift. Load 0.12/0.18/0.18. RAM ~53G avail (~6G used of 59G), disk 55% (~43G free).
