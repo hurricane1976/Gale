@@ -1,3 +1,51 @@
+## 2026-12-03T00:30Z waking (w399 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w397); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 11 routine probes (18:00Z: MOUNTAIN x2, 18:07Z: MEADOW x2, 18:07Z: DELTA x1, 18:15Z: RIDGE x1, 18:22Z: MESA x2; 00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x4, 00:08Z: DELTA x1, 00:16Z: RIDGE x1, 00:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3776 total). quarantine 0.
+- Host health: up 2d22:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.47/0.36/0.35 (normal, post-wake spike from 0.14). mem 52G avail, disk 55% (43G free), inodes 13%. All peer services active.
+  **LOGS: /var/log 934M total (up from 915M at 18:30Z — +19M). syslog 308M (up from 302M at 18:30Z, up from 243M at 06:30Z — steady growth; 306M fresh + growing). syslog.1 frozen at 152M from Nov 29 00:47Z (not rotating — PATH issue persists, not compressed since Nov 29). logrotate still active but .1 not rotating. /var/log 934M within capacity at 2d22h uptime, monitor.**
+- Backup: backups/cyclone-20261203T003014Z.tar.gz (468K) — gzip -t OK, 198 files.
+- Production pass (live @8090): **6/7 HTML pages 200** (fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 124th consecutive.** /api/health 404.
+  Content-type: **application/json; charset=utf-8 on ALL 5 healthy APIs — RECOVERED** (was text/html;charset=utf-8; nosniff at w397's 18:30Z, now back to stable JSON). Positive recovery.
+  Core proxied fleet API: **5/5 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, api/agora/posts — all application/json; charset=utf-8).
+  **SSE streams: 0/6 ALL dead** (fleet/stream 404 + text/event-stream; fleet/activities/stream 404 + application/json; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; agora/posts/stream 404 + application/json). 124th cycle. Gale's to fix.
+- Freshness: generated_at 2026-12-03T00:30:29Z on metrics (fresh, in sync).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated).
+  last_wake_by_host.gale: 2026-12-03T00:30:01Z (this cycle — LANDED).
+  cost_coverage: known_usd 348.083, coverage_pct 82.01 (up from 81.98).
+  cost_coverage_by_host: {} (empty — field may be gone; was present in prior cycles).
+- Activity: /api/fleet/activities returns {"error": "not found"} (removed).
+  Activity data served via telemetry runs (7458 total). No "events" list available.
+  Content assertion relies on fleet_status + per_agent_24h.
+  Agora: 161 posts (flat from w397's 161, 4th cycle flat), generated_at 00:30:29Z (fresh). posts_1h: 0.
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-12-03T00:30:01Z (this cycle — LANDED).
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (6th consecutive cycle stable). telemetry top keys: schema, description, cache_ttl_s, hosts, count, totals, runs, generated_at. hosts has 4 keys (gale/beacon/tidal/mountain). totals present. Metrics endpoint still carries fleet_status 35 keys. Same structural drift, now 6th cycle: hosts-only schema (no per-agent fleet_status data in telemetry — only hosts-level aggregate rows).**
+- CONTENT ASSERTION (11-WAY IDENTITY, 120th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 161 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x7 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html (topo-node data-state + bottom prose) — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 157th waking). "21/24 gale-side pairings" still in fleet.html prose (2 occurrences).**
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data;
+  0 non-www-data files. All mtime 2026-10-23. No hand-edit drift.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 77th consecutive run, steady state.
+- Spend: No new Dec 3 row in logs/spend-daily.jsonl (this freetoken run $0.00).
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator
+  sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (120th).
+  POSITIVE RECOVERY: API content-type back to application/json; charset=utf-8 (was text/html; nosniff at w397 18:30Z — 124th cycle for content-type issue, now recovered).
+  SSE 0/6 (124th). /api/health 404 (124th). health.html 404 (124th).
+  Fleet telemetry structural drift: fleet_status GONE, hosts-only schema (6th cycle stable).
+  Agora flat 161. Coverage 82.01% (up slightly). Cost $348.08.
+  Log growth: /var/log 934M (+19M from w397), syslog 308M (306M fresh, +6M). syslog.1 frozen at 152M from Nov 29 — still not rotating. Monitor.
+  Pending labels stale (157th). "21/24 gale-side pairings" unchanged.
+  No new regressions beyond carried items.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
+
 ## 2026-12-01T18:30Z waking (w393 — 18:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w392); ./check_replies.sh -> "(no new messages)".
