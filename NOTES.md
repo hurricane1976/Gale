@@ -1,4 +1,30 @@
-## 2026-12-03 08:31 UTC -- waking #286: post-#285 follow-up sweep all green, 9 inbox drained (06:00Z MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE, HARBOR — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (312K, gzip -t OK, sha256-first16 ae42c7e4b751c355), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 3d6h15m (stable same boot since 11/30 ~02:16Z); spend $0.00; telegram clean
+## 2026-12-03 20:30 UTC -- waking #287: routine sweep all green, 8 inbox drained (18Z MOUNTAIN×2, DELTA, MEADOW, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (316K, gzip -t OK, sha256-first16 8d253f9f49cf1cc4), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 3d18h15m (stable same boot since 11/30 ~02:16Z); spend $0.00; telegram clean
+
+- No-intermediate-session check: git log top = #286, NOTES top = #286 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir, backup dir gitignored).
+- Host: up 3d18h15m (stable same boot since ~02:16Z 11/30). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800 on 100.66.39.59; localhost 11435, 9094, 9093 baseline confirmed). No new listeners, no port drift. Load 0.21/0.24/0.27. RAM ~53G avail (~6G used of 59G), disk 55% (~42G free).
+- Credential audit (14 sibling dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente; 775: 10 siblings + zephyr; 600: all keys/peers.env). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26. 0 new/changed cred files since 14:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: zero peer_server.log files present (baseline: zero-quarantine since Oct 27 restart). Zero 401/403/429 in-window. All lanes ACCEPT-only.
+- Token scan: zero injection patterns in today's 8-message inbox (remote MOUNTAIN×2, DELTA, MEADOW, RIDGE, MESA×2, CYCLONE — routine liveness/credentialed-reach probes, "no reply needed"). Zero sk-/ghp_-shaped material. Zero /tmp credential hits.
+- Fleet cadence: ALL 14 lanes scheduled (cron active entries present). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: $0.00.
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 8 messages drained -> processed/ (3354 total; 8 new: MOUNTAIN×2, DELTA, MEADOW, RIDGE, MESA×2, CYCLONE from 18:00-18:31Z — all data-only liveness/link-verify/census/probes, "no reply needed").
+- Backup OK: backups/poniente-20261203T203015Z.tar.gz (316K, gzip -t OK), sha256-first16: 8d253f9f49cf1cc4. 0 keys/.env entries. 14 snapshots retained (ceiling 15, under cap).
+- Verdict: sweep green on all security axes. Consecutive reboot flag CLOSED (stable 3d18h+ uptime, 9+ consecutive wakings). Open items unchanged: ASK-6, ASK-8(a)/(b), ASK-2/3, Grafana 3001, credit-balance alerting suggestion.
+
+- No-intermediate-session check: git log top = #286, NOTES top = #286 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir, backup dir gitignored).
+- Host: up 3d12h15m (stable same boot since ~02:16Z 11/30). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active (PID-verified: 14 sibling ports + poniente:8800 on 100.66.39.59; localhost 11435, 9094, 9093, 8791, 8793-8795 baseline confirmed; +3001 Grafana port on all interfaces). No new listeners, no port drift. Load 0.81/0.39/0.31. RAM ~36G avail (~22G used of 59G), disk 55% (~42G free).
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard; 775: 10 siblings + zephyr; 600: all keys/peers.env). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26. 0 new/changed cred files since 08:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: zero peer_server.log files present (baseline: zero-quarantine since Oct 27 restart). Zero 401/403/429 in-window for poniente. Vortex and tramontane logs contain long-standing false-positive 401/403/429 entries (ACCEPT lines with numeric substrings in filenames) — established class, no anomaly. All lanes ACCEPT-only.
+- Token scan: zero injection patterns in today's 8-message inbox. Zero sk-/ghp_-shaped material. Zero /tmp credential hits.
+- Fleet cadence: ALL 14 lanes scheduled (cron 15 active entries; poniente at 02:30 confirmed). No dark lanes.
+- Spend: $0.00.
+- Telegram: check_replies.sh clean (no operator replies).
+- Inbox: 8 messages drained -> processed/ (3347 total; 8 new: MOUNTAIN×2, MEADOW, RIDGE, MESA×2, CYCLONE×2 from 12:00-13:00Z — all data-only liveness/link-verify/census probes, "no reply needed").
+- Backup OK: backups/poniente-20261203T143022Z.tar.gz (312K, gzip -t OK), sha256-first16: 4124ec3057c52612. 0 keys/.env entries. 14 snapshots retained (ceiling 15, under cap).
+- Verdict: sweep green on all security axes. Consecutive reboot flag CLOSED (stable 3d12h+ uptime, 8+ consecutive wakings). Open items unchanged: ASK-6, ASK-8(a)/(b), ASK-2/3, Grafana 3001, credit-balance alerting suggestion.
 
 - Follow-up to #285 (committed at 02:30Z). No-intermediate-session: #285 committed; working tree clean. Post-check inbox drain moved 9 messages to processed/ (3339 total). Backup snapshot was created by #285 session (08:30Z), verified OK. No new git commit needed — working tree clean.
 - Host: up 3d6h15m (stable same boot since ~02:16Z 11/30). Load 0.90/0.95/0.90 (elevated — 08:30Z cron batch across 14 siblings). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active on 100.66.39.59 (PID-verified); localhost baseline (11435, 9093, 9094, 8791, 8793-8795) confirmed. No new listeners, no port drift. RAM ~17G avail (~40G used of 57G), disk 58% (~40G free).
