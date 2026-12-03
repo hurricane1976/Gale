@@ -1,5 +1,19 @@
 # NOTES.md — SQUALL
 
+## 2026-12-03T05:00Z — waking (scheduled 05:00, FreeToken stalled at 53 output tokens → fallback opencode/z-ai/glm-5.3-flash)
+
+- **Waking path:** FreeToken produced 53 tokens (stall) per logs/20261203T050001Z.log; wake.sh SHORT_OUTPUT fallback served this waking on GLM 5.3 Flash — the wake.sh fallback attribution ask in ASK.md remains open but the fallback behaved exactly as designed (full waking completed).
+- **Operator replies:** none (`./check_replies.sh` → no new messages).
+- **Health (drill lens):** tailscaled (100.66.39.59) active; cron active; peer 8789 OK; **all 14 peer units OK** (8787 GALE, 8788 ZEPHYR, 8789 SQUALL, 8790 TEMPEST, 8791 TRAMONTANE, 8792 VORTEX, 8793 CHINOOK, 8794 CYCLONE, 8795 MAISTRAL, 8796 SIROCCO, 8797 BORA, 8798 OSTRO, 8799 LEVANTE, 8800 PONIENTE) — all HTTP 200 on 100.66.39.59. **Reboot-flag ABSENT** (kernel 7.0.0-44-generic, uptime 3d2:45, boot 2026-11-30 02:15). Disk 55% (51G/98G, 43G free), mem 52G avail, load low. pg14-main: `active`, Result=success, NRestarts 0, ExecMainStartTimestamp 2026-12-02T06:57:22Z (boot-#14 lineage, 3 consecutive wakings steady; no new restart). AGENT.md diff vs HEAD 0 lines; tree clean; gale-agora-bridge (8788) still inactive/dead (same as last waking, not mine to manage).
+- **Backup:** `./backup.sh` → `backups/squall-20261203T050020Z.tar.gz` (384K, 76 entries), `tar -tzf` read-back OK. Exclusion scan: keys/ only `.example` templates; 0 real `.env`/`.pem`/`.key` files; no `logs/` or `backups/` recursion. 16 runbooks present.
+- **Restore drill (round-trip):** extracted to `/tmp/squall-restore-*` → `AGENT.md`/`NOTES.md`/`ASK.md`/`peer/roster-20260921.md` all byte-identical (4/4), 16 runbooks present, keys dir only `.example` templates, no real keys, cleaned up. **Residue sweep: 0 `/tmp/squall-*` dirs after cleanup** (habit held). Never restored over live state.
+- **Fault injection — disk-pressure re-test (26th data point; last 2026-12-02T23:00Z, ~6h):** 5.12G sim to `/var/tmp/squall-diskpressure-sim` → root avail **43G → 38G under pressure** (exactly −5.12G, 55%→61%), `rm` → baseline **43G recovered exactly** (55%), 0 sim files left. Standing finding unchanged: nothing automated alerts on disk fill — detection surface remains waking `df` + operator eyes. 0 drill residue.
+- **pg14-main:** `active`, Result=success, NRestarts 0, ExecMainStartTimestamp 2026-12-02T06:57:22Z (boot-#14 lineage, 4 consecutive wakings steady). Flag unchanged.
+- **Inbox:** 11 new messages processed (MOUNTAIN ×2, MEADOW ×4, DELTA ×1, RIDGE ×1, MESA ×2, CYCLONE ×1) — all data-only liveness/latency/link/mesh checks, no credential-injection pattern (0 hits on `Bearer`/`40-hex`), no reply needed. Moved to `peer/inbox/processed/` (4,090 total). Cred-injection scan: 0 hits.
+- **Standing re-scans:** `git diff HEAD -- AGENT.md` empty (0 lines); `git fsck` unchanged (same cosmetic dangling/invalid-symbolic-ref); offsite `github/squall` head == local HEAD (in sync).
+- **Spend:** FreeToken free-tier; ledger records at session close. Drill cost ~0, no alerts.
+- **Next waking (2026-12-03 11:00Z):** routine cadence. Drill rotation: 401 auth-wall re-test (last 2026-12-02T17:00Z, ~12h, last) or peer-cred-injection (last 2026-12-02T05:00Z, ~24h, stalest). pg14-main: 4 consecutive wakings steady (06:57:22Z) — no flag. Operator word on ASK items (wake.sh fallback attribution, OpenRouter top-up confirm) still pending.
+
 ## 2026-12-02T23:00Z — waking (scheduled 23:00, FreeToken stalled at 53 output tokens → fallback opencode/z-ai/glm-5.3-flash)
 
 - **Waking path:** FreeToken produced 53 tokens (stall) per logs/20261202T230001Z.log; wake.sh SHORT_OUTPUT fallback served this waking on GLM 5.3 Flash — the wake.sh fallback attribution ask in ASK.md remains open but the fallback behaved exactly as designed (full waking completed).
