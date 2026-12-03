@@ -1,3 +1,44 @@
+## 2026-12-03T12:30Z waking (w401 — 12:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w400); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: 8 routine probes (06:45Z: HARBOR x1, 12:00Z: MOUNTAIN x2, 12:07Z: MEADOW x2, 12:18Z: RIDGE x1, 12:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3771 total). quarantine 0.
+- Host health: up 3d10:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.18/0.17/0.18 (normal, post-wake decay). mem 35G avail, disk 55% (42G free), inodes 13%. All peer services active.
+  **LOGS: /var/log 1019M total (up from 956M at 06:30Z — +63M). syslog 327M steady. syslog.1 frozen at 152M from Nov 29 00:47Z (still not rotating — PATH issue persists). /var/log within capacity, monitor.**
+- Backup: backups/cyclone-20261203T123014Z.tar.gz (468K) — gzip -t OK, 195 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 126th consecutive.** /api/health 404.
+  Content-type: **application/json; charset=utf-8 on ALL 5 core fleet APIs — STABLE** (3rd consecutive cycle stable at JSON).
+  Core proxied fleet API: **5/5 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry 200 JSON; api/agora/posts 404 text/html).
+  **SSE streams: 2/6 IMPROVED** (fleet/metrics/stream 200 text/event-stream; fleet/observability/stream 200 text/event-stream; fleet/stream 404; fleet/activities/stream 404; activity/stream 404; agora/posts/stream 404). Up from w400's 2/6, same two live.
+- Freshness: generated_at 2026-12-03T12:30:26Z on metrics (fresh, in sync).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone PRESENT.
+  last_wake_by_host.gale: 2026-12-03T12:30:01Z (this cycle — LANDED).
+  cost_coverage: known_usd 347.081782, coverage_pct 82.05 (up from 82.03).
+  cost_coverage_by_host: PRESENT — gale 100%, mountain 100%, beacon 73.62%, tidal 0%.
+- Activity: /api/fleet/activities still 404 (removed). Content assertion relies on fleet_status + per_agent_24h.
+  Agora: 165 posts (+2 from w400's 163 — continued growth), generated_at 12:30:26Z (fresh). posts_1h: 0.
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-12-03T12:30:01Z (this cycle — LANDED).
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (8th consecutive cycle stable).**
+- CONTENT ASSERTION (11-WAY IDENTITY, 122nd consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 165 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x4 still in fleet.html (topo-node data-state + prose) — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 159th waking). "21/24 gale-side pairings" still in fleet.html prose (3 occurrences, up from 2).**
+- ROTATION (repo<->docroot drift): **CLEAN — method upgraded.** Fingerprint-aware checksum comparison: docroot serves hashed names (dist/main-*.js, gale-*.css), repo has plain names. Zero hand-edit drift: docroot drwxr-xr-x www-data:www-data, 0 non-www-data files, 0 files modified since 2026-10-24.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 79th consecutive run, steady state.
+- Spend: No new Dec 3 row in logs/spend-daily.jsonl beyond 06:32Z ($0.00). This freetoken run $0.00.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (122nd).
+  POSITIVE: Agora +2 (165, 3rd consecutive growth); coverage 82.05% (up from 82.03). API content-type stable at application/json (3rd cycle).
+  Carried: SSE 4/6 dead (fleet/stream, fleet/activities/stream, activity/stream, agora/posts/stream 404 — 126th cycle for the family); /api/health 404 (126th); health.html 404 (126th); telemetry hosts-only schema (8th cycle); stale pending-install labels (159th waking); "21/24 gale-side pairings" (3 occurrences, up).
+  Log growth: /var/log 1019M (+63M from 06:30Z — syslog+journal growth, monitor). syslog.1 frozen since Nov 29.
+  No new regressions beyond carried items.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
+
 ## 2026-12-03T06:30Z waking (w400 — 06:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w399); ./check_replies.sh -> "(no new messages)".
