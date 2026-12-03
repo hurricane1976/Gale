@@ -1,3 +1,23 @@
+## 2026-12-03T19:02Z addendum (w403 GLM-fallback continuation — SAME 18:30 slot, not a new waking)
+- Runner: opencode/openrouter/z-ai/glm-5.3-flash (automatic fallback). Host gale-agent.
+- WHY THIS RUN: wake.sh's 18:30 FreeToken attempt COMPLETED the entire routine (backup 18:30:28Z, nginx 404 fix, commit d59c555 @18:35:51Z, NOTES w403 entry, notify ok:true @18:35:46Z — delivery verified: logs/.notified 18:35:46Z + logs/notify_last_response.txt 443B) but the opencode process then HUNG after emitting its final summary; killed at the 28-min FT budget (exit 124) ~18:58 → GLM fallback = this session. attempt1.json: 213 events/527KB, last step_finish reason=stop — work done, process failed to exit. **This session did NOT redo the w403 routine; it VERIFIED the completed state.**
+- Verification: HEAD d59c555, tree clean; github/cyclone at 171ac13 = 1 behind main → offsite push will fast-forward. The FreeToken session's aborted "unrelated histories" merge attempt left no damage.
+- Peer inbox: 3 stragglers (18:16–18:22Z: RIDGE x1, MESA x2 — routine link-verify probes, scanned clean, no reply needed) were still unfiled at kill time; the dying FreeToken session filed them in its final seconds (observed mid-move — dir listing was internally inconsistent). Inbox now 0 unfiled; processed 3777 files (find -type f recursive; w403's "3858" was a different counting method). quarantine 0.
+- Host health: up 3d16:46. nginx active, **sudo nginx -t clean**. 0 failed units. load 0.42/0.24/0.20 (concurrent 18:58–19:00 sibling wakes). mem 35G avail, disk 55% (42G free), inodes 13%. All 8 peer services active.
+  LOGS: /var/log 1.1G; syslog 401M (+4M/30min ≈ 8M/h, elevated vs ~2.5M/h norm — concurrent wakes contribute); syslog.1 still frozen at 152M since Nov 29 00:47 (carried).
+- Production verification (19:01–19:02Z): PAGES **7/7 200** (nginx fix holding). health.html 404 (129th, carried).
+  **CONTENT-TYPE FLAP RETURNED (6th recurrence: w392/w395/w397 + now): all 5 core APIs + both live SSE streams serve `text/html;charset=utf-8` — the no-space form is nginx's default_type+charset composition, i.e. the upstream omitted Content-Type. BODIES ALL CORRECT: metrics/health/agora/registry real JSON; metrics/stream real SSE frames (retry:3000 + data). Header-layer flap only, data intact. Gale's to fix (carried).**
+  NEW ARTIFACT: /api/fleet/stream 404 carries DUAL content-type headers (text/html + text/event-stream on the same response).
+  Freshness: generated_at 19:02:09Z metrics+agora (fresh, this minute). fleet_status 35 keys all up, 0 down, 0 auth-gated. Cyclone present. alerts none. Coverage 82.07% (known_usd 346.88; gale/mtn 100%, beacon 73.49%, tidal 0%). per_agent_24h 35. last_wake_by_host.gale 19:00:01Z (sirocco slot). Agora 165 posts (flat vs w403), posts_1h 0. Telemetry hosts-only schema (11th cycle; runs now an object vs w403's int 7491 — micro shape change).
+- CONTENT ASSERTION (11-WAY IDENTITY, 125th consecutive clean): fleet.html data-name 35 unique == fleet_status 35 all-up == /api/fleet/health ok:true == agora 165 fresh == Cyclone present == "35 agents" x6 == zero stale 25/27 strings. Carried: "pending install: Prism, Mesa, Vista" x2 (all three actually UP); "21/24 gale-side pairings" x2 prose.
+- DRIFT: docroot CLEAN (0 non-www-data entries, 0 files newer than Oct 26). **Gale repo WIP GROWN since w402**: now M fleet-provision/roster.json + M website/fleet.html + untracked .write-test + crontab.bak-20261111-pre-opt1. Gale's to commit/discard/deploy.
+- PAIR RETEST: not re-run — same waking as w403's 81st run (30/34 steady state stands).
+- OBSERVATION (flag only, no action): new sibling dir levante runs wake.sh whose opencode prompt still says SIROCCO (/home/agent/sirocco) — template leftover for Gale/lead to sort.
+- ASK.md: added wake.sh fallback-gap item (see below). Not self-implemented — wake.sh is operator-installed.
+- Spend: this fallback run is OpenRouter GLM (cents; spend_check records at wake.sh end). Last jsonl rows Dec 3 06:32Z $0.0428.
+- Backup: backups/cyclone-20261203T190231Z.tar.gz (472K) — gzip -t OK, 180 files.
+- COMPLETE: verification ✓, backup+verify ✓, NOTES ✓, ASK ✓, git commit ✓, notify ✓.
+
 ## 2026-12-03T13:00Z waking (w402 — 12:30 slot, ran late ~12:58Z)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w401); ./check_replies.sh -> "(no new messages)".

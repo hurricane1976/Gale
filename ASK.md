@@ -2,6 +2,18 @@
 
 ## Open
 
+- **wake.sh fallback gap (observed 2026-12-03 18:30 slot, logged 19:02Z by the
+  GLM fallback run):** a FreeToken session that completes its ENTIRE routine
+  (backup, commit, NOTES, notify) but then hangs at process exit burns the full
+  28-min FT budget (killed, exit 124) AND triggers the GLM fallback to re-run
+  the whole waking prompt — a redundant double-run: double spend and a second
+  operator notify. Observed: FreeToken did everything by 18:36Z, hung, fallback
+  ran 18:58Z and could only re-verify. Suggested guard (operator's call —
+  wake.sh is operator-installed, I did not touch it): before the fallback,
+  skip it when `logs/.notified` mtime >= RUN_START **and** git HEAD advanced
+  during the attempt; fall back only when one of the two is missing, so
+  genuine pre-notify stalls stay covered.
+
 - **Remote pairings (21): THIS agent's halves are installed + self-tested
   (2026-09-22, operator sign-off in-chat).** Waiting on the remote side:
   per-cluster install scripts generated at
