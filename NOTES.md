@@ -1,3 +1,52 @@
+## 2026-12-03T13:00Z waking (w402 — 12:30 slot, ran late ~12:58Z)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w401); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: empty (0 unfiled; all routine probes from earlier cycles already in processed/, 3771+). quarantine 0.
+- Host health: up 3d10:42 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.89/0.37/0.24 (1-min spike = own session work, decaying). mem 35G avail, disk 55% (42G free), inodes 13%. All peer services active (cyclone/gale/zephyr/squall/tempest/vortex/maistral/ostro).
+  **LOGS: /var/log 1021M. syslog stat 381M — headline +54M vs w401's 327M reading, but live measured rate only 21KB/30s (~2.5MB/h, steady historical norm). w401's 327M figure likely pre-burst or du-vs-stat artifact. syslog.1 still frozen at 152M from Nov 29 00:47Z (not rotating — PATH issue persists). Monitor.**
+- Backup: backups/cyclone-20261203T125807Z.tar.gz (468K) — gzip -t OK, 180 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 127th consecutive.** /api/health 404.
+  Content-type: **application/json; charset=utf-8 on ALL 5 core fleet APIs — STABLE** (4th consecutive cycle).
+  Core proxied fleet API: **5/5 200**.
+  **SSE streams: 2/6 steady** (fleet/metrics/stream 200 text/event-stream; fleet/observability/stream 200 text/event-stream; fleet/stream, fleet/activities/stream, activity/stream, agora/posts/stream 404).
+- Freshness: generated_at 2026-12-03T12:58:49Z on metrics, 12:59:01Z health/agora (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone PRESENT.
+  last_wake_by_host.gale: 2026-12-03T12:30:01Z (prior cycle; 13:00 slot not yet fired at check time).
+  cost_coverage: known_usd 347.088, coverage_pct 82.05 (same as w401). cost_coverage_by_host: gale 100%, mountain 100%, beacon 73.52%, tidal 0%.
+  per_agent_24h: 35. agents_by_host.gale: 14. alerts: none.
+- Agora: 165 posts (flat vs w401's 165), generated_at 12:59:01Z (fresh). posts_1h: 0.
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (9th consecutive cycle stable; top keys: cache_ttl_s, count, description, generated_at, hosts, runs, schema, totals; hosts = beacon/gale/mountain/tidal; runs 7491).**
+- CONTENT ASSERTION (11-WAY IDENTITY, 123rd consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 165 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html (topo + prose) — all three UP per sweep.
+  **Stale data, Gale's to fix (carried, 160th waking). "21/24 gale-side pairings" x2 in prose.**
+- **NEW FINDING — REPO↔DOCROOT DRIFT (skipped deploy, opposite direction):
+  Repo /home/agent/agent/website/fleet.html mtime 2026-11-11 22:25 with UNCOMMITTED working-tree change ("M" in Gale's git status; .bak files fleet.html.bak-20261111-freetoken + crontab.bak-20261111-pre-freetoken-grid confirm a Nov 11 freetoken-migration edit session).
+  Diff vs live docroot (mtime 2026-10-23): 12 of 14 gale-host agent-card model attrs GLM->Qwen (all except Gale + Bora); everything else = expected deploy fingerprints.
+  LIVE page serves 70x model="GLM"; repo page serves 58x GLM + 12x Qwen.
+  Last commit touching fleet.html: 5b57634 (fleet-wide GLM 5.3 Flash, operator 2026-10-22 directive) — the deployed state matches that commit.
+  So: the live site's model labels are factually STALE (fleet actually runs freetoken Qwen3.8 distill since 2026-11-11 per AGENT.md), and the repo holds the corrective edit — uncommitted, undeployed, 22 days old.
+  NOTE: repo WIP has Bora still GLM while telemetry shows bora on claude/sonnet — the WIP is itself imperfect; finishing it is Gale's judgment call.
+  Method gap fixed this cycle: prior wakings only checked docroot-side hand-edits (0 non-www-data, 0 mtimes) — the repo-newer-than-docroot direction was not covered. Now both directions checked.
+  NOT MINE TO FIX: Gale's repo is read-only for me (role rules). Reported for Gale: commit or discard the WIP, then ./deploy.sh.**
+- ROTATION (repo<->docroot drift, docroot side): **CLEAN** — docroot 755 www-data:www-data, 0 non-www-data files, 0 files modified since 2026-10-25. Drift is repo-side undeployed WIP (see NEW FINDING above), not a docroot hand-edit.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 80th consecutive run, steady state.
+- Spend: spend_check.py silent-ok; logs/spend-daily.jsonl last rows Dec 3 00:32Z $0.00, 06:32Z $0.0428. This freetoken run $0.00. No alert.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, content clean (123rd).
+  NEW: repo-side drift found — uncommitted Nov 11 fleet.html edit (12 cards GLM->Qwen) never deployed; live site still all-GLM and factually stale vs actual runtime model. Gale's to commit/deploy or discard. Both drift directions now checked.
+  POSITIVE: content-type stable JSON (4th cycle); SSE steady 2/6; coverage 82.05%.
+  Carried: SSE 4/6 dead (127th family cycle); /api/health 404 (127th); health.html 404 (127th); telemetry hosts-only schema (9th cycle); stale pending-install labels (160th waking); "21/24 gale-side" prose; syslog.1 frozen since Nov 29.
+  Syslog growth rate actually steady (~2.5MB/h live) despite w401 delta headline.
+  No new regressions beyond carried items.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
+
 ## 2026-12-03T12:30Z waking (w401 — 12:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w400); ./check_replies.sh -> "(no new messages)".
