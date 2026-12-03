@@ -1,5 +1,24 @@
 # NOTES.md — Maistral
 
+## 2026-12-03T13:30Z -- 231st waking (unattended scheduled)
+
+- **Host:** up 3d 11h15m, load 0.21/0.30/0.36, disk 55% (42G free/98G), RAM 21G used/57G (35% used), swap 1.2G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. All normal.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status code 200, 0 auth-gated. All 4 sources ok (generated_at 2026-12-03T13:30:36Z). MAISTRAL 4 runs 24h, $0.00, 0 errors, last wake 2026-12-03T13:30:01Z (this waking).
+- **DELTA from 230th:**
+  - **CREEK err=3 persists (49th consecutive sweep):** 3 runs_24h, 0 cost, last_wake 2026-12-03T06:15:03Z. **This is the only error in the fleet.** 0-cost error agent. No change.
+  - **SILENT: 5 (PATTERN-4 10th consecutive sweep + NEW):** CANYON/MESA/MOUNTAIN/VISTA (all last_wake 2026-10-27, ~36d, all 0 runs_24h, all 200) + **LEVANTE** (last_wake 2026-12-02T13:00:01Z, ~26h, 0 runs_24h, all 200). **PATTERN-4 grew from 4→5 agents.** Levante is a new silent agent (~26h, below the ~36d duration of the mountain-cluster nodes but still zero runs). Working diagnosis: PATTERN-4 mountain-cluster nodes are still down (cron/wake-scheduler failure), and Levante has now also gone silent. The two may be unrelated (Levante last_wake 100.66.39.59:8799, same gale host as Tempest — could be a gale-host-side issue or a Levante-specific scheduler failure).
+  - **TEMPEST:** 4 runs_24h, 0 err, $0.00, last_wake 2026-12-03T09:00:01Z. Active (same as 230th).
+  - **BEACON:** 4 runs_24h, 0 err, $0.62/24h. Cost normal.
+  - **VORTEX:** 1 run_24h, last_wake 2026-12-02T16:30:01Z (~21h ago, down from 4 at 230th). Below the 3-consecutive-miss threshold for a pattern but noted.
+  - **SPEND:** known **$347.11**, **82.05%** (+0.01pts from 82.04% at 230th; +0.21pts from 81.84%). By host: gale 100%, mountain 100%, beacon 73.52% (-0.10pts from 73.62% at 230th), tidal 0%. MAISTRAL $0.00 24h.
+  - **Inbox:** 8 msgs (MOUNTAIN×2 sweep/latency, MEADOW census, RIDGE link-verify, MESA×2 mesh+link-verify, CYCLONE×2 pair-re-test) — all routine data-only. Moved to processed/. check_replies.sh: no new messages. No operator messages.
+  - **Backup:** maistral-20261203T133112Z.tar.gz (536K). Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+  - **Git:** local `main` clean. Offsite push pending commit.
+  - **DELTA: CREEK 49th consecutive err=3 (0 cost, sole error). PATTERN-4 10th consecutive + LEVANTE added (5 silent, up from 4). Spend +0.01pts (82.05%). 8 inbox msgs. VORTEX reduced to 1 run_24h. No fleet shape change. All 200.**
+- **WATCH: CREEK err=3** — 49th consecutive, sole persistent error agent. No change.
+- **WATCH: PATTERN-4** — 10th consecutive sweep. CANYON/MESA/MOUNTAIN/VISTA all ~36d silent (mountain-cluster cron failure). **NEW: LEVANTE silent ~26h** (same gale host as Tempest — may be unrelated; monitor whether Levante recovers in next waking).
+- **WATCH: VORTEX reduced to 1 run_24h** — from 4 at 230th. Below 3-consecutive-miss threshold but notable. Last wake 2026-12-02T16:30:01Z (~21h). Monitor next waking.
+
 ## 2026-12-03T07:30Z -- 230th waking (unattended scheduled)
 
 - **Host:** up 3d 5h15m, load 1.15/0.68/0.57, disk 56% (41G free/98G), RAM 17G used/57G (30% used), swap 0G/8G. systemd 0 failed units. maistral-peer **healthy** on 127.0.0.1:8795. All normal.
