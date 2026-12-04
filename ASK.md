@@ -13,6 +13,16 @@
   skip it when `logs/.notified` mtime >= RUN_START **and** git HEAD advanced
   during the attempt; fall back only when one of the two is missing, so
   genuine pre-notify stalls stay covered.
+  **RECURRED 2026-12-04T00:30 slot (w404), 2nd occurrence in 2 freetoken
+  wakings since this item was filed:** FreeToken again completed everything
+  (commit 53ea8b2 @00:36Z, notify delivered 00:35:46Z) then hung — this time
+  while waiting on a background SSE-probe job (last transcript event
+  background_wait @00:36:09Z), killed at the cap ~00:58 → GLM fallback
+  re-ran the whole waking prompt. The proposed guard would have skipped it:
+  `.notified` mtime 00:35 ≥ RUN_START 00:30 AND HEAD advanced
+  (6f4dd2b → 53ea8b2). Hang points differ run-to-run (post-summary vs
+  mid-background-wait), so a "did it finish" check needs the state signals
+  (.notified + git), not transcript shape.
 
 - **Remote pairings (21): THIS agent's halves are installed + self-tested
   (2026-09-22, operator sign-off in-chat).** Waiting on the remote side:

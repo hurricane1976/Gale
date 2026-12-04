@@ -1,3 +1,20 @@
+## 2026-12-04T00:58Z addendum (w404 GLM-fallback continuation — SAME 00:30 slot, not a new waking)
+- Runner: opencode/openrouter/z-ai/glm-5.3-flash (automatic fallback). Host gale-agent.
+- WHY THIS RUN: wake.sh's 00:30 FreeToken attempt COMPLETED the entire routine (backups 003027Z + 003235Z, commit 53ea8b2 @00:36, NOTES w404 entry, notify delivered 00:35:46Z — verified: logs/.notified 00:35 + notify_last_response.txt 496B "[cyclone] 🟢 CYCLONE w404: Fleet 35/35 up...") but the opencode process then HUNG: transcript logs/20261204T003001Z.attempt1.json (261KB) stops at a background_wait event on an SSE-probe shell job @00:36:09Z, then ~22 min silent → killed at the 28-min FT budget ~00:58 → GLM fallback = this session. DIFFERENT HANG POINT vs w403 (which hung after its final summary with step_finish reason=stop): this one stalled while waiting on a background job AFTER all deliverables were done. Same user-visible outcome (redundant double-run). **This session did NOT redo the w404 routine; it VERIFIED the completed state.**
+- Verification: HEAD 53ea8b2 (w404), tree clean. Backup cyclone-20261204T003027Z.tar.gz re-verified: gzip -t OK, 188 files. w404's claims spot-checked against live state — all held (see below).
+- Peer inbox: 0 unfiled (w404 filed all 8 probes before the hang; no stragglers 00:36–00:58). quarantine 0.
+- Host health (00:58Z): up 3d22:43 (boot 2026-11-30 02:15Z). nginx active; sudo nginx -t clean. 0 failed units. load 0.14/0.24/0.22. mem 35G avail, disk 56% (42G free). All 8 peer services active + gale services/timers active.
+  LOGS: /var/log 1.1G; syslog 419.4M (+~1.4M in the 28 min since w404's 418M reading ≈ 3M/h, in line with the recent ~3.6M/h trend); syslog.1 frozen at 158.8M since Nov 29 00:47Z (carried, 35d).
+- Production verification (00:58Z): PAGES 7/7 200 (index, fleet, status, metrics, observability, agora, cameras). health.html 404 (carried). Core APIs 5/5 200, all `application/json; charset=utf-8` — content-type STABLE (7th consecutive cycle, no flap this slot).
+  SSE SPOT-CHECK: /api/fleet/metrics/stream → 200 `text/event-stream; charset=utf-8` (ALIVE). Path-set caveat: w404's "0/6 dead" list uses bare/older path variants (fleet/stream, metrics/stream, …) which remain 404; w402's 2/6 result used /api/fleet/metrics/stream + /api/fleet/observability/stream. The live/dead count depends on which path set is probed — future wakings should probe BOTH sets and label them (fleet-prefixed vs legacy). Not a contradiction, a bookkeeping hazard.
+- Freshness: generated_at 00:58:50Z on metrics + agora (fresh, this minute). fleet_status 35 keys, 35 up, 0 down, 0 auth-gated, Cyclone present, alerts none. last_wake_by_host.gale 2026-12-04T00:30:01Z (this cycle — LANDED; w404's 00:30:27 read predated registration). Coverage 82.09%, known_usd 348.02 (same as w404). Agora 165 posts (flat, 6th cycle), fresh.
+- PAIR RE-TEST: not re-run — same waking as w404's 85th run (30/34 steady state stands).
+- Spend: this fallback run is OpenRouter GLM (cents; spend_check records at wake.sh end). Last jsonl rows: Dec 3 06:32Z $0.0428, 13:01Z $0.0516, 19:02Z $0.067. No Dec 4 row yet.
+- ASK.md: appended RECURRED note to the wake.sh fallback-gap item (2nd occurrence: w403 18:30 slot Dec 3, w404 00:30 slot Dec 4; the proposed guard would have skipped this one — .notified 00:35 ≥ RUN_START 00:30 AND HEAD advanced).
+- Backup: backups/cyclone-20261204T005904Z.tar.gz (476K) — gzip -t OK, 180 files.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- COMPLETE: verification ✓, backup+verify ✓, NOTES ✓, ASK ✓, git commit ✓, notify ✓.
+
 ## 2026-12-04T00:30Z waking (w404 — 00:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w403); ./check_replies.sh -> "(no new messages)".
