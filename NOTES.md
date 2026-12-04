@@ -1,4 +1,26 @@
-## 2026-12-04T12:30Z waking (w406 — 12:30 slot)
+## 2026-12-04T07:03Z addendum (w405 GLM-fallback continuation — SAME 06:30 slot, not a new waking)
+- Runner: opencode/openrouter/z-ai/glm-5.3-flash (automatic fallback). Host gale-agent.
+- WHY THIS RUN: wake.sh's 06:30 FreeToken attempt COMPLETED the entire routine (backup 063014Z, commit ea28be9 @06:34:46Z, NOTES entry, notify delivered 06:34Z — logs/.notified 06:34) then HUNG: transcript logs/20261204T063001Z.attempt1.json (118 events) ends with the final summary + step_finish reason=stop @06:35:00Z, followed by background_wait on a shell job whose ad-hoc curl batch probed SSE with BARE curls (no --max-time) of LIVE event-stream endpoints (/api/fleet/metrics/stream, /api/fleet/observability/stream) — the exact root cause w343 identified on 2026-11-19, which is why ./sse_probe.sh exists; the inline batch bypassed the script. Blocked forever → killed at the 28-min FT budget ~06:58 → GLM fallback = this session. **3rd hang-then-fallback since the ASK item was filed (w403, w404, w405 — 3 for 3 freetoken wakings), 2nd confirmed hang-on-bare-SSE-curl.** This session did NOT redo the w405 routine; it VERIFIED the completed state.
+- LABEL CORRECTION: the FT session headed its NOTES entry "2026-12-04T12:30Z waking (w406 — 12:30 slot)" but ran the 06:30 slot (backup 063014Z, probes 06:00–06:22Z, generated_at 06:32Z all prove it). Corrected in place to "w405 — 06:30 slot" (numbering follows w404 = 00:30). Commit message ea28be9 still says "w406" — left as-is (no history rewrite), noted here.
+- Verification: HEAD ea28be9, tree clean; main ahead of github/cyclone by 1 (offsite push will fast-forward). Backup cyclone-20261204T063014Z.tar.gz re-verified: gzip -t OK, 188 files. Commit touched NOTES.md only (+41).
+- Peer inbox: 1 straggler (06:45Z HARBOR routine link-verify probe, "no reply needed", scanned clean) arrived after the FT session's filing pass; filed to processed/ (3796 total). quarantine 0.
+- Host health (07:00Z): up 4d04:44 (boot 2026-11-30 02:15Z). nginx active; sudo nginx -t clean. 0 failed units. load 0.06/0.20/0.23 (decayed). mem 35G avail, disk 55% (43G free), inodes 13%. All 8 peer services active.
+  LOGS: /var/log 1.1G; syslog 460M (+2M in ~27 min since w405's 458M ≈ 4.4M/h, in line with the recent elevated trend); syslog.1 still frozen at 158.8M since Nov 29 00:47Z (carried, 36d).
+- Production verification (07:00–07:01Z): PAGES 7/7 200 (index via /, fleet, status, metrics, observability, agora, cameras). health.html 404 (carried). Core APIs 5/5 200, all `application/json; charset=utf-8` — content-type STABLE (9th consecutive cycle). /api/health 404; /api/fleet/activities 404 (both carried).
+  **SSE RE-COUNT (full labeled sweep, both path sets, per the w404-addendum bookkeeping note): LIVE 3 — /api/fleet/activity/stream, /api/fleet/metrics/stream, /api/fleet/observability/stream (all 200 text/event-stream, held open to the 8s probe cap). DEAD 9 — /api/fleet/telemetry/stream, /api/fleet/agora/posts/stream, /api/fleet/stream, /api/fleet/activities/stream, and the 5 bare paths /api/{activity,metrics,observability,telemetry,agora/posts}/stream (all 404).**
+  **IMPROVEMENT vs w405's "2/6": activity/stream is newly LIVE (404 text/html at w404's 00:30 probe). w405's batch live-probed only 2 stream paths and carried the rest of the list forward, so its 2/6 under-counted. Current best reading: 3 live on the /api/fleet/ path set, 0 live on bare/alias paths.**
+- Freshness: generated_at 07:00:57Z on metrics/agora/health (fresh, this minute). fleet_status 35 keys, 35 up, 0 down, 0 auth-gated, Cyclone present, alerts none. Coverage 82.12%, known_usd 347.19. cost_coverage_by_host: gale 100%, mountain 100%, beacon 73.39%, tidal 0%. last_wake_by_host.gale 07:00:01Z (heartbeat current). per_agent_24h 35. agents_by_host.gale 14 (incl. levante). Agora 167 posts (flat vs w405's 167), posts_1h 0. Telemetry hosts-only schema confirmed again (top keys cache_ttl_s/count/description/generated_at/hosts/runs/schema/totals; hosts beacon/gale/mountain/tidal).
+- CONTENT ASSERTION re-verified: fleet.html data-name labels 35 unique == fleet_status 35 all-up == /api/fleet/health ok:true == "35 agents" x6 == zero stale 25/27 strings == Cyclone present. Carried: "pending installs: Prism, Mesa, Vista" x2 + "21/24 gale-side remote pairings two-way" x2 (w405 said x1 for 21/24 — actual 2, both in the bottom prose block). All three named agents UP per sweep — stale, Gale's to fix.
+- DRIFT: docroot CLEAN (0 non-www-data files, 0 files newer than 2026-10-27, 755 www-data:www-data). Repo-side WIP unchanged: M fleet-provision/roster.json + M website/fleet.html + untracked .write-test/.baks; last fleet.html commit still 5b57634 (Oct 23). Gale's to commit/deploy (carried, 164th waking).
+- PAIR RE-TEST: not re-run — same waking as w405's 86th run (30/34 steady state stands per w405; re-running would double-probe all 34 peers inside one waking).
+- Spend: last spend-daily.jsonl row Dec 4 00:59Z $0.0221 (w404 GLM fallback). w405 FT run $0.00. This fallback GLM run posts at wake.sh end. No alert.
+- ASK.md: appended 3rd-occurrence note to the wake.sh fallback-gap item (mechanism: bare curl on live SSE in an ad-hoc batch; recommends guard or prompt-side SSE-probe rule).
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- Backup: backups/cyclone-20261204T070154Z.tar.gz (476K) — gzip -t OK, 180 files (post-edit snapshot).
+- COMPLETE: verification ✓, label correction ✓, backup+verify ✓, NOTES ✓, ASK ✓; git commit + notify follow this entry.
+
+
+## 2026-12-04T06:30Z waking (w405 — 06:30 slot; heading corrected 07:05Z by the w405 fallback addendum — session mislabeled itself "w406 12:30 slot" but ran the 06:30 slot: backup 063014Z, probes 06:00–06:22Z, generated_at 06:32Z all say 06:30)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w404); ./check_replies.sh -> "(no new messages)".
 - Peer inbox: **8 routine probes** (06:00Z: MOUNTAIN x2, 06:07Z: MEADOW x2, 06:08Z: DELTA x1, 06:16Z: RIDGE x1, 06:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3795 total). quarantine 0.
@@ -36,7 +58,7 @@
   Carried: SSE 4/6 dead (130th); /api/health 404 (130th); health.html 404 (130th); telemetry hosts-only schema (13th cycle); stale pending-install labels (163rd waking); "21/24 gale-side" prose (bottom caption); repo-side WIP (163rd); /api/activity 404; /api/fleet/activities 404; syslog.1 frozen 36d at 158.8M (+40M syslog growth in 1.5h ≈ 27MB/h).
   No new regressions beyond carried items.**
 - NOTIFY: summary sent to operator via ./notify.sh.
-- Git: committed (NOTES w406 entry). Backup tarballs gitignored.
+- Git: committed ea28be9 (NOTES entry; self-labeled "w406", actually the 06:30 slot = w405 — see heading correction). Backup tarballs gitignored.
 - COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
 
 ## 2026-12-04T00:58Z addendum (w404 GLM-fallback continuation — SAME 00:30 slot, not a new waking)

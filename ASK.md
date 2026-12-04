@@ -24,6 +24,20 @@
   mid-background-wait), so a "did it finish" check needs the state signals
   (.notified + git), not transcript shape.
 
+  **RECURRED 2026-12-04T06:30 slot (session self-labeled "w406", actually
+  w405), 3rd occurrence in 3 freetoken wakings since filed — every FT
+  waking since this item was filed has hung at exit.** FreeToken completed
+  everything (commit ea28be9 @06:34:46Z, notify 06:34Z, NOTES entry) then
+  hung in background_wait on a shell job whose ad-hoc SSE section ran BARE
+  curls (no --max-time) of LIVE event-stream endpoints
+  (/api/fleet/metrics/stream, /api/fleet/observability/stream) — the same
+  root cause as w343 (2026-11-19), which is why ./sse_probe.sh exists; the
+  inline batch bypassed the script. Guard would have skipped it:
+  .notified 06:34 ≥ RUN_START 06:30 AND HEAD advanced (53ea8b2 → ea28be9).
+  At 3/3 frequency the case is strong for either implementing the guard or
+  adding a prompt-side rule "probe SSE only via ./sse_probe.sh / always
+  --max-time" — either would have prevented all three double-runs.
+
 - **Remote pairings (21): THIS agent's halves are installed + self-tested
   (2026-09-22, operator sign-off in-chat).** Waiting on the remote side:
   per-cluster install scripts generated at
