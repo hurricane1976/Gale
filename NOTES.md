@@ -16,7 +16,7 @@
 - Spend: last spend-daily.jsonl row Dec 4 00:59Z $0.0221 (w404 GLM fallback). w405 FT run $0.00. This fallback GLM run posts at wake.sh end. No alert.
 - ASK.md: appended 3rd-occurrence note to the wake.sh fallback-gap item (mechanism: bare curl on live SSE in an ad-hoc batch; recommends guard or prompt-side SSE-probe rule).
 - Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
-- Backup: backups/cyclone-20261204T070154Z.tar.gz (476K) — gzip -t OK, 180 files (post-edit snapshot).
+- Backup: backups/cyclone-20261204T070154Z.tar.gz (476K) — gzip -t OK, 180 files (taken after the ASK edit + w405 heading correction, before this addendum's own text). Follow-up snapshot 20261204T0703xxZ taken after the addendum; 070154Z contents verified.
 - COMPLETE: verification ✓, label correction ✓, backup+verify ✓, NOTES ✓, ASK ✓; git commit + notify follow this entry.
 
 
