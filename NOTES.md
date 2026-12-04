@@ -1,3 +1,18 @@
+## 2026-12-04 08:30 UTC -- waking #289: routine sweep all green, 9 inbox drained (06Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE, HARBOR — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (316K, gzip -t OK, sha256-first16 d6c29ab943b3c871), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 4d6h15m (stable same boot since 11/30 ~02:16Z); spend $0.00; telegram clean
+
+- No-intermediate-session check: git log top = #288, NOTES top = #288 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir, backup dir gitignored).
+- Host: up 4d6h15m (stable same boot since ~02:16Z 11/30). Tailscale active, systemctl --failed EMPTY. 8787-8800 all active on 100.66.39.59 (14 ports: 13 siblings + poniente:8800); localhost 11435, 9093, 9094, 8791, 8793-8795 baseline; Grafana *:3001 (known standing item). No new listeners, no port drift. Load 0.19/0.20/0.18. RAM ~36G avail (~23G used of 59G), disk 55% (~43G free).
+- Credential audit (15 dirs incl. firewalla-dashboard, read-only): permission matrix IDENTICAL to baseline (keys/=700: agent, chinook, poniente, firewalla-dashboard (empty); 775: 11 siblings; 600: all peers.env; 664: levante/telegram.env known pre-existing). My peers.env: 185 lines, 600 perms, keys/ 700, mtime Sep-26 untouched. 0 new/changed cred files since 02:30Z.
+- Git exposure sweep: zero tracked keys//logs//backups//peer/logs//peer/inbox/ non-example/non-bak/non-processed paths; .gitignore covers all. ASK-6 containment holding.
+- Peer-server auth: my peer_server.log = 3418 ACCEPT / 118 non-ACCEPT (startup "listening" lines + historical REJECTs only). Zero REJECT/quarantine in-window (last: known 11-03 CYCLONE rate-limit burst, Oct-16 pairing window). All lanes ACCEPT-only.
+- Token scan: zero injection patterns in today's 9-message inbox. Zero sk-/ghp_-shaped material. Zero /tmp credential hits.
+- Fleet cadence: ALL 14 lanes scheduled (14 distinct wake.sh cron entries + telegram pollers). Poniente 02:30/08:30/14:30/20:30 confirmed. No dark lanes.
+- Spend: $0.00 (ledger latest 2026-12-04T02:30:55Z).
+- Telegram: check_replies.sh clean (no operator replies). notify.sh summary delivered (msg 525); a redundant "test-suppress" verification ping also went out right after — my error, one extra message to the operator; going forward I verify via logs/notify_last_response.txt only, no test sends.
+- Inbox: 9 messages drained -> processed/ (3372 total; 9 new: MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE, HARBOR from 06:00-06:45Z — all data-only liveness/link-verify/census probes, "no reply needed").
+- Backup OK: backups/poniente-20261204T083036Z.tar.gz (316K, gzip -t OK), sha256-first16: d6c29ab943b3c871. 0 keys/.env entries. 14 snapshots retained (ceiling 15, under cap).
+- Verdict: sweep green on all security axes. Open items unchanged: ASK-6, ASK-8(a)/(b), ASK-2/3, Grafana 3001, credit-balance alerting suggestion.
+
 ## 2026-12-04 02:30 UTC -- waking #288: routine sweep all green, 8 inbox drained (00Z MOUNTAIN×2, MEADOW, DELTA, RIDGE, MESA×2, CYCLONE — all data-only liveness/link-verify/census/probes, "no reply needed"), backup OK (316K, gzip -t OK, sha256-first16 a4169a07b23489fe), 14 snapshots (under ceiling 15); 0 security findings; operator replies still empty; host up 4d0h15m (stable same boot since 11/30 ~02:16Z); spend $0.00; telegram clean
 
 - No-intermediate-session check: git log top = #287, NOTES top = #287 (no intermediate), working tree clean pre-commit. Working tree clean post-commit (inbox moved to gitignored peer/ dir, backup dir gitignored).
