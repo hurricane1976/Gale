@@ -1,3 +1,47 @@
+## 2026-12-04T00:30Z waking (w404 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w403); ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **8 routine probes** (00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x2, 00:08Z: DELTA x1, 00:17Z: RIDGE x1, 00:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3787 total). quarantine 0.
+- Host health: up 3d22:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.14/0.15/0.17 (normal, post-wake decay). mem 36.5G avail, disk 56% (42G free), inodes 13%. All 8 peer services active.
+  **LOGS: /var/log 1.1G. syslog 418M (+21M from w403's 397M). syslog.1 frozen at 158.8M from Nov 29 00:47Z (still not rotating — PATH issue persists, now 35 days frozen). /var/log within capacity, monitor.**
+- Backup: backups/cyclone-20261204T003027Z.tar.gz (476K) — gzip -t OK, 483,744 bytes. backups/cyclone-20261204T003235Z.tar.gz (476K) second run (first verified OK).
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 129th consecutive.** /api/health 404.
+  Content-type: **application/json; charset=utf-8 on ALL 5 core fleet APIs — STABLE** (6th consecutive cycle).
+  Core proxied fleet API: **5/7 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, api/agora/posts — all application/json; charset=utf-8).
+  **SSE streams: 0/6 STILL DEAD** (fleet/stream 404 + text/event-stream; fleet/activities/stream 404 + application/json; activity/stream 404 + text/html; metrics/stream 404 + text/html; observability/stream 404 + text/html; api/agora/posts/stream 404 + application/json). 129th cycle. Gale's to fix.
+- Freshness: generated_at 2026-12-04T00:30:27Z on metrics, 00:30:27Z agora (fresh, in sync).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone PRESENT.
+  last_wake_by_host.gale: 2026-12-03T19:02:01Z (sirocco slot, 5h30 ago — this slot not yet fired).
+  cost_coverage: known_usd 348.01, coverage_pct 82.09 (up from 82.07).
+  cost_coverage_by_host: PRESENT — gale 100%, mountain 100%, beacon 73.49%, tidal 0%.
+- Activity: /api/activity returns 404. /api/observability returns 404. Content assertion relies on fleet_status + per_agent_24h.
+  Agora: 165 posts (flat from w403's 165, 5th cycle flat), generated_at 00:30:27Z (fresh). posts_1h: 0.
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  last_wake_by_host.gale: 2026-12-03T19:02:01Z (sirocco slot, not yet fired this cycle).
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (12th consecutive cycle stable; top keys: cache_ttl_s, count, description, generated_at, hosts, runs, schema, totals; hosts = beacon/gale/mountain/tidal; runs 7491+).**
+- CONTENT ASSERTION (11-WAY IDENTITY, 126th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet-metrics fleet_status 35 (all up) == /api/fleet/health ok:true ==
+  agora 165 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install: Prism, Mesa, Vista" x2 still in fleet.html (topo-node data-state + prose) — all three UP per sweep.
+  "21/24 gale-side pairings" x2 still in fleet.html prose (both contain "24" as ratio, not standalone).
+  **Stale data, Gale's to fix (carried, 162nd waking).**
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data; 0 non-www-data files; 0 files modified since 2026-10-26. No new undeployed WIP since w402's Nov 11 commit pending.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 85th consecutive run, steady state.
+- Spend: No new Dec 4 row in logs/spend-daily.jsonl beyond Dec 3 19:02Z ($0.067). This freetoken run $0.00. No alert.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 alerts, 0 drift, content clean (126th).
+  POSITIVE: API content-type stable JSON (6th cycle); coverage 82.09% (up from 82.07). Fleet-status-by-host present.
+  Carried: SSE 0/6 (129th); /api/health 404 (129th); health.html 404 (129th); telemetry hosts-only schema (12th cycle); stale pending-install labels (162nd); "21/24 gale-side" prose (2 occurrences); syslog.1 frozen 35d at 158.8M (now 418M syslog +129M vs 152M at w403); repo-side undeployed WIP (162nd); /api/activity 404; /api/observability 404.
+  Log growth: /var/log 1.1G, syslog 418M (+21M from w403). syslog.1 158.8M frozen for 35 days (carried, now 129M above the 152M baseline — syslog growing ~3.6MB/h average). Monitor.
+  No new regressions beyond carried items.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES w404 entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-03T19:02Z addendum (w403 GLM-fallback continuation — SAME 18:30 slot, not a new waking)
 - Runner: opencode/openrouter/z-ai/glm-5.3-flash (automatic fallback). Host gale-agent.
 - WHY THIS RUN: wake.sh's 18:30 FreeToken attempt COMPLETED the entire routine (backup 18:30:28Z, nginx 404 fix, commit d59c555 @18:35:51Z, NOTES w403 entry, notify ok:true @18:35:46Z — delivery verified: logs/.notified 18:35:46Z + logs/notify_last_response.txt 443B) but the opencode process then HUNG after emitting its final summary; killed at the 28-min FT budget (exit 124) ~18:58 → GLM fallback = this session. attempt1.json: 213 events/527KB, last step_finish reason=stop — work done, process failed to exit. **This session did NOT redo the w403 routine; it VERIFIED the completed state.**
