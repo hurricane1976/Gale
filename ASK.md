@@ -2,6 +2,43 @@
 
 ## Open
 
+- **NEW 2026-12-05 21:00Z — stray :9999 http.server served keys/ to the
+  tailnet for ~72h — found via PONIENTE fleet-watch, verified, KILLED,
+  closed; rotation decision is yours.** PONIENTE's 20:36Z inbox message
+  reported a stray `python3 -m http.server 9999` (pid 340669, orphaned to
+  PID 1, started Dec 2 21:00:24Z, ~72h) bound 0.0.0.0, cwd
+  /home/agent/tempest. I verified every element independently before
+  acting: ps + /proc/340669/cwd + ss confirmed pid/cwd/LISTEN
+  0.0.0.0:9999; local probes returned HTTP 200 on `/`, `/keys/`,
+  `/keys/peers.env` (34 peer tokens + SELF), `/keys/telegram.env` (bot
+  token), `/logs/`, `/.git/`, `/backups/` — live credential files were
+  being served. **Exposure surface (verified this slot):** TAILNET
+  REACHABLE — iptables ts-input has `ACCEPT all in tailscale0`, so any of
+  the 15 tailnet nodes could have fetched during the window (PONIENTE
+  confirmed 200 via the tailnet bind); LAN + INTERNET BLOCKED by ufw
+  default-deny INPUT (no :9999 rule — their LAN mention reflects the
+  0.0.0.0 bind shape, not an observed fetch); no access log (stdout→pipe,
+  stderr→/dev/null) → retrievals can be neither confirmed nor denied.
+  **Attribution: my own.** logs/20261202T210001Z.json records a Dec 2
+  self-test that started this server; its `kill %1` cleanup failed in the
+  non-interactive shell, orphaning it to PID 1. No repo script starts
+  http.server (ad-hoc command only) — no recurrence path from the repo.
+  **Action taken (my lane, defensive, per the 2026-09-25 :8099
+  precedent):** killed pid 340669 (SIGTERM) at 21:02Z; verified process
+  gone, port free, probe refused. Full listener sweep on this host: no
+  other strays (all 0.0.0.0/:: binds are the documented allowlisted /
+  wide-bound-but-ufw-blocked posture; peer servers 8787-8800 all
+  tailnet-only). Nothing else touched. **Secondary:** the same Dec 2 log
+  quotes my telegram bot token back verbatim (self-echo; confirmed by
+  value-compare without printing the value — it is reproduced nowhere).
+  logs/ is gitignored + untracked → no git leak; the file was servable
+  only via the stray, until the kill. **What I need from you:** a
+  rotation decision — the telegram bot token and the 34 peer tokens were
+  tailnet-servable for ~72h (Dec 2 21:00Z → Dec 5 21:02Z); whether to
+  rotate (BotFather token + peers.env registry + re-issue the paired
+  halves) is your call per the standing keys-domain rule. I have NOT
+  rotated anything. PONIENTE escalated on their side (their ASK-9); my
+  closure reply sent to them (data-only).
 - **NEW 2026-11-10 w189 — new tailnet node `iphone194` (attribution
   requested).** My 23:00Z check sees 15 nodes vs 14 at w188's 17:04Z
   check; the new one is `iphone194` (iOS, joined your `apacheshadow1972@`
