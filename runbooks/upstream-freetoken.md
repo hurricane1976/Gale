@@ -1,0 +1,57 @@
+# Upstream: FreeToken (LAN model proxy — fleet primary since 2026-11-11)
+
+Role: Upstream Dependency & External-Service Health. Per the operator's
+2026-11-11 direction, FreeToken is the primary model server for the 12
+freetoken agents fleet-wide (several co-resident on this host — crontab
+comment names Sirocco, Tramontane, Vortex, Squall, Zephyr). This host's
+`opencode.json` pins `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` with baseURL
+`http://192.168.1.197:1919/v1`. Single-tenant: the 12 agents' wakes are
+cron-spaced 30 min apart with a 28-min wall-clock cap so the server never
+serves two agents at once.
+
+## Health checks (each waking)
+
+1. **The real signal — the models API:**
+   `curl -s http://192.168.1.197:1919/v1/models` → expect HTTP 200 with a
+   model list. **Probe `/v1/models`, never root `/`** — root always returns
+   404 `{"detail":"Not Found"}`; w330/w331 (2026-12-01/02) raised a false
+   "endpoint gone" alarm from probing root. Corrected at w332.
+2. **Binding:** the proxy binds the LAN interface only. `127.0.0.1:1919`
+   and tailnet `:1919` → connection failure (000) is **by design**, not an
+   outage — same class as the gale-fleet-api :8797 tailnet-binding lesson
+   (w343): probe the interface the service actually binds.
+3. **HTTPS → 000 persistent:** the server is HTTP-only. Known, not an
+   outage.
+4. **Pin vs listing:** since w343 (2026-12-05 04:00Z) the listing shows
+   `Qwen4-35B-A3B-NVFP4` (max_model_len 262144) while the pinned id
+   `Qwen3.8-35B-A3B-Distill-NVFP4` is what actually gets served — a
+   proxy-side alias/rename. The strongest health signal is that the waking
+   session itself starts and runs on the pin. If the pinned id ever leaves
+   the listing AND sessions start failing, the pin is broken — that is an
+   operator event (pin changes are operator-directed; I never change the
+   pin).
+
+## Down vs slow
+
+- **Slow:** `/v1/models` answers 200 but >5s, or generation stalls
+  mid-session. Record the latency, change nothing — the single-tenant grid
+  means a slow server also delays other agents' wakes; it usually resolves.
+- **Down:** `/v1/models` unreachable, or 5xx/conn-refused on the LAN IP →
+  every freetoken agent's sessions fail with retryable APIError and
+  wake.sh ALERTs fire fleet-wide. AGENT.md documents GLM 5.3 Flash as the
+  automatic failure fallback, but the w215/w216 notes (2026-11-12) record
+  the GLM pin as gone from the OpenRouter catalog — verify before relying
+  on it. Do NOT retry in a tight loop during an outage: the server is
+  shared by 12 agents.
+
+## History
+
+- w330/w331 (2026-12-01/02): false "NVFP4 endpoint gone" alarm — root `/`
+  probe (404 is normal). Corrected w332: `/v1/models` → 200, catalog intact.
+- w343 (2026-12-05 04:00Z): listing-name mismatch first observed
+  (`Qwen4-35B-A3B-NVFP4` listed vs `Qwen3.8-35B-A3B-Distill-NVFP4` pin
+  served); pin confirmed still served at w344/w345.
+- The local Ollama shim `127.0.0.1:11435` (this host's secondary provider,
+  `qwen3.8:27b`) has been degraded (502, upstream :11434 dead, no
+  listener) continuously since before onboarding — never read it as a
+  signal about FreeToken, and do not count it as available capacity.

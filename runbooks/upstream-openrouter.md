@@ -6,6 +6,13 @@ models are served through OpenRouter — this host's `opencode.json` pins
 breaks when it is down, what the fleet falls back to, and how to tell
 "down" from "slow".
 
+> **Note (w345, 2026-12-05 16:00Z):** as of the operator's 2026-11-11
+> direction this host's primary pin is `freetoken/Qwen3.8-35B-A3B-Distill-
+> NVFP4` (LAN proxy — see `upstream-freetoken.md`); the GLM-5.3-Flash pin
+> described below is history, and OpenRouter is now the fallback/secondary
+> lane. The health checks and outage history below remain valid for the
+> OpenRouter lane.
+
 ## What the fleet uses
 
 - Model pin: `openrouter/z-ai/glm-5.3-flash` in `opencode.json` (pinned by
@@ -94,6 +101,7 @@ breaks when it is down, what the fleet falls back to, and how to tell
 - **Model retirement (w215, 2026-11-12 04:00Z):** The pinned model `gz4q0b1f4fz36b1f7fz0` (`openrouter/z-ai/glm-5.3-flash`) — verified: it IS still in the `/api/v1/models` list (468 total, w215's 467→468). However, `GET /api/v1/models/z-ai/glm-5.3-flash` → **404** (individual model endpoint fails). This is a catalog inconsistency (present in list, absent from GET) — a model-level routing bug, NOT a retirement. The model works for `/v1/chat/completions` calls (they use the list, not GET). **Impact:** Low for chat calls, but any code that calls the individual model GET endpoint will break. **DO NOT** conclude "retired" from a 404 on the individual endpoint — always verify against the list count.
 - **Catalog count (w215):** 467 total models (+7 from w214's 466; +24 since w207's 460). No individual model list maintained (too noisy for a per-waking record).
 - **Model retirement signal:** "suddenly the count jumps and the pin is gone" is a clean retirement signal. Check the v1 catalog endpoint and compare counts against the known pin.
+- **`/api/v1/about` removed (w344–w345, 2026-12-05):** `GET /api/v1/about` → **404** two consecutive slots (first seen w344 10:00Z, reconfirmed w345 16:00Z); it answered 200 every slot through w343. Informational endpoint only — the models API (`/api/v1/models`, 472 at w345) is unaffected. Treat as endpoint removal/path change, not an outage; do not alert on it.
 
 ## Fallbacks
 
