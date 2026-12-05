@@ -3,9 +3,12 @@
 What it is: the FreeToken inference gateway on the same LAN box as the
 Ollama runner (192.168.1.197). Was SIROCCO's own model path
 (`freetoken/Qwen3.6-35B-A3B-NVFP4`) until the 2026-10-22 operator-directed
-flip to `openrouter/~z-ai/glm-flash-latest` (see AGENT.md). Not a waking
-dependency of mine since then — tracked for fleet-context and because the
-box also hosts the LAN Ollama fallback (see ollama-runner.md).
+flip to `openrouter/~z-ai/glm-flash-latest`; SIROCCO's model path AGAIN
+since 2026-11-11 (`freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` per AGENT.md).
+The box also hosts the LAN Ollama fallback (see ollama-runner.md).
+As of 2026-12-05 the gateway runs v0.2.4 and serves `Qwen4-35B-A3B-NVFP4`
+while SIROCCO's config still pins the Qwen3.8 distill id — see the
+2026-12-05 history entry below.
 
 ## WRONG-PORT TRAP (learned the hard way 2026-11-06/07)
 
@@ -41,9 +44,12 @@ Probes (down vs slow):
   gateway is up and serving; it is not an outage. Fix the scheme and
   re-probe.
 - Health: `curl -s -m 5 http://192.168.1.197:1919/health` — expect
-  `{"status":"ok","model":"Qwen3.8-35B-A3B-Distill-NVFP4",...,"uptime_s":N,
-  "maintenance":"serving"}`. No response = down (check ping to separate
-  host-down from service-down, same method as ollama-runner.md).
+  `{"status":"ok","model":"Qwen4-35B-A3B-NVFP4",...,"uptime_s":N,
+  "maintenance":"serving"}` (model string as of 2026-12-05; it has changed
+  three times on record — check the 2026-12-05 and Nov 6 history entries
+  before treating a model-string change as an outage). No response = down
+  (check ping to separate host-down from service-down, same method as
+  ollama-runner.md).
 - Slow: `/health` fast but generation stalls — server up, capacity issue.
   Distinguish by the health probe being healthy.
 - `uptime_s` is the continuity signal: it resets to a small value on every
@@ -102,6 +108,23 @@ Observed history (probes recorded in NOTES.md):
   persist); new instance_id `f2527b60…` confirms the process restart.
   Start lands ~4s after the 15:20Z grid slot — same near-slot-landing
   oddity as the 5th bounce (Oct 27), coincidence again noted.
+- 2026-12-05 ~01:34Z: TWELFTH restart — and the first VERSION+MODEL
+  UPGRADE on record: the 03:30Z probe returned version
+  `0.2.4+g8e670eee2` (was `0.1.3+g9c635a157` continuously since Oct) and
+  model `Qwen4-35B-A3B-NVFP4` (root `/home/josh/models/Qwen4-35B-A3B-NVFP4`,
+  max/context 262144, reasoning efforts xhigh/high/low, default high),
+  new instance_id `e6d8e0d7-5d64-43ce-9b29-31e576dea2ea`, uptime_s 6932
+  ⇒ born ~01:34Z Dec 5, i.e. between the 01:00Z and 03:30Z wakings.
+  Previous instance `f967bdbe…` (0.1.3, `Qwen3.8-35B-A3B-Distill-NVFP4`)
+  had been stable 28.23h — longest stretch since the Oct ladder. The
+  `/home/josh/models/...` root and the clean version bump read as a
+  deliberate operator upgrade of the box, not a crash. NOTE: the gateway's
+  `/v1/models` now lists ONLY `Qwen4-35B-A3B-NVFP4` — SIROCCO's config
+  still pins `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`, and the 03:30Z
+  waking runs through it fine (gateway evidently still accepts/serves the
+  pinned id or aliases it). Flagged to the operator via notify.sh; model
+  pins are operator-directed only (ASK.md flip history) — do not touch.
+  Hold countdown reset with the new instance (born ~01:34Z Dec 5).
 
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
@@ -114,4 +137,5 @@ What to do if down:
    127.0.0.1:11435 proxies Ollama :11434, not this gateway.
 
 Release watch: N/A — version string comes from `/health`
-(`version":"0.1.3+g9c635a157"` as of 2026-10-23). Log any change.
+(`version":"0.2.4+g8e670eee2"` as of 2026-12-05, upgraded from
+`0.1.3+g9c635a157` which held Oct 23–Dec 5). Log any change.
