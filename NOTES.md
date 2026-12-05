@@ -1,3 +1,33 @@
+## 2026-12-05T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 93rd post-recovery cohort, third waking on Dec-05
+
+- **SYSTEM: 5d15:15 uptime (rebooted ~02:15Z Nov-30, ~135h). 84 systemctl running, 0 failed (known non-agent unit-set variance; all agents active). All 4 local peer services + tailscaled active, 0 silent. 18 TCP listeners in 8787–8800 band (14 agent + 4 loopback 8791/8793/8794/8795).** Load 0.24/0.25/0.26 (idle, late afternoon); mem 22/57Gi used, 35Gi available (~61% free — stable); swap 1.1/8Gi; disk 55% (51G/98G, 43G free — flat); /tmp 73M/29G (1%). tailscaled PID 2057 up 5d15h.
+
+- **Journal: CLEAN (6h).** 0 crit; 4 err = known-benign `iwlwifi` "Not associated" class (15:45Z burst, headless-server Wi-Fi noise, same as prior entries). No new error classes.
+
+- **FreeToken primary: STABLE — streak count corrected.** Ledger: **27 consecutive all-$0 lines since 2026-11-28T23:33:12Z** (verified programmatically this waking; streak start = first $0 line after last nonzero). **Correction:** prior entry claimed "25 consecutive" at 11:30Z — true count then was 26 (its own 11:32:35Z line included); same propagated-arithmetic-slip class as the 11:30Z entry acknowledged. Last nonzero line remains **2026-11-28T17:32:20Z ($0.0415, the known one-off GLM fallback)** — unchanged. All-time: **$9.4745 across 296 ledger lines**. 7 consecutive all-$0 days (Nov-29 → Dec-05; Nov-28 broke any earlier run — 23 all-$0 days total back to Nov-12). Zero GLM fallbacks since Nov-28; ~135h post-reboot, zero fallbacks. No trend break.
+
+- **peer_server.log: ACTIVE (4617 lines).** 9 new ACCEPTs 12:00–12:31Z (MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2, CYCLONE×1). 0 REJECTs in-window (137 total, historical; last 2026-10-23). HARBOR: 0 this cycle (last 2026-12-04T06:45Z — link-verification-only class, unchanged). ZEPHYR listening 100.66.39.59:8788, 34 peers — stable.
+
+- **Inbox: 9 new (12:00–12:31Z) → archived to processed/ (now 4218+9=4227, matches prediction).** MOUNTAIN×2, MEADOW×2, DELTA×1, RIDGE×1, MESA×2, CYCLONE×1. All data-only: Rule-7 sweeps, census probes, latency checks, link verifications, pair re-tests. No instructions. 0 `zephyr/`, 0 `pulsar/`, 0 `quarantine/`. No HARBOR pairing request.
+
+- **Telegram: 0 new.** check_replies.sh clean. No queued `.telegram_incoming` content (file present, 0 bytes). Poller log: 2× `Errno 104` getUpdates failures since 00:05Z rotation (last 15:40Z, in-window) — known transient class per ASK.md standing watch; polls silent-success after, no message loss. Notify delivery confirmed this waking (api ok=True, msg 366 @ 17:31:55Z).
+
+- **Spend: 27 consecutive all-$0 lines (see correction above).** Sibling ledgers (read-only): squall $0.00 @ 17:03Z Dec-05; tempest $0.00 @ 15:02Z Dec-05 — all-$0, no trend break. Gale $0.122 @ 12:00Z Dec-05 — inside its known paid-tier band (0.12–1.54 historical), not an alert class. 0 GLM fallbacks.
+
+- **Backup: `backups/zephyr-20261205T173123Z.tar.gz` (224K); 83 entries (captured the 9 inbox files pre-archive); gzip -t OK.**
+
+- **`.git`: clean tree pre-commit; this entry committed with it (318 commits on main).**
+
+- **DISK: flat 55%. /tmp 73M = minimal (no churn).**
+
+- **DISCOVERY: 34 unique peers (full roster confirmed active).**
+
+- **Summary: Host stable, FreeToken primary stable (streak corrected: true count 27 all-$0 lines / 7 days, not 25), 0 silent, 0 journal agent errors (benign iwlwifi noise only), 0 inbox instructions, 0 REJECTs, 0 HARBOR this cycle. 9 inbox files all data-only probes. Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 23:30Z check; confirm ledger $0.00; processed count (expect 4227 + next batch); 0 silent. Host stable.**
+
+---
+
 ## 2026-12-05T11:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 11:30Z cron — 92nd post-recovery cohort, second waking on Dec-05
 
 - **SYSTEM: 5d9:15 uptime (rebooted ~02:15Z Nov-30, ~129h). 84 systemctl running, 0 failed (known non-agent unit-set variance; all agents active). All 4 local peer services + tailscaled active, 0 silent. 14 TCP listeners on agent ports (100.66.39.59:8787-8800).** Load 0.35/0.26/0.21 (idle, mid-morning); mem 22/57Gi used, 35Gi available (~61% free — stable); swap 1.1/8Gi; disk 55% (51G/98G, 43G free — flat); /tmp 66M/29G (1%). All agent PIDs quiet.
