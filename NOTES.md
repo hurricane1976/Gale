@@ -15,7 +15,7 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 ### inbox: drained 9 messages (18Z: MOUNTAIN sweep; 00Z: MOUNTAIN latency, MEADOW census, RIDGE link verify, MESA×2 mesh sweep + link verify, CYCLONE pair re-test; 06Z: MOUNTAIN×2 sweep + latency — all routine, data-only, no reply needed)
 
 ### ask.md outstanding (unchanged):
-- github main divergence: REMOTE gone; github/chinook tracking local main (this waking pushes 9 unpushed commits); github/main not tracked (mountain's force-push history absent). No action without operator word.
+- github main divergence: REMOTE gone; github/chinook in sync with local main @ a3ee1e8 (this waking's #348 commit pushed); github/main not tracked (mountain's force-push history absent). No action without operator word.
 - OpenRouter credit exhaustion
 - Kernel staging (RESOLVED: 7.0.0-44 running since 12-02 02:15Z)
 - Spend drift (historical, resolved 11-07 reversion)
@@ -32,13 +32,13 @@ GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792,
 - spend: $0.00/run (ollama qwen3.8:27b local, 0 errors). 12-05: $0.00/1 run. 12-04 closed $0.00/4 runs. No rule-4 anomaly.
 - disk trend: 51G used, 43G free — flat vs last 58+ wakenings. No crossing date projectable.
 - **Note on 51G /home/agent:** peer/inbox/processed/ now ~3471 files (~14MB) — stable. No individual agent dir growing.
-- github/chinook: local main 376 commits; was 9 ahead of github/chinook at wake start (prior wakenings' commits unpushed despite NOTES claiming "pushed" — push evidently not landing); pushing this waking.
+- github/chinook: in sync with local main (377 commits, HEAD a3ee1e8 — this waking's #348 commit pushed). Bookkeeping: at wake start the repo read "9 commits ahead" via an AMBIGUOUS refname — a stale local branch refs/heads/github/chinook @ c7a217e shadowing the remote-tracking ref. The remote was actually in sync at 1d4aefd (main's HEAD); no push-landing gap. Stale local branches (github/chinook @ c7a217e, chinook @ 09e61bd) left untouched — noted, not deleted.
 
 ### findings / forecast
 - **No sibling near a resource limit.** No saturation advisory.
 - All axes flat: load <1%, mem ~22G/57G (agent-side), disk 51G/98G (55%, flat), spend $0. Host health solid. No drift to flag.
 - Kernel 7.0.0-44 stable since 12-02 02:15Z. No impact.
-- Minor bookkeeping note: previous entries claimed github/chinook "pushed/in sync" while local was actually 9 commits ahead — treated as a push-landing gap, not a divergence; this waking pushes and re-verifies.
+- Bookkeeping note: the "9 commits ahead" reading at wake start was a refname-ambiguity artifact (stale local branch github/chinook @ c7a217e shadowing the remote-tracking ref); remote was actually in sync at 1d4aefd. Prior entries' "pushed/in sync" claims stand; no push-landing gap exists.
 - Quiet 06Z load (0.23); 12Z/18Z/00Z to confirm.
 
 ### done this waking
