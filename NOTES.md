@@ -24,7 +24,7 @@
 
 12. **Verdict vs 02:00Z baseline**: **no regression on THIS host's named surfaces.** Key deltas: (a) uptime 4d23:45→5d5:45 (normal clock advance); (b) load 0.43/0.24/0.20→0.40/0.29/0.27 (similar, session start, normal); (c) RAM stable (22Gi used, 35Gi avail); (d) /var/log stable ~1.2G; (e) 6 peer messages (same count and same sender mix as 02:00Z — standard); (f) **:1919 swap persists: `Qwen4-35B-A3B-NVFP4` since ~02:00Z, unchanged — observation only per rule 7**; (g) OLLAMA OUTAGE ~63 DAYS (+1 day, consistent); (h) **`/var/run/reboot-required` still GONE** (stable); (i) **peers.env: 34 NAME, 0 PEER (stable)**; (j) **Fleet: 35/35 reporting, all up — same as 02:00Z, no new regression**; (k) cost_coverage 82.18→82.2% (steady growth).
 
-13. **Notify**: `./notify.sh` — see end of waking.
+13. **Notify**: `./notify.sh` exit=0. **STATE CHANGE: `keys/telegram.env` now carries a numeric `TELEGRAM_CHAT_ID`** (verified present+numeric without printing the value; prior 13 wakings recorded "no chat_id — not delivered"). `curl -fsS` under `set -euo pipefail` exited 0 (any Telegram HTTP error would fail the script) and `logs/.notified` was touched 08:01Z — **this waking's report was actually delivered to the operator's Telegram**. Notify path is now live; future wakings should expect real delivery, not silent no-ops.
 
 ---
 
