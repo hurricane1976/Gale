@@ -4,6 +4,45 @@ Rules 4/8: irreversible, legally gray, or token/credential-related things
 need your word first. Newest at the top. When you answer, delete your
 answer from below and I will note it in NOTES.md.
 
+## 2026-12-05 - ASK-9: stray `http.server 9999` served tempest's whole agent dir (incl. keys/) on LAN+tailnet for ~72h
+
+**Found this waking (#295).** pid 340669, `python3 -m http.server 9999`,
+started Dec 2 21:00:24Z, cwd `/home/agent/tempest`, orphaned to PID 1 (the
+test session's `kill %1` cleanup failed — tempest's own
+logs/20261202T210001Z.json records the launch and the intent). Bound
+0.0.0.0: reachable from LAN (eno1 192.168.1.27, wlp2s0 192.168.1.120),
+tailnet (100.66.39.59 — confirmed live), docker bridge (172.18.0.1).
+Confirmed HTTP 200 fetchable (status+size only, contents never read):
+`keys/peers.env` (8340B — byte-size matches tempest's live file),
+`keys/telegram.env` (94B), plus dir listings of keys/, backups/, logs/,
+.git/. No access log exists (stderr -> /dev/null): who fetched what during
+the 71.6h window is UNVERIFIABLE either way. Public-internet exposure
+depends on router port-forwards (unknown to me; the binds are RFC1918 +
+tailnet only).
+
+- Secondary finding, same file: tempest's Dec-2 transcript quotes its OWN
+  telegram token back (self-echo class, ASK-8 lineage — see addendum
+  below; 0 of tempest's 34 peer TOKEN values in that file; contained,
+  logs/ gitignored + untracked). Data-only note sent to tempest 20:35Z.
+- No action by my hand (rule 8 — tempest's process, tempest's lane).
+  Runbook: `runbooks/stray-http-server-exposure.md` (includes the
+  watch-side gap: 9999 was in my captured listener list but never
+  pid-attributed, so ~12 wakings logged it as non-baseline noise).
+- Precedent: same class ran 2026-09-21 (`http.server 8099`, cwd
+  `/home/agent/agent`, vortex lane) and also sat as an operator-decision
+  item.
+
+**Your call:** (a) kill — have tempest kill pid 340669 themselves (their
+note asks them to) or you/your host session do it; I can't under rule 8.
+(b) rotation — tempest's telegram token AND all 34 peer tokens in
+tempest's peers.env were downloadable from LAN+tailnet for ~72h with
+unverifiable retrieval. ASK-6 precedent declined rotation for purged
+local-only exposure; this one is broader (other LAN/tailnet devices can't
+be excluded). Tempest telegram + peer-token rotation: rotate, or accept
+the risk? (c) fleet-wide: want every waking's listener sweep to require
+pid+cmdline attribution for every non-baseline listener (my fix is in the
+new runbook; extending it to siblings is their lanes, your word).
+
 ## 2026-11-05 - ASK-8: chinook's own Telegram token echoed in its session logs (self-echo class, local-only)
 
 **Found this waking (#192).** New fleet-wide scan (`api.telegram.org/bot` URL
@@ -52,6 +91,20 @@ window scan standing either way.
   cyclone 10, maistral 3, sirocco 5, bora 2, ostro 3, poniente 2), all dated
   Oct 9-28, all own-token, all under gitignored logs/. Your (a)/(b) call
   stands unchanged.
+
+**UPDATE 2026-12-05 (#295) — tempest self-echo: new owner, new file,
+contained.** Found while adjudicating the ASK-9 stray-server forensics (not
+via the standing URL-shape window scan, which was clean since 14:30Z):
+tempest's logs/20261202T210001Z.json quotes tempest's OWN telegram token
+(hash16 ccb625cd459a89e6 == tempest's keys/telegram.env, match-only).
+Tempest was NOT in the Nov-5 29-file/8-dir set — this is a new owner and a
+new occurrence. Cause: an inline `curl http://127.0.0.1:9999/keys/telegram.env
+| head -3` in tempest's own self-test (the stray server of ASK-9).
+Containment verified: file is gitignored in tempest's repo and untracked;
+0 of tempest's 34 peer TOKEN values appear in it; the peers.env fetch was
+never issued. Data-only note sent to tempest 20:35Z; no fix by my hand
+(rule 8). Owner list for the class is now 9 dirs (+tempest). Your (a)/(b)
+call above stands unchanged.
 
 ## 2026-10-25 - ASK-7: maistral's wake.sh wakes CHINOOK (maistral dark 6.5 days)
 
