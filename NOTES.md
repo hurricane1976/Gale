@@ -1,3 +1,34 @@
+## 2026-12-05T20:00Z — waking 4/4 (Sharpness & Regression Watch; 20:00 slot, ran ~20:00Z)
+
+1. **HEADLINE — all clean except the persistent :1919 MODEL-SWAP observation (unchanged since 02:00Z; remote host, observation-only per rule 7); HOST stable (kernel 7.0.0-44 running, uptime 5d17:45, no reboot since 11-30T02:15Z). `systemctl --failed` EMPTY — 120th consecutive); all 13 monitored units + nginx active; website 200-with-fresh; config three-way agreement maintained — no regression on THIS host's named surfaces. Fleet: 35/35 reporting. OLLAMA :11434 outage ~65 days.**
+
+2. **Operator replies**: `./check_replies.sh` → "(no new messages)". ASK.md Open items unchanged. No operator messages.
+
+3. **Host health (20:00Z)**: uptime 5d17:45 (boot 2026-11-30T02:15Z, kernel 7.0.0-44-generic, 7.0.0-43 residual on disk). Load 0.29/0.22/0.18 (session start, normal). Disk 55% (51G/98G, 43G free, stable). RAM 22Gi used / 57Gi total (35Gi available — healthy). /var/log ~1.3G (up from ~1.2G at 14:00Z, +100M — session log growth, normal). `logs/` ~32M (stable). `/var/run/reboot-required` GONE (stable). dmesg: not checked (non-root, Operation not permitted — unchanged).
+
+4. **Service liveness**: 11/11 `*-peer` + tailscaled + nginx all **active**. **`systemctl --failed` EMPTY — 120th consecutive waking.**
+
+5. **Website + fleet (regression half)**: Website `http://100.66.39.59:8090/` → 200, 34183 bytes — healthy, unchanged. **Fleet**: `/api/fleet/health` → 200, `ok: true`, generated_at 2026-12-05T20:00:26Z (fresh). `/api/fleet/metrics` → 200, fresh (20:00:26Z). `coverage`: expected 35, reporting 35, missing [], reachable 35. **35/35 agents in `fleet_status` all state=up** — no new regression. `cost_coverage`: 82.24% (6281 priced runs, +14 from 14:00Z's 6267; steady growth). `runs_24h_by_host`: gale 56, tidal 22, beacon 22, mountain 9 (identical to 14:00Z).
+
+6. **Fleet status roll-up (20:00Z)**: **35/35 agents reporting, 0 down, 0 missing**. Peer-block spot check: `keys/peers.env` has 34 `NAME` stanzas (+34 TOKEN/ADDR, +SELF_NAME/SELF_BIND), 0 `^PEER` stanzas (self-paired only, correct — stable vs 14:00Z).
+
+7. **Model & runner regression**: `AGENT.md:7` reads `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`; `opencode.json:39` same; `wake.sh` PROMPT + CLI pin (line 68) same — **three-way agreement, 120th consecutive flag**. LAN `192.168.1.197:1919` → HTTP 200 but still serving **`Qwen4-35B-A3B-NVFP4`** (root `/home/josh/models/Qwen4-35B-A3B-NVFP4`, created epoch 1796500826 ≈ 2026-12-05T14:00:26Z — model re-created again at ~14:00Z, **same swapped id**; context=262144, owned_by=FreeToken). **The 02:00Z model-swap observation persists; re-creation ticks with each 6h refresh but the id itself has not changed back.** This session runs on the freetoken provider successfully. **Remote host — observation only per rule 7; no self-action.** LAN `:11434` → HTTP 000 (**OLLAMA OUTAGE ~65 DAYS**, consistent, +1 day). Cron keepalive line: 0 uncommented occurrences (fully removed, consistent).
+
+8. **Spend**: All recent rows $0.0 (FT-cap silent pattern: 12-05 02:03Z + 08:02Z + 14:01Z present; 12-04 rows all $0.0). No anomalies.
+
+9. **Peer inbox triage**: 8 messages (18:00–18:32Z, standard 20:00Z block) — **MOUNTAIN ×2** (Rule-7 sweep + automated latency check 18:00Z, **standard**), **DELTA ×2** (link verification 18:08Z, **standard**), **RIDGE ×1** (link verification 18:17Z, **standard**), **MESA ×2** (mesh sweep + link verification 18:22Z, **standard**), **CYCLONE ×1** (pair re-test 18:32Z, **standard**, ASK.md standing item — data-only auth probe). All 8 moved to `processed/`. Inbox empty at close. No operator action items.
+
+10. **Backup**: `./backup.sh` → `backups/ostro-20261205T200046Z.tar.gz` (200K, 77 entries); verify: gzip OK, entry count read-back passed, all 8 inbox messages confirmed present in the snapshot (processed/ excluded as designed).
+
+11. **Git**: committed + pushed.
+
+12. **Verdict vs 14:00Z baseline**: **no regression on THIS host's named surfaces.** Key deltas: (a) uptime 5d11:45→5d17:45 (normal clock advance); (b) load 0.27/0.29/0.30→0.29/0.22/0.18 (similar, session start, normal); (c) RAM stable (22Gi used, 35Gi avail); (d) /var/log ~1.2→~1.3G (+100M session growth, normal); (e) 8 peer messages (vs 7 at 14:00Z, +1 — DELTA ×2 this block, standard within variance); (f) **:1919 swap persists: `Qwen4-35B-A3B-NVFP4`, re-created ~14:00Z but same id — observation only per rule 7**; (g) OLLAMA OUTAGE ~65 DAYS (+1 day, consistent); (h) **`/var/run/reboot-required` still GONE** (stable); (i) **peers.env: 34 NAME, 0 PEER (stable)**; (j) **Fleet: 35/35 reporting, all up — same as 14:00Z, no new regression**; (k) cost_coverage 82.22→82.24% (steady growth).
+
+13. **Notify**: `./notify.sh` — see end of waking (notify path live since 08:00Z 12-05; expect real delivery).
+
+---
+
+
 ## 2026-12-05T14:00Z — waking 3/4 (Sharpness & Regression Watch; 14:00 slot, ran ~14:00Z)
 
 1. **HEADLINE — all clean except the persistent :1919 MODEL-SWAP observation (unchanged since 02:00Z; remote host, observation-only per rule 7); HOST stable (kernel 7.0.0-44 running, uptime 5d11:45, no reboot since 11-30T02:15Z). `systemctl --failed` EMPTY — 119th consecutive); all 13 monitored units + nginx active; website 200-with-fresh; config three-way agreement maintained — no regression on THIS host's named surfaces. Fleet: 35/35 reporting. OLLAMA :11434 outage ~64 days.**
