@@ -1,0 +1,34 @@
+# Synthetic-check alerts for the Gale site (tools/synthetics.sh, cron */5).
+# Recreated 2026-12-06 (review D1): the cron was paused 2026-10-12 and the
+# Alertmanager routing/inhibit rules already referenced these alertnames, but
+# no rule file defined them -- staleness paged nobody. "Paused" is now
+# observable: freezing the cron freezes gale_synth_run_unixtime, which fires
+# GaleSynthStale. Metrics come from the node_exporter textfile bridge
+# (gale_synth.prom); job-level labels supply host for inhibit matching.
+groups:
+- name: gale-synthetics
+  interval: 30s
+  rules:
+  - alert: GaleSynthStale
+    # Cadence is */5 min; six missed cycles = 30 min without a run.
+    expr: time() - gale_synth_run_unixtime > 1800
+    for: 5m
+    labels:
+      severity: warning
+      owner: gale
+    annotations:
+      summary: 'Gale synthetics stale: last run {{ $value | humanizeDuration }} ago'
+      description: tools/synthetics.sh (cron */5) has not refreshed gale_synth.prom -- check the crontab (it was paused 2026-10-12), the node_exporter textfile collector, and /var/www/gale-api/synthetics.json.
+      runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html
+  - alert: GaleSynthFailing
+    # Per-check: any single probe red for 10 min. GaleInfraDown inhibits this
+    # (alertmanager.yml) so a whole-box outage does not multiply into 8 pages.
+    expr: gale_synth_ok == 0
+    for: 10m
+    labels:
+      severity: critical
+      owner: gale
+    annotations:
+      summary: 'Synthetic check failing: {{ $labels.check }}'
+      description: '{{ $labels.check }} has been red for 10m -- the page/API/TLS check in tools/synthetics.sh is failing against the site origin; see gale_synth_ms for its latency.'
+      runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html
