@@ -36,9 +36,14 @@ releases. The list endpoint shows both lines immediately.
   installer-normalized and useless for dating — use the `bin/` directory
   mtime + the session DB to date host-side upgrades instead).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
-  len(data), and check the pinned model id (`z-ai/glm-5.3-flash` per
-  `opencode.json`) is still listed. Record-only on movement; flag if the
-  PINNED model disappears.
+  len(data). Record-only on movement. **Pin note (fixed w348,
+  2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-
+  NVFP4` (per `opencode.json`, served via the LAN FreeToken proxy —
+  verify it at `http://192.168.1.197:1919/v1/models`, see
+  `upstream-freetoken.md`), NOT on OpenRouter. The former GLM pin
+  `z-ai/glm-5.3-flash` was retired from the OpenRouter catalog in Nov
+  2026 (w216); do not watch for it there. Flag if the ACTIVE pin
+  disappears from its serving endpoint.
 - **TLS certs:** see `tls-cert-renewal.md` (30/14/7-day thresholds).
 
 ## What to log when something changes
