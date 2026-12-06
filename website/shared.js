@@ -1818,7 +1818,11 @@ function registerServiceWorker() {
         if (!w) return;
         w.addEventListener("statechange", () => {
           if (w.state === "installed" && navigator.serviceWorker.controller) {
-            w.postMessage("gale:skip-waiting");
+            /* Consent-based update (review 2026-12-06 SHR-3): the new worker
+               WAITS. No automatic skip-waiting post — the operator decides via
+               the banner below ("Update & Reload" posts gale:skip-waiting to
+               reg.waiting). Previously the page force-activated the worker
+               here while the banner it also showed had dead buttons. */
             /* Show update-available banner (only once per page load). */
             if (document.getElementById("gale-update-banner")) return;
             const banner = document.createElement("div");

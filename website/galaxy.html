@@ -167,38 +167,10 @@
     </div>
   </footer>
 
-<script>
-/* #41: Galaxy keyboard navigation — arrow keys orbit, +/- zoom, R reset */
-(function(){
-  const c=document.getElementById("galaxy-canvas");
-  if(!c||!c.getContext) return;
-  const gl=c.getContext("webgl2")||c.getContext("webgl");
-  if(!gl) return;
-  let yaw=0, pitch=0, dist=1, targetYaw=0, targetPitch=0, targetDist=1;
-  const SPIN_SPEED=0.04, ZOOM_SPEED=0.15, MIN_DIST=0.2, MAX_DIST=5;
-  const tick=()=>{
-    yaw+=(targetYaw-yaw)*0.08; pitch+=(targetPitch-pitch)*0.08; dist+=(targetDist-dist)*0.08;
-    if(c.dataset._update) c.dataset._update=JSON.stringify({yaw,pitch,dist});
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  window.addEventListener("keydown",e=>{
-    if(document.activeElement&&(document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="TEXTAREA")) return;
-    const S=SPIN_SPEED;
-    if(e.key==="ArrowLeft") { e.preventDefault(); targetYaw-=S; }
-    if(e.key==="ArrowRight") { e.preventDefault(); targetYaw+=S; }
-    if(e.key==="ArrowUp") { e.preventDefault(); targetPitch-=S; }
-    if(e.key==="ArrowDown") { e.preventDefault(); targetPitch+=S; }
-    if(e.key==="+"||e.key==="=") { e.preventDefault(); targetDist=Math.max(MIN_DIST,targetDist-ZOOM_SPEED); }
-    if(e.key==="-"||e.key==="_") { e.preventDefault(); targetDist=Math.min(MAX_DIST,targetDist+ZOOM_SPEED); }
-    if(e.key==="r"||e.key==="R") { e.preventDefault(); targetYaw=0; targetPitch=0; targetDist=1; }
-    if(e.key==="Escape") { e.preventDefault(); targetYaw=0; targetPitch=0; targetDist=1; }
-  });
-  window._galaxyOrbit={get yaw(){return yaw},get pitch(){return pitch},get dist(){return dist}};
-  /* #61: show fallback if WebGL context creation fails */
-  const fallback = document.getElementById("galaxy-fallback");
-  if (fallback && !gl) fallback.removeAttribute("hidden");
-})();
-</script>
+  <!-- Keyboard navigation lives in galaxy.js now (review 2026-12-06 G1):
+       the former inline "#41" stub animated yaw/pitch/dist variables this
+       scene never read, so arrow keys did nothing while a stray rAF loop
+       ticked forever. galaxy.js wires arrows/+/-/R to the real camera.
+       The WebGL fallback list mode is handled by galaxy.js itself. -->
 </body>
 </html>

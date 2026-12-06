@@ -150,6 +150,10 @@ function renderDiagnostics() {
     // pre-window samples were clamped into the oldest bucket (#58), marking
     // recent-looking cells "down"; drop samples older than the window
     if (age >= SPAN) continue;
+    // bucket 0 = oldest end of the window, BUCKETS-1 = now (was: undefined
+    // `idx`, which threw a ReferenceError here and the loadHist catch
+    // silently skipped every downstream render — review 2026-12-06 O1)
+    const idx = BUCKETS - 1 - Math.min(BUCKETS - 1, Math.floor(Math.max(age, 0) / bw));
     if (x.reachable) cells[idx].ok++; else cells[idx].down++;
   }
   strip.innerHTML = cells.map((c) => {
@@ -1163,7 +1167,12 @@ async function loadHist() {
     renderEvents();
     renderHealth();
     update3D();
-  } catch { /* snapshot poll will surface feed errors */ }
+  } catch {
+    /* snapshot poll will surface feed errors, but a RENDER bug must not hide
+       behind them either (review 2026-12-06 O1). RUM stays metadata-only by
+       design: record the failure, never the message text. */
+    window.__galeRUMRecord?.("OLLAMA_HISTORY_RENDER_ERROR", 1, "errors");
+  }
 }
 
 

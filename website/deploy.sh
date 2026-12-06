@@ -23,7 +23,10 @@ if [ "${1:-}" = "--rollback" ]; then
   echo "deploy: rolling back to $last"
   sudo rm -rf /var/www/gale
   sudo cp -r "$RELEASES/$last" /var/www/gale
-  sudo chown -R www-data:www-data /var/www/gale
+  # Permission model (review 2026-12-06 C4): root:root, dirs 755, files 644
+  sudo chown -R root:root /var/www/gale
+  sudo find /var/www/gale -type d -exec chmod 755 {} +
+  sudo find /var/www/gale -type f -exec chmod 644 {} +
   sudo systemctl reload nginx
   echo "Rolled back to $last. http://100.66.39.59:8090/"
   exit 0
@@ -108,7 +111,7 @@ sudo cp -r "$SCRIPT_DIR"/dist /var/www/gale/
 sudo rm -f /var/www/gale/dist/*.map /var/www/gale/dist/chunks/*.map
 sudo cp "$SCRIPT_DIR"/robots.txt /var/www/gale/ 2>/dev/null || true
 sudo cp "$SCRIPT_DIR"/manifest.json /var/www/gale/ 2>/dev/null || true
-for icon in favicon.ico apple-touch-icon.png apple-touch-icon-precomposed.png icon-192.png icon-512.png icon-512-maskable.png; do
+for icon in favicon.ico apple-touch-icon.png apple-touch-icon-precomposed.png icon-192.png icon-512.png icon-512-maskable.png icon-192-maskable.png; do
   sudo cp "$SCRIPT_DIR/$icon" /var/www/gale/ 2>/dev/null || true
 done
 # assets/ merges like dist/ did: a removed source image (storm-hero.jpg,
@@ -129,17 +132,23 @@ for stale in app.js style.css home.html home.js voice-home.js home-presence-nav.
 # build.mjs wrote the stable->hashed map to dist/.entry-manifest.json; the HTML
 # <script src> and sw.js SHELL_ASSETS still say the STABLE name (repo source
 # stays unbundled). Rewrite those refs in the DEPLOYED copy to the exact
-# hashed files that ship for this build. Runs before chown so the edits land
-# www-data-owned. If this fails, set -e aborts BEFORE the smoke gate, so a
-# half-rewritten docroot never gets served.
+# hashed files that ship for this build. Runs before the ownership fix so the
+# edits land root-owned. If this fails, set -e aborts BEFORE the smoke gate,
+# so a half-rewritten docroot never gets served.
 if [ ! -f "$SCRIPT_DIR/dist/.entry-manifest.json" ]; then
   echo "deploy: ERROR -- dist/.entry-manifest.json missing; build did not emit it" >&2
   exit 1
 fi
 sudo /usr/bin/node "$SCRIPT_DIR/tools/rewrite-dist-refs.mjs" \
   --root /var/www/gale --manifest "$SCRIPT_DIR/dist/.entry-manifest.json"
-sudo chown -R www-data:www-data /var/www/gale
-sudo chmod -R 755 /var/www/gale
+# Docroot permission model (review 2026-12-06 C4): root:root, dirs 755, files
+# 644. nginx (www-data) only ever READS the docroot -- the old
+# chown www-data + chmod -R 755 made a compromised nginx worker able to
+# rewrite the site in place. find-based so precompression twins (.br/.gz)
+# and hashed assets minted by the rewriter are all covered.
+sudo chown -R root:root /var/www/gale
+sudo find /var/www/gale -type d -exec chmod 755 {} +
+sudo find /var/www/gale -type f -exec chmod 644 {} +
 # pass #5 #77: precompressed brotli+gzip twins next to every text asset —
 # nginx brotli_static/gzip_static serve them without per-request CPU. The
 # docroot already has brotli_static on (conf.d/gale-compress.conf), so from
@@ -156,9 +165,10 @@ sudo /usr/bin/env bash -c '
   done
   [ "$found" = 1 ] && echo "deploy: precompressed $(find . -name "*.br" | wc -l) .br / $(find . -name "*.gz" | wc -l) .gz assets"
 '
-# precompressed twins must be readable too
-sudo chown -R www-data:www-data /var/www/gale
-sudo chmod -R 755 /var/www/gale
+# precompressed twins must be readable too (same C4 model as above)
+sudo chown -R root:root /var/www/gale
+sudo find /var/www/gale -type d -exec chmod 755 {} +
+sudo find /var/www/gale -type f -exec chmod 644 {} +
 sudo nginx -t
 # Best-effort 10 min Alertmanager silence for the synthetic-probe alerts so a
 # normal deploy blip (GaleSynthFailing fired 2026-10-02 18:31-18:40) does not

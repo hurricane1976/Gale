@@ -261,6 +261,24 @@ function init() {
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { select(null); if (cam) cam.flyHome = true; } });
 
+  /* Real keyboard navigation (review 2026-12-06 G1): arrows orbit, +/- zoom,
+     R reset — same clamps as the pointer/wheel paths. The former inline stub
+     in galaxy.html animated variables this scene never read. */
+  window.addEventListener("keydown", (e) => {
+    if (!cam) return;
+    const t = document.activeElement;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    const S = 0.06, PITCH = 1.45, DMIN = 0.7, DMAX = 4.8;
+    const manual = () => { cam.fly = 0; cam.flyHome = false; touch(); };
+    if (e.key === "ArrowLeft") { e.preventDefault(); cam.yaw -= S; manual(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); cam.yaw += S; manual(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); cam.pitch = Math.min(PITCH, Math.max(-PITCH, cam.pitch - S)); manual(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); cam.pitch = Math.min(PITCH, Math.max(-PITCH, cam.pitch + S)); manual(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); cam.dist = Math.max(DMIN, cam.dist - 0.2); manual(); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); cam.dist = Math.min(DMAX, cam.dist + 0.2); manual(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); cam.fly = 0; cam.flyHome = true; cam.vy = 0; cam.vp = 0; touch(); }
+  });
+
   /* live alerts */
   let alertUpdatedAt = 0;
   function paintAlertFreshness(problem = "") {

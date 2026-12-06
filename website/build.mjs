@@ -37,15 +37,11 @@ const ENTRY_POINTS = [
   "ollama.js",       // ollama.html
    "operations.js",
    "reliability.js",  // reliability.html
-   "energy.js",       // energy.html
-    "maintenance.js",  // maintenance.html
-    "cameras.js",      // cameras.html
-    "notifications.js",  // notifications.html
-    "lost.js",         // 404.html 3D page map
-    "presence.js",     // presence.html
-     "guest-mode.js",   // guest-mode.html
-      "routines.js",     // routines.html
-      "energy-costs.js", // energy-costs.html
+   "lost.js",         // 404.html 3D page map
+   /* 2026-12-06 (review Q1): the 8 smart-home entry points (energy,
+      energy-costs, cameras, presence, routines, guest-mode, maintenance,
+      notifications) were removed — those pages are now honest retired
+      stubs with no module scripts, and their sources are deleted. */
 ];
 
 const watch = process.argv.includes("--watch");

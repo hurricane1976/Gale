@@ -11,11 +11,12 @@ GROUPS = [
     ("Insights", [("metrics", "Metrics"), ("observability", "Observability"), ("reliability", "Reliability")]),
     ("Services", [("ollama", "freetoken"), ("agora", "Agora"), ("weather", "Weather"), ("runbooks", "Runbooks")]),
 ]
-# Smart-home pages were retired from the nav (2026-10-16, user no longer uses them). The files are left
-# on disk, unlinked; they keep getting the current nav so a direct URL still renders consistently.
-RETIRED = ["energy", "energy-costs", "cameras", "presence", "routines", "guest-mode", "maintenance", "notifications"]
+# Smart-home pages were retired from the nav (2026-10-16) and replaced 2026-12-06 with static
+# "retired" stubs (no nav, no JS) — so they are out of the rewrite scope entirely. Their sources
+# (stubs + deleted modules) are listed here only as history:
+#   RETIRED = ["energy", "energy-costs", "cameras", "presence", "routines", "guest-mode", "maintenance", "notifications"]
 NAV = [pl for _, pages in GROUPS for pl in pages]
-PAGES = [slug for slug, _ in NAV] + ["404", "offline"] + RETIRED
+PAGES = [slug for slug, _ in NAV] + ["404", "offline"]
 # phone bottom bar = first four, icon keys read by shared.js; everything else lands in More
 TABS = {"index": ("Overview", "home"), "status": ("Status", "status"), "fleet": ("Fleet", "fleet"), "operations": ("Operations", "ops")}
 CONTAINERS = [(r'<nav class="site-links" aria-label="Site">', "nav"), (r'<div class="fleet-links">', "div"), (r'<div class="topnav-links">', "div")]

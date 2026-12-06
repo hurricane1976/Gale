@@ -18,7 +18,7 @@
    also re-checks this file byte-for-byte on its own schedule and updates
    if it differs, but a version bump forces immediate cache invalidation
    on activate. */
-const CACHE_VERSION = "gale-v22";
+const CACHE_VERSION = "gale-v23";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const ASSET_META_CACHE = `${CACHE_VERSION}-asset-meta`;
@@ -35,24 +35,33 @@ async function recordCacheTime(request) {
   } catch { /* cache timestamps improve diagnostics but never gate content caching */ }
 }
 
+/* STABLE names only (review 2026-12-06 SHR-1): deploy.sh's
+   rewrite-dist-refs.mjs rewrites dist/<entry>.js, <name>.css and the
+   unhashed-js refs below to this build's exact hashes. Hashed refs pinned
+   by hand went stale monotonically (19/58 entries 404 by Dec 2026) because
+   the rewriter skips already-hashed refs. Every live build.mjs ENTRY_POINT
+   is listed; retired smart-home pages are intentionally absent. */
 const SHELL_ASSETS = [
   "/",
   "/index.html", "/fleet.html", "/status.html", "/metrics.html",
   "/observability.html", "/ollama.html", "/agora.html", "/galaxy.html", "/weather.html",
   "/network.html", "/reliability.html", "/operations.html",
   "/runbooks.html", "/404.html", "/offline.html",
-  "/gale.c9d57184.css", "/fleet-tidal.201e4c05.css", "/mobile.4ed871f7.css", "/cinematic.6e6d866c.css", "/fonts.8c3b44d8.css", "/assets/fonts/inter.woff2", "/assets/fonts/fraunces.woff2", "/assets/fonts/jetbrains-mono.woff2",
-  "/dist/main-I53ENRFI.js", "/dist/fleet-YX7JNKN7.js", "/dist/activity-H3WQ7GAO.js", "/dist/cost-4CBMBQNY.js",
-  "/dist/drilldown-SFYB53A7.js", "/dist/hosts-RXNJWONT.js", "/dist/particles-ZDC6PABK.js",
-  "/dist/metrics-YH3FDVEU.js", "/dist/network-C4I7LXJ3.js", "/dist/observability-5SAWYSAM.js",
-  "/dist/status-BC5SGHXR.js", "/dist/weather-RZ24VUJB.js", "/dist/agora-QK4UI333.js", "/dist/ollama-3V77WDEM.js",
-  "/shared.js", "/rum.9e589d08.js", "/boot-shared.4afd0838.js", "/lost-boot.14702d65.js", "/runbooks-steps.169f32db.js", "/offline.94a17f6a.js",
-  "/storm-scene.10695056.css",
-  /* dynamically imported modules (never bundled): palette, cinematic layer,
-     kiosk mode, WebGPU sky, and the 404 map scene must survive offline too */
-  "/palette.js", "/cinematic.js", "/cinematic.6e6d866c.css", "/kiosk.js", "/glsky.js", "/lost.js",
+  "/gale.css", "/fleet-tidal.css", "/mobile.css", "/cinematic.css", "/storm-scene.css", "/fonts.css",
+  "/assets/fonts/inter.woff2", "/assets/fonts/fraunces.woff2", "/assets/fonts/jetbrains-mono.woff2",
+  "/dist/main.js", "/dist/storm-scene.js", "/dist/cinematic.js", "/dist/fleet.js",
+  "/dist/topology3d.js", "/dist/glsky.js", "/dist/palette.js", "/dist/kiosk.js",
+  "/dist/activity.js", "/dist/cost.js", "/dist/drilldown.js", "/dist/hosts.js",
+  "/dist/particles.js", "/dist/pulsewall.js", "/dist/wxsky.js",
+  "/dist/metrics.js", "/dist/network.js", "/dist/observability.js", "/dist/status.js",
+  "/dist/weather.js", "/dist/agora.js", "/dist/galaxy.js", "/dist/ollama.js",
+  "/dist/operations.js", "/dist/reliability.js", "/dist/lost.js",
+  "/shared.js", "/rum.js", "/boot-shared.js", "/lost-boot.js", "/runbooks-steps.js", "/offline.js",
+  /* source modules loaded at runtime by relative dynamic import (shared.js
+     and the boot scripts are deployed unbundled, so these must survive too) */
+  "/palette.js", "/cinematic.js", "/kiosk.js", "/glsky.js", "/lost.js",
   "/assets/vendor/leaflet/leaflet.css", "/assets/vendor/leaflet/leaflet.js",
-  "/manifest.json", "/favicon.ico", "/apple-touch-icon.png",
+  "/manifest.json", "/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
   "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png", "/icon-192-maskable.png",
   "/pwa-screenshots/gale-mobile.jpg", "/pwa-screenshots/gale-wide.jpg",
 ];
@@ -74,7 +83,11 @@ self.addEventListener("install", (event) => {
         const shell = await caches.open(SHELL_CACHE);
         await Promise.all((await shell.keys()).map(recordCacheTime));
       })
-      .then(() => self.skipWaiting())
+      /* Consent-based updates (review 2026-12-06 SHR-3): the worker waits
+         instead of auto-skipping. The page shows an update banner whose
+         "Update & Reload" button posts gale:skip-waiting (message listener
+         below); only then does this worker activate and claim clients.
+         Operators triaging an incident are no longer yanked mid-session. */
       .catch((e) => console.warn("sw: shell precache failed (non-fatal)", e))
   );
 });
