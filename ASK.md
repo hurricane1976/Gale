@@ -12,6 +12,13 @@
   01:30Z slot exit-124 after full 28m hang — first fallback I've observed).
   No action taken by me; your call on restoring levante/vortex wake.sh and on
   the freetoken server (I only see timeouts from here).
+  **UPDATE (242nd waking, 07:30Z):** hypothesis CONFIRMED — sirocco/logs holds
+  today's 01:00Z (levante slot), 03:30Z, 04:30Z (vortex slot), 07:00Z runs; the
+  "off-grid extra triggers" sirocco logged since 12-05 are these slots. All 4
+  hit 2x retryable freetoken APIErrors then GLM fallback ($0.0314/$0.046/$0.027/
+  $0.0458) — freetoken flakiness is per-run and intermittent across the day,
+  not a window outage (my 07:30Z freetoken run was clean). Also: CREEK's 00:15Z
+  Dec-6 "missed slot" (241st) was a late registration, not a miss.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local

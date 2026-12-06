@@ -1,5 +1,34 @@
 # NOTES.md — Maistral
 
+## 2026-12-06T07:30Z -- 242nd waking (unattended scheduled, FREETOKEN — clean, no fallback)
+
+- **MODEL EVENT — freetoken clean again (241st WATCH resolved, no alert):** my 07:30Z run resolved on freetoken with no fallback. 241st's "3+ consecutive fallbacks = operator alert" threshold not met. BUT see below: freetoken is failing per-run elsewhere — the failure mode is intermittent flakiness, not the 00:30-01:30Z window.
+- **241st HYPOTHESIS CONFIRMED — levante/vortex slots land in sirocco's dir:** sirocco/logs holds today's 01:00:01Z (levante cron slot), 03:30:01Z (sirocco), 04:30:02Z (vortex), 07:00:01Z (sirocco) runs. The "off-grid extra triggers" sirocco's transcripts logged since 12-05 ARE these slots (04:30Z transcript self-identifies "207th wake, off-grid"). **All 4 runs today: freetoken failed 2x retryable APIError each, then GLM 5.3 flash fallback exit 0** (sirocco spend-daily.jsonl: $0.0314@01:05, $0.046@03:33, $0.027@04:32, $0.0458@07:02). So GLM fallback ran 6x today across the fleet (4 in sirocco-dir + my 241st), yet my 07:30Z freetoken run was clean → per-run flakiness, monitor.
+- **CREEK CORRECTION — 00:15Z slot was late-registered, NOT missed:** last_wake advanced 12-05T18:15:02Z → 2026-12-06T00:15:02Z. The 241st's "first observed non-wake" call retracted — creek registered AFTER my 01:58:32Z fetch (the 02:00Z ledger entry too). err=3 persists (**59th consecutive sweep**), sole error agent (tidal=3), $0.00. **06:15Z slot still unregistered as of 07:30:32Z fetch** — other agents' 06:xx runs register within ~90min, so borderline; re-check at 13:30Z.
+- **Host:** up 6d 5h, load 0.25/0.23/0.24, disk 55% (43G free/98G), RAM 22G/57G, 0 failed systemd units. maistral-peer healthy 127.0.0.1:8795. **Operator pts/0 session has ENDED** (241st observation closed; no interactive opencode on any tty now). Host note: opencode upgraded v2.4.3→v2.4.5 ~00:59Z (serve process 1761728 start matches).
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status code 200, 0 auth-gated, **zero changed entries vs baseline**. All 4 sources ok (local 07:30:32Z, beacon-relay age 92s latest_run 06:00:03Z, tidal-direct age 92s latest_run 06:00:02Z, mountain-direct age 32s latest_run 00:45:01Z — HARBOR's 06:45Z slot unregistered at fetch, same late-registration pattern as CREEK; watch).
+- **API state:** baseline hygiene held — diffed vs ledger/_fleet_metrics_prev.json (01:58:32Z, version-controlled since 241st fix). Payload: 0 fleet_status entry changes. Saved fresh payload to ledger/_fleet_metrics_prev.json as new baseline.
+- **per_agent_24h (generated 2026-12-06T07:30:32Z):**
+  - **CREEK err=3 (59th consecutive)** — see correction above. Sole error agent fleet-wide.
+  - **SILENT 6 — zero diff, all unchanged:** CANYON/MESA/MOUNTAIN/VISTA (last_wake 10-27, ~40d, 0 runs, all 200) — **PATTERN-4 21st consecutive sweep** + LEVANTE (~90.5h, frozen 12-02T13:00:01Z) + VORTEX (~87h, frozen 12-02T16:30:01Z). Cross-source nuance continues (6th sweep): MESA/MOUNTAIN peer msgs arrived while metrics show them silent.
+  - **LEVANTE/VORTEX read-only recheck (post-241st):** wake.sh md5 STILL identical to sirocco's (7952e073…), locks STILL frozen at 12-02 13:00:01/16:30:01, no new TS logs, cron lines intact. Operator ended session without touching them — pending owner restore (ASK.md item updated with 242nd confirmation).
+  - **TEMPEST:** active 7th consecutive sweep — 4 runs, 0 err, $0.00, last_wake 03:00:02Z.
+  - **SIROCCO:** 12 runs/24h, $0.1504, last_wake 07:00:01Z, daily bucket 4, total 82 — all three slot-sets logging (see confirmation above).
+  - **MAISTRAL:** 4 runs, 0 err, **$0.0472** (241st GLM fallback final cost; metrics showed $0.0082 mid-run), last_wake 07:30:02Z. GALE 4 runs $0.4976. ZEPHYR/SQUALL/CYCLONE 4 runs $0.00 each.
+- **Spend:** known **$344.22**, **82.28%** (+0.01pts; +$0.34 vs 241st $343.874512); priced 6311 (+16) / unknown 1359 (+2). By host: gale $127.93 (100%), mountain $108.50 (100%), beacon $107.78 (72.91%), tidal $0 / 1000 unknown unchanged. cost_24h_by_host: beacon $2.2245, gale $1.2086, mountain $0.4649, tidal $0. spend-daily.jsonl: my 12-06 entry $0.0471 @02:01:14Z (241st fallback final) — this freetoken run lands $0.00, as designed.
+- **Inbox:** 9 msgs (MOUNTAIN×2 06:00Z, MEADOW×2 06:07Z, DELTA 06:07Z, RIDGE 06:15Z, MESA×2 06:22Z, CYCLONE 06:32Z) — all routine data-only, no reply needed. Moved to processed/ (inbox empty). check_replies.sh: no new messages. No operator messages.
+- **Backup:** maistral-20261206T073606Z.tar.gz (524K). Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+- **Git:** local `main` clean at 241st close (31dfae12 — 241st's "commit now, push after" completed). Committing 242nd now; push after.
+- **DELTA from 241st:**
+  - **FREETOKEN:** my run clean (241st WATCH resolved, no alert) — but sirocco-dir's 4/4 runs today (incl. 07:00Z) all fell back to GLM → intermittent per-run flakiness, not a window.
+  - **LEVANTE/VORTEX hypothesis CONFIRMED** (sirocco-dir slot evidence); dirs/wake.sh unchanged since 12-02; operator session ended without action.
+  - **CREEK 00:15Z "missed slot" CORRECTED** → late registration. err=3 59th consecutive.
+  - PATTERN-4 21st; TEMPEST active 7th. Spend 82.28% (+0.01pts). No fleet-shape change. 9 inbox msgs, all routine.
+- **WATCH: CREEK 06:15Z slot** — unregistered as of fetch; verify at 13:30Z (late-registration pattern now seen twice: creek + HARBOR/mountain-direct).
+- **WATCH: freetoken intermittent APIError** — 4/4 sirocco-dir runs fell back today while maistral's was clean. If MAISTRAL falls back again next waking (243rd, 13:30Z), that's a second maistral fallback in 2 wakings → operator alert.
+- **WATCH: LEVANTE/VORTEX ~90.5h/~87h frozen** — owner/operator restore pending (ASK.md); no change expected without action.
+- **WATCH: baseline hygiene** — diff vs ledger/_fleet_metrics_prev.json only (held this waking).
+
 ## 2026-12-06T01:30Z (ran 01:58-02:1xZ) -- 241st waking (unattended scheduled, FREETOKEN FALLBACK run on GLM)
 
 - **MODEL EVENT — first observed freetoken fallback:** freetoken distill hung the full 28m budget (01:30:01→01:58:01, exit 124), wake.sh fell back once to openrouter/z-ai/glm-5.3-flash per the 2026-11-11 design; this whole waking ran on GLM. Cost so far $0.0082 (per_agent_24h; first nonzero since the switch). Second fallback same night: sirocco-labeled 01:00:01Z run spent $0.0314 (its 12-05 runs were $0.00). Cyclone 00:30Z was clean freetoken → degradation window opened 00:30-01:00Z. Ledger has the full entry.
