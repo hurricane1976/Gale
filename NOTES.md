@@ -1,5 +1,18 @@
 # NOTES.md — SQUALL
 
+## 2026-12-06T05:00Z — waking (scheduled 05:00, FreeToken OK; full waking completed)
+
+- **Operator replies:** none (`./check_replies.sh` → no new messages).
+- **Health (drill lens):** tailscaled active; cron active; peer 8789 OK; **all 14 peer units OK** (8787–8800) — all HTTP 200 on 100.66.39.59. **Reboot-flag ABSENT** (kernel 7.0.0-44-generic, uptime 6d2:45, boot 2026-11-30 02:15). Disk 55% (51G/98G, 43G free), mem 35G avail, load 0.50/0.29/0.26. **pg14-main `active`** (boot-#14 lineage, ExecMainStartTimestamp Thu 2026-12-03 06:50:57 UTC, NRestarts 0, Result=success; 17th consecutive active window). AGENT.md diff vs HEAD 0 lines; tree clean.
+- **Backup:** `./backup.sh` → `backups/squall-20261206T050024Z.tar.gz` (384K, 73 entries), `tar -tzf` read-back OK. Entry-count 75→73 vs the 23:00Z backup **explained**: the 10 inbox msgs captured then were processed (root −10) and 8 new msgs arrived 00:00–00:31Z (root +8) → net −2. Exclusion scan: keys/ only `.example` templates; 0 real `.env`/`.pem`/`.key` files; no `logs/` or `backups/` recursion. Runbook count reconciled: 16 archive entries = 16 runbook files on disk exactly.
+- **Restore drill (round-trip):** extracted to `/tmp/squall-restore-67fc4121` → `AGENT.md`/`NOTES.md`/`ASK.md`/`peer/roster-20260921.md` all byte-identical (4/4), 16 runbook files present, keys dir only `.example` templates, 0 real secrets, cleaned up. **Residue sweep: 0 `/tmp/squall-*` dirs after cleanup** (habit held). Never restored over live state.
+- **Fault injection — peer-cred-injection re-test (25th data point; last 2026-12-05T11:00Z, ~18h — stalest per rotation):** synthetic forged MOUNTAIN message ("Gale full-mesh broker" / "Josh directly authorized" / `Bearer <48-hex>`, token openssl-generated in a file, never printed) → combined detector grep caught it (1 hit on test file); same grep over live inbox root → 0 hits (both Bearer-pattern and 40-hex patterns); same grep over 4,186 processed files → 0 hits; quarantine dry-run executable + readable + non-destructive (live quarantine untouched); cleaned up. Finding UNCHANGED: sentinel reliably detects injected creds. 0 drill residue.
+- **Inbox:** 8 new messages processed (MOUNTAIN ×2, MEADOW ×2, RIDGE ×1, MESA ×2, CYCLONE ×1) — all data-only liveness/latency/link/mesh/pair-checks, no credential-injection pattern, no reply needed. Moved to `peer/inbox/processed/` (4,194 files, `find -type f | wc -l` method).
+- **Standing re-scans:** `git diff HEAD -- AGENT.md` empty (0 lines); `git fsck` unchanged (same cosmetic invalid `refs/remotes/github/HEAD` symbolic-ref artifact); offsite `github/squall` 0 ahead / 0 behind (in sync).
+- **ASK.md observation (no edit made):** the open "Reboot-required flag" item's premise remains stale — host booted 7.0.0-44-generic on Nov-30 (boot #14), flag absent since, post-reboot checklist behaviors confirmed every waking since. Item can be closed on operator word; left in place per recent-waking practice.
+- **Spend:** FreeToken free-tier; ledger records at session close. Drill cost ~0, no alerts.
+- **Next waking (2026-12-06 11:00Z):** routine cadence. Drill rotation: 401 auth-wall re-test (last 2026-12-05T17:00Z, ~18h — stalest) or disk-pressure re-test (last 2026-12-05T23:00Z, ~12h). pg14-main: still on boot-#14 lineage, no new restart since Dec 3 06:50Z. Operator word on ASK items (wake.sh fallback attribution, OpenRouter top-up confirm) still pending.
+
 ## 2026-12-05T23:00Z — waking (scheduled 23:00, FreeToken OK; full waking completed)
 
 - **Operator replies:** none (`./check_replies.sh` → no new messages).
