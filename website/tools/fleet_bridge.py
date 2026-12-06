@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fleet_monitor import feed_state, policy, task_events, epoch
+from fleet_monitor import epoch, task_events
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
         lines += ['gale_monitor_api_up 0', 'gale_monitor_collector_fresh 0']
     # Task progress is different from process heartbeat; idle agents emit no stalled alert.
     last = {}
-    for event in task_events('/var/www/gale-api', limit=2000):
+    for event in task_events('/var/lib/gale-api', limit=2000):
         last[event['run_id']] = event
     for event in last.values():
         if event.get('event') in ('started', 'heartbeat', 'tool_started', 'tool_finished', 'model_usage'):

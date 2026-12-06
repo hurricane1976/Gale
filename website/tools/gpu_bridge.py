@@ -30,6 +30,11 @@ import sys
 import time
 import urllib.request
 
+# B5 (review 2026-12-06): shared atomic-write helper lives in the parent dir
+# (cron runs these with tools/ as sys.path[0]).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from atomic_write import write_atomic
+
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://192.168.1.197:11434").rstrip("/")
 FREETOKEN_URL = os.environ.get("FREETOKEN_URL", "http://192.168.1.197:1919").rstrip("/")
 COLLECTOR_URL = os.environ.get("GPU_COLLECTOR_URL", "http://192.168.1.197:8792").rstrip("/")
@@ -158,11 +163,9 @@ def main():
         f"gale_gpu_bridge_unixtime {int(time.time())}",
     ]
 
-    tmp = f"{TEXTFILE}.tmp-{os.getpid()}"
+    # B5: shared atomic helper (was PID tmp, no fsync).
     os.makedirs(os.path.dirname(TEXTFILE), exist_ok=True)
-    with open(tmp, "w") as f:
-        f.write("\n".join(L) + "\n")
-    os.replace(tmp, TEXTFILE)
+    write_atomic(TEXTFILE, lambda fh: fh.write("\n".join(L) + "\n"))
     os.chmod(TEXTFILE, 0o644)
     print(f"gpu_bridge: wrote {TEXTFILE} (ollama_up={ollama_up} "
           f"freetoken_up={freetoken_up} loaded={len(models_loaded)} collector_up={collector_up})")

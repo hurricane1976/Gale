@@ -8,7 +8,7 @@
 const KIOSK_PAGES = ["status.html", "fleet.html", "metrics.html", "observability.html"];
 const DEFAULT_DWELL_S = 20;
 
-let kiosk = null;
+const kiosk = null;
 
 /* Battery guard (review 2026-12-06 KI-1): the old code called
    navigator.getBattery() inside the 1s interval and `return`ed from the
@@ -81,7 +81,7 @@ async function bigBoardData() {
       const entries = Object.entries(m.fleet_status || {});
       const up = entries.filter(([, st]) => (st.state || "").startsWith("up")).length;
       out.fleet = `${up}/${entries.length}`;
-      out.spend = "$" + (m.per_agent_24h || []).reduce((s, a) => s + (a.cost_24h || 0), 0).toFixed(2);
+      out.spend = `$${  (m.per_agent_24h || []).reduce((s, a) => s + (a.cost_24h || 0), 0).toFixed(2)}`;
     }
   } catch { /* keep dashes */ }
   try {

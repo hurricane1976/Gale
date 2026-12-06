@@ -8,10 +8,10 @@ import concurrent.futures
 import json
 import os
 import re
-from datetime import datetime, timezone
-from urllib.parse import urlencode
 import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlencode
 
 SITE = Path(__file__).resolve().parent.parent
 PROMETHEUS = os.environ.get('PROMETHEUS_URL', 'http://127.0.0.1:9090').rstrip('/')
@@ -23,7 +23,7 @@ def scrape_state():
     A failed Prometheus read is represented as unknown; discovery remains
     useful and never converts a missing query result into a failed scrape.
     """
-    checked_at = datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+    checked_at = datetime.now(UTC).isoformat(timespec='seconds').replace('+00:00', 'Z')
     try:
         params = urlencode({'query': 'up{job="fleet-node"}'})
         query = urllib.request.Request(
@@ -51,8 +51,8 @@ def probe(item):
         with urllib.request.urlopen(f'http://{ip}:9100/metrics', timeout=3) as response:
             text = response.read(2_000_000).decode()
         name = re.search(r'node_uname_info\{[^}]*nodename="([^"]*)"', text)
-        boot = re.search(r'^node_boot_time_seconds (\S+)', text, re.M)
-        mem = re.search(r'^node_memory_MemTotal_bytes (\S+)', text, re.M)
+        boot = re.search(r'^node_boot_time_seconds (\S+)', text, re.MULTILINE)
+        mem = re.search(r'^node_memory_MemTotal_bytes (\S+)', text, re.MULTILINE)
         # several tailnet addresses can front one machine (Beacon): same
         # hostname + boot time + RAM means same box, so scrape it once
         fp = '|'.join(m.group(1) if m else '' for m in (name, boot, mem)) if name else None
@@ -68,7 +68,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         states = list(pool.map(probe, nodes))
     current_scrapes, checked_at = scrape_state()
-    discovered_at = datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+    discovered_at = datetime.now(UTC).isoformat(timespec='seconds').replace('+00:00', 'Z')
     for row in states:
         row['discovered_at'] = discovered_at
         row['scrape_checked_at'] = checked_at

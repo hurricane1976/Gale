@@ -9,7 +9,7 @@ is a policy decision (11 sibling dirs are deliberately 775, levante's
 telegram.env is deliberately 664 pending ASK-4; absolute checks would
 page forever on a known, operator-owned state).
 
-First run seeds /var/www/gale-api/cred-baseline.json (dir mode + per-file
+First run seeds /var/lib/gale-api/cred-baseline.json (dir mode + per-file
 mode for every keys/ dir under /home/agent/*) and writes all-zero drift
 metrics. After an INTENTIONAL change, re-seed with --reseed (or delete the
 baseline file); everything else pages.
@@ -34,8 +34,13 @@ import stat
 import sys
 import time
 
+# B5 (review 2026-12-06): shared atomic-write helper lives in the parent dir
+# (cron runs these with tools/ as sys.path[0]).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from atomic_write import write_atomic
+
 HOME_BASE = "/home/agent"
-API_DIR = "/var/www/gale-api"
+API_DIR = "/var/lib/gale-api"  # internal state (separated 2026-12-06, review C1)
 BASELINE_PATH = os.path.join(API_DIR, "cred-baseline.json")
 STATE_PATH = os.path.join(API_DIR, "cred-state.json")
 TEXTFILE = os.environ.get("CRED_TEXTFILE", "/var/snap/node-exporter/common/gale_cred.prom")
@@ -80,10 +85,8 @@ def load_json(path):
 
 
 def save_json(path, obj):
-    tmp = f"{path}.tmp-{os.getpid()}"
-    with open(tmp, "w") as f:
-        json.dump(obj, f, indent=1, sort_keys=True)
-    os.replace(tmp, path)
+    # B5: shared atomic helper -- was PID-only tmp, no fsync, orphan on kill.
+    write_atomic(path, lambda fh: json.dump(obj, fh, indent=1, sort_keys=True))
 
 
 def main():
@@ -178,10 +181,8 @@ def main():
     state["run_unixtime"] = int(time.time())
     save_json(STATE_PATH, state)
 
-    tmp = f"{TEXTFILE}.tmp-{os.getpid()}"
-    with open(tmp, "w") as f:
-        f.write("\n".join(L) + "\n")
-    os.replace(tmp, TEXTFILE)
+    # B5: shared atomic helper (was PID tmp, no fsync).
+    write_atomic(TEXTFILE, lambda fh: fh.write("\n".join(L) + "\n"))
     os.chmod(TEXTFILE, 0o644)
     n_drift = sum(1 for r in drift_rows if r.endswith(" 1"))
     print(f"cred_bridge: wrote {TEXTFILE} ({len(live)} dirs, {n_drift} drifted"

@@ -101,6 +101,22 @@ sudo rm -f /var/www/gale/gale.*.css /var/www/gale/mobile.*.css \
 sudo rm -f /var/www/gale/rum.*.js /var/www/gale/boot-shared.*.js \
   /var/www/gale/lost-boot.*.js /var/www/gale/runbooks-steps.*.js
 sudo cp -r "$SCRIPT_DIR"/*.html "$SCRIPT_DIR"/*.css "$SCRIPT_DIR"/*.js "$SCRIPT_DIR"/*.json /var/www/gale/
+# Build metadata must never reach the docroot (review 2026-12-06 Phase 1:
+# the *.json glob above shipped package.json + package-lock.json to prod).
+sudo rm -f /var/www/gale/package.json /var/www/gale/package-lock.json
+# Orphan purge -- `cp` never deletes, so retired files lingered in the
+# docroot for months after their sources were removed. One-shot list,
+# idempotent on every deploy (review 2026-12-06 Phase 1):
+#   - 8 retired smart-home page modules (Q1 stubs, 2026-12-06)
+#   - 5 abandoned particle/effect experiments + visual-enhancements.css
+#   - specrules.json (no speculationrules reference anywhere)
+sudo rm -f /var/www/gale/energy.js /var/www/gale/energy-costs.js \
+  /var/www/gale/cameras.js /var/www/gale/presence.js /var/www/gale/routines.js \
+  /var/www/gale/guest-mode.js /var/www/gale/maintenance.js /var/www/gale/notifications.js \
+  /var/www/gale/ember-particles.js /var/www/gale/particle-burst.js \
+  /var/www/gale/particle-trails.js /var/www/gale/ripple-effects.js \
+  /var/www/gale/sparkle.js /var/www/gale/visual-enhancements.css \
+  /var/www/gale/specrules.json
 # dist/ has content-hashed chunk filenames (esbuild code splitting) -- `cp -r`
 # into an existing dist/ *merges*, so a stale hashed chunk from a previous
 # build never gets removed. Replace the whole directory instead.

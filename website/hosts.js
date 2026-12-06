@@ -39,11 +39,11 @@ function renderAlerts(items) {
   if (!items.length) { alertBox.hidden = true; alertBox.innerHTML = ""; return; }
   alertBox.hidden = false;
   alertBox.innerHTML =
-    `<span class="fleet-alerts-h">${crit ? `${crit} critical` : `${items.length} notice${items.length === 1 ? "" : "s"}`}</span>` +
+    `<span class="fleet-alerts-h">${crit ? `${crit} critical` : `${items.length} notice${items.length === 1 ? "" : "s"}`}</span>${ 
     items.slice(0, 6).map((a) =>
       `<a class="fleet-alert-chip" data-sev="${esc(a.sev || "warn")}" href="status.html#alert-strip" title="${esc(a.kind || "fleet")}">${esc(a.text || "")}</a>`
-    ).join("") +
-    (items.length > 6 ? `<span class="fleet-alerts-more">+${items.length - 6} more on status →</span>` : "");
+    ).join("") 
+    }${items.length > 6 ? `<span class="fleet-alerts-more">+${items.length - 6} more on status →</span>` : ""}`;
 }
 
 function fmtAgo(iso) {

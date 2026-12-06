@@ -21,13 +21,13 @@ Routes (all JSON):
 
 Run: systemd unit gale-firewalla.service. Manual: `./firewalla_control.py`.
 """
-from control_access import guarded, access
 import json
 import os
 import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from control_access import access, guarded
 from firewalla import FirewallaClient, FirewallaError
 
 BIND_HOST = os.environ.get("FIREWALLA_CONTROL_BIND", "127.0.0.1")

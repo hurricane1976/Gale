@@ -3,7 +3,7 @@ import math
 import threading
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 
 URL = 'https://files.airnowtech.org/airnow/today/reportingarea.dat'
 _lock = threading.Lock()
@@ -24,7 +24,7 @@ def parse_rows(text):
             observed = datetime.strptime(f[1] + ' ' + f[2], '%m/%d/%y %H:%M').replace(tzinfo=timezone(timedelta(hours=zone)))
             rows.append({'area': f[7], 'state': f[8], 'lat': lat, 'lon': lon, 'pollutant': f[11],
                          'aqi': aqi, 'category': f[13], 'agency': f[16],
-                         'observed_at': observed.astimezone(timezone.utc).isoformat()})
+                         'observed_at': observed.astimezone(UTC).isoformat()})
         except (ValueError, KeyError):
             continue
     return rows
@@ -62,4 +62,4 @@ def airnow(lat, lon):
     matches = [(d, r) for d, r in candidates if (r['area'],r['state']) == (nearest['area'],nearest['state'])]
     readings = [{**r, 'distance_km': round(d, 1), 'stale': time.time()-datetime.fromisoformat(r['observed_at']).timestamp()>10800} for d, r in matches]
     return {'state': 'stale' if error or any(r['stale'] for r in readings) else 'ok', 'source': 'AirNow',
-            'collected_at': datetime.fromtimestamp(collected, timezone.utc).isoformat(), 'readings': readings}
+            'collected_at': datetime.fromtimestamp(collected, UTC).isoformat(), 'readings': readings}

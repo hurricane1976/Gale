@@ -120,7 +120,12 @@ receivers:
     message: '{{ template "gale.telegram.message" . }}'
 - name: pagerduty
   pagerduty_configs:
-  - service_key: "{{ env "PAGERDUTY_KEY" }}"
+  # Single-quoted YAML scalar: the value is a Go-template with DOUBLE quotes
+  # inside, and "{{ env "X" }}" (double-outside) is invalid YAML -- this file
+  # could not be parsed at all until 2026-12-06 (ruff/test catch). NOTE: the
+  # live /etc/alertmanager config never received this receiver block; see
+  # review log -- deploying it is an operator decision, not a Phase 1 repair.
+  - service_key: '{{ env "PAGERDUTY_KEY" }}'
     severity: "{{ .CommonLabels.severity }}"
     summary: "{{ .CommonAnnotations.summary }}"
     details:
@@ -128,7 +133,7 @@ receivers:
       fleet_host: "{{ .CommonLabels.fleet_host }}"
 - name: opsgenie
   opsgenie_configs:
-  - api_key: "{{ env "OPSGENIE_KEY" }}"
+  - api_key: '{{ env "OPSGENIE_KEY" }}'
     priority: "{{ .CommonLabels.severity }}"
     description: "{{ .CommonAnnotations.summary }}"
     tags: "gale,fleet"

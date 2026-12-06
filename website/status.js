@@ -226,7 +226,7 @@ function renderHygiene(d) {
     : h.backup_age_h < 1 ? `${Math.round(h.backup_age_h * 60)}m ago` :
       h.backup_age_h < 48 ? `${h.backup_age_h.toFixed(1)}h ago` : `${(h.backup_age_h / 24).toFixed(1)}d ago`;
   const drill = h.drill_ok == null ? "–"
-    : h.drill_ok ? `ok ${h.drill_age_h != null ? `· ${h.drill_age_h < 48 ? h.drill_age_h.toFixed(0) + "h" : (h.drill_age_h / 24).toFixed(1) + "d"} ago` : ""}`.trim()
+    : h.drill_ok ? `ok ${h.drill_age_h != null ? `· ${h.drill_age_h < 48 ? `${h.drill_age_h.toFixed(0)  }h` : `${(h.drill_age_h / 24).toFixed(1)  }d`} ago` : ""}`.trim()
     : "FAILED (see agora)";
   setHTML(el, [
     ["TLS cert", cert],
@@ -566,9 +566,9 @@ function renderTalkersHistory(th) {
     fill: `color-mix(in srgb, ${TALKER_PALETTE[i % TALKER_PALETTE.length]} 22%, transparent)`,
     width: 1,
   })));
-  setHTML(noteEl, totals.slice(0, 8).map(([n, b], i) =>
+  setHTML(noteEl, `${totals.slice(0, 8).map(([n, b], i) =>
     `<span style="color:${TALKER_PALETTE[i % TALKER_PALETTE.length]}">&#9632;</span> ${esc(n)} ${fmtBytes(b)}`).join(" · ")
-    + ` &middot; ${buckets.length} buckets @ ${th.bucket_hours}h`);
+     } &middot; ${buckets.length} buckets @ ${th.bucket_hours}h`);
 }
 
 function renderFwLive(fw) {
@@ -818,7 +818,7 @@ function hostAlerts(d) {
     if (f.days_to_full == null) continue;
     if (f.samples < 3 || (f.span_days || 0) < 3) continue;
     const sev = f.days_to_full < 7 ? "crit" : f.days_to_full < 30 ? "warn" : null;
-    if (sev) a.push({ sev, kind: "disk", text: `${f.mount === "mem" ? "RAM" : f.mount === "swap" ? "swap" : "disk " + f.mount} full in ~${Math.round(f.days_to_full)}d` });
+    if (sev) a.push({ sev, kind: "disk", text: `${f.mount === "mem" ? "RAM" : f.mount === "swap" ? "swap" : `disk ${  f.mount}`} full in ~${Math.round(f.days_to_full)}d` });
   }
   if (h.swap && h.swap.pct >= 10) a.push({ sev: "warn", kind: "swap", text: `swap ${Math.round(h.swap.pct)}% used` });
   /* hardware alerts (#7/#10): hottest sensor + NVMe wear feed the same
@@ -1087,7 +1087,7 @@ function renderAlertStrip(all) {
     const muted = all.filter(isAcked);
     if (muted.length) {
       const soon = Math.min(...muted.map((a) => (acks.get(ACK_KEY(a)) - Date.now()) / 3600e3));
-      setText(mutedEl, `${muted.length} muted${muted.length === 1 ? "" : "s"} · ~${soon < 1 ? Math.max(1, Math.round(soon * 60)) + "m" : Math.round(soon) + "h"} left · click a muted chip to un-mute`);
+      setText(mutedEl, `${muted.length} muted${muted.length === 1 ? "" : "s"} · ~${soon < 1 ? `${Math.max(1, Math.round(soon * 60))  }m` : `${Math.round(soon)  }h`} left · click a muted chip to un-mute`);
       mutedEl.hidden = false;
     } else {
       mutedEl.hidden = true;
@@ -1201,13 +1201,13 @@ function renderUptime(u) {
     const pct = known.length ? Math.round((up / known.length) * 100) : null;
     // row-level accessibility (#33): the cells are title-only glyphs; the row
     // carries the whole summary so screen readers skip cell-by-cell hunting
-    const aria = `${esc(name)}: ${pct == null ? "no data" : pct + "% of " + known.length + " days up"}`;
+    const aria = `${esc(name)}: ${pct == null ? "no data" : `${pct  }% of ${  known.length  } days up`}`;
     return {
       key: `up-${name}`,
       html: `<div class="uptime-row" data-sev="${pct == null ? "nodata" : pct === 100 ? "ok" : "warn"}" role="img" aria-label="${aria}">
         <span class="uptime-name" aria-hidden="true">${esc(name)}</span>
         <span class="uptime-cells" aria-hidden="true">${cells}</span>
-        <span class="uptime-pct" aria-hidden="true">${pct == null ? "–" : pct + "%"}</span>
+        <span class="uptime-pct" aria-hidden="true">${pct == null ? "–" : `${pct  }%`}</span>
       </div>`,
     };
   });
@@ -1306,11 +1306,11 @@ function renderGpuChart(hist, o) {
   ], {
     labels: labels.map(fmtTs),
     tipFmt: (i, vals, label) =>
-      `${label || ""} · util ${vals[0] == null ? "–" : Math.round(vals[0]) + "%"} · ${vals[1] == null ? "–" : vals[1] + "°C"} · VRAM ${vals[2] == null ? "–" : Math.round(vals[2]) + "%"}`.trim(),
+      `${label || ""} · util ${vals[0] == null ? "–" : `${Math.round(vals[0])  }%`} · ${vals[1] == null ? "–" : `${vals[1]  }°C`} · VRAM ${vals[2] == null ? "–" : `${Math.round(vals[2])  }%`}`.trim(),
   });
   const gpu = series.length ? gpuOf(series[series.length - 1]) : null;
   const name = gpu ? (gpu.name || "GPU").replace(/^NVIDIA /, "") : "GPU";
-  setText(noteEl, `${esc(name)} · ${o && o.version ? "ollama v" + esc(o.version) + " · " : ""}util % (area, inference proxy) · temp °C · VRAM % (dashed) · ${hist.uptime_pct != null ? hist.uptime_pct + "% reachability, " : ""}${hist.count} samples @ ${hist.sample_every_s}s`);
+  setText(noteEl, `${esc(name)} · ${o && o.version ? `ollama v${  esc(o.version)  } · ` : ""}util % (area, inference proxy) · temp °C · VRAM % (dashed) · ${hist.uptime_pct != null ? `${hist.uptime_pct  }% reachability, ` : ""}${hist.count} samples @ ${hist.sample_every_s}s`);
 }
 
 async function refreshOllamaGpu(o) {

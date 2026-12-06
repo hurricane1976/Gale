@@ -49,7 +49,7 @@ function renderIncident(shown, incidents, freshIds) {
         }).join("")}
       </ol>
       ${ack?`<p class="inc-ack">Acknowledged until ${new Date(ack.until*1000).toISOString()}</p>`:""}
-      ${canWrite?`<div class="inc-acts"><button type="button" data-ack-key="${esc((a.kind+":"+a.text).slice(0,200))}" data-incident="${esc(a.id)}" data-kind="${esc(a.kind||"")}" data-owner="${esc(a.owner||"gale")}" data-host="${esc(a.host||"")}" data-agent="${esc(a.agent||"")}" data-text="${esc(a.text||"")}" class="btn btn-sm">Acknowledge 4h</button>${next?`<button type="button" data-stage-btn="${esc(next)}" data-id="${esc(a.id)}" class="btn btn-sm primary">Mark ${esc(next)}</button>`:""}${st==="verified"?'<button type="button" data-stage-btn="reset" data-id="'+esc(a.id)+'" class="btn btn-sm">Reset stage</button>':""}</div>`:""}
+      ${canWrite?`<div class="inc-acts"><button type="button" data-ack-key="${esc((`${a.kind}:${a.text}`).slice(0,200))}" data-incident="${esc(a.id)}" data-kind="${esc(a.kind||"")}" data-owner="${esc(a.owner||"gale")}" data-host="${esc(a.host||"")}" data-agent="${esc(a.agent||"")}" data-text="${esc(a.text||"")}" class="btn btn-sm">Acknowledge 4h</button>${next?`<button type="button" data-stage-btn="${esc(next)}" data-id="${esc(a.id)}" class="btn btn-sm primary">Mark ${esc(next)}</button>`:""}${st==="verified"?`<button type="button" data-stage-btn="reset" data-id="${esc(a.id)}" class="btn btn-sm">Reset stage</button>`:""}</div>`:""}
       <p class="inc-links"><a href="${esc(a.runbook||"runbooks.html")}">Runbook</a> · <a href="observability.html?agent=${encodeURIComponent(a.agent||"")}&failed=1">Failed runs</a> · <a href="status.html#alert-strip" data-incident="${esc(a.id)}">Alert strip</a></p>
     </article>`;
   }).join("");
@@ -177,16 +177,16 @@ async function refresh() {
       // rebuild the select only when the agent set changes (#36): an innerHTML
       // wipe every 30s closed the open dropdown mid-interaction
       const f = $("ops-agent-filter");
-      const setKey = agents.filter(Boolean).join(",") + `|${incidents.alerts.length}`;
+      const setKey = `${agents.filter(Boolean).join(",")  }|${incidents.alerts.length}`;
       if (f.dataset.setKey !== setKey) {
         f.dataset.setKey = setKey;
         const sel = f.value;
-        f.innerHTML = `<option value="">All agents (${incidents.alerts.length})</option>` +
+        f.innerHTML = `<option value="">All agents (${incidents.alerts.length})</option>${ 
           agents.filter(Boolean).map(n=>{
             const n_ = incidents.alerts.filter(a=>(a.agent||"fleet")===n).length;
             return `<option value="${esc(n)}" ${sel===n?"selected":""}>${esc(n)} (${n_})</option>`;
-          }).join("") +
-          `<option value="__stale" ${sel==="__stale"?"selected":""}>Stale telemetry only</option>` +
+          }).join("") 
+          }<option value="__stale" ${sel==="__stale"?"selected":""}>Stale telemetry only</option>` +
           `<option value="__fail" ${sel==="__fail"?"selected":""}>Failed signals only</option>`;
       }
     }
@@ -261,12 +261,12 @@ function applyFilters() {
   if (mutedEl) {
     if (muted.length) {
       mutedEl.hidden = false;
-      setHTML(mutedEl, `${muted.length} verified (muted) incident${muted.length>1?"s":""} hidden from this list${agentFilter?" (matches the active filter)":""} — re-open for investigation: ` +
-        muted.map(a=>`<span class="inc-muted-pill">${esc(a.agent||a.id)} <button type="button" data-stage-btn="reset" data-id="${esc(a.id)}" class="btn btn-sm inc-unmute">re-open</button></span>`).join(" "));
+      setHTML(mutedEl, `${muted.length} verified (muted) incident${muted.length>1?"s":""} hidden from this list${agentFilter?" (matches the active filter)":""} — re-open for investigation: ${ 
+        muted.map(a=>`<span class="inc-muted-pill">${esc(a.agent||a.id)} <button type="button" data-stage-btn="reset" data-id="${esc(a.id)}" class="btn btn-sm inc-unmute">re-open</button></span>`).join(" ")}`);
     } else mutedEl.hidden = true;
   }
   const listEl = $("ops-incidents");
-  if (listEl) setHTML(listEl, shown.length?renderIncident(shown, incidents, lastFreshIncidentIds):'<p class="inc-none">No active incidents'+(agentFilter?" matching this filter":"")+'.<a href="#" id="inc-clear" class="inc-clear">Clear filter</a></p>');
+  if (listEl) setHTML(listEl, shown.length?renderIncident(shown, incidents, lastFreshIncidentIds):`<p class="inc-none">No active incidents${agentFilter?" matching this filter":""}.<a href="#" id="inc-clear" class="inc-clear">Clear filter</a></p>`);
 }
 document.addEventListener("click",async e=>{
   if (e.target.closest("#ops-clear-filters")) { agentFilter=""; severityFilter=""; applyFilters(); return; }

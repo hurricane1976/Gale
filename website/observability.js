@@ -218,10 +218,10 @@ function renderExplorer(d) {
   const hosts = hostNames(d);
   const cur = filter || sel.value;
   const hcur = hsel ? hsel.value : "";
-  setHTML(sel, `<option value="">all agents</option>` + agents.map((a) => `<option${a === cur ? " selected" : ""}>${esc(a || "?")}</option>`).join(""));
-  if (hsel) setHTML(hsel, `<option value="">all hosts</option>` + hosts.map((h) => `<option${h === hcur ? " selected" : ""}>${esc(h || "?")}</option>`).join(""));
+  setHTML(sel, `<option value="">all agents</option>${  agents.map((a) => `<option${a === cur ? " selected" : ""}>${esc(a || "?")}</option>`).join("")}`);
+  if (hsel) setHTML(hsel, `<option value="">all hosts</option>${  hosts.map((h) => `<option${h === hcur ? " selected" : ""}>${esc(h || "?")}</option>`).join("")}`);
   const models = [...new Set(d.runs.map(r=>r.model).filter(Boolean))].sort();
-  if ($("model-filter")) setHTML($("model-filter"), `<option value="">all models</option>` + models.map(m=>`<option${m===modelFilter?" selected":""}>${esc(m)}</option>`).join(""));
+  if ($("model-filter")) setHTML($("model-filter"), `<option value="">all models</option>${  models.map(m=>`<option${m===modelFilter?" selected":""}>${esc(m)}</option>`).join("")}`);
   let rows = filteredRuns(d);
   // column sort (#41): click a th to sort; aria-sort announces the order
   const sorters = {
@@ -330,8 +330,8 @@ async function showDetail(id) {
     const response = await tracedFetch(`/api/fleet/runs/detail?id=${encodeURIComponent(id)}`, {cache:"no-store"});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const d = await response.json(), r = d.run;
-    setHTML(box, `<h3>${esc(r.agent)} · ${esc(r.host)} · ${esc(r.run_id)}</h3><p>Model ${esc(r.model || "unknown")} · terminal ${esc(r.terminal_reason || "unknown")} · failure class ${esc(r.failure_class || "none")} · task verification ${esc(r.verification || "unknown")}</p><p>Artifact start ${esc(r.ts)} · ${esc(r.source || "unknown")}</p>` +
-      (d.events.length ? `<ol>${d.events.map(e=>`<li>${esc(e.at)} · ${esc(e.event)}${e.tool?` · ${esc(e.tool)}`:""}${e.duration_ms!=null?` · ${e.duration_ms}ms`:""}</li>`).join("")}</ol>` : `<p>No step trace for this historical run. Local artifact logs remain on the owning host.</p>`) + `<a href="runbooks.html#tasks">Task runbook</a>`);
+    setHTML(box, `<h3>${esc(r.agent)} · ${esc(r.host)} · ${esc(r.run_id)}</h3><p>Model ${esc(r.model || "unknown")} · terminal ${esc(r.terminal_reason || "unknown")} · failure class ${esc(r.failure_class || "none")} · task verification ${esc(r.verification || "unknown")}</p><p>Artifact start ${esc(r.ts)} · ${esc(r.source || "unknown")}</p>${ 
+      d.events.length ? `<ol>${d.events.map(e=>`<li>${esc(e.at)} · ${esc(e.event)}${e.tool?` · ${esc(e.tool)}`:""}${e.duration_ms!=null?` · ${e.duration_ms}ms`:""}</li>`).join("")}</ol>` : `<p>No step trace for this historical run. Local artifact logs remain on the owning host.</p>`  }<a href="runbooks.html#tasks">Task runbook</a>`);
   } catch(e) {setText(box, `Run evidence unavailable: ${e.message}`);}
 }
 document.addEventListener("click",e=>{const link=e.target.closest?.("[data-run]");if(link){e.preventDefault();showDetail(link.dataset.run);}});
@@ -345,7 +345,7 @@ async function load(first = false) {
   try {
     // first paint: the newest 400 runs only (the full history is ~1.6 MB); the rest follows right after.
     // Older backends ignore ?runs= and simply return everything.
-    const r = await tracedFetch(first && !DATA ? FEED + "?runs=400" : FEED, { cache: "no-store" });
+    const r = await tracedFetch(first && !DATA ? `${FEED  }?runs=400` : FEED, { cache: "no-store" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     DATA = validate(await r.json(), observabilityPayload);
     const note = document.getElementById("partial-note");
@@ -396,7 +396,7 @@ async function startFeed() {
   if (typeof EventSource !== "undefined") {
     await whenPageActive(); // don't open streams from a prerendering page
     let failures = 0;
-    let es = new EventSource(FEED + "/stream");
+    const es = new EventSource(`${FEED  }/stream`);
     es.onmessage = (e) => {
       failures = 0;
       try {

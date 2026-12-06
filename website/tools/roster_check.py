@@ -23,7 +23,12 @@ Metrics (WAKE-style textfile, node-exporter):
   gale_roster_drift{kind,agent}    1 per finding
   gale_roster_drift_total / gale_roster_check_unixtime
 """
-import json, os, re, sys, time, urllib.request
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
 
 ROOT = "/home/agent"
 SITE = os.path.join(ROOT, "agent/website")
@@ -105,7 +110,7 @@ def main():
             findings.append(("config_vs_page_model", name, f"runtime={auth} page={model}"))
         if uses_oc and wk and cfg and family(cfg.group(1)) != family(wk.group(1)):
             findings.append(("wake_vs_config", name, f"wake.sh={wk.group(1)} opencode.json={cfg.group(1)}"))
-        am = re.search(r"^Model:\s*`([^`]+)`", read(os.path.join(d, "AGENT.md")), re.M)
+        am = re.search(r"^Model:\s*`([^`]+)`", read(os.path.join(d, "AGENT.md")), re.MULTILINE)
         if am and auth and family(am.group(1)) != family(auth):
             findings.append(("agentmd_vs_config", name, f"AGENT.md={am.group(1)} runtime={auth}"))
 

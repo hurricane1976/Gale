@@ -1,5 +1,6 @@
 /* GALE — mobile / PWA hardening. Linked on EVERY page (fleet.html does not load
    gale.css, so this can't live there). */
+
 /* ==== Mobile / PWA hardening (2026-10-01) ================================
    viewport-fit=cover is set on every page, so env(safe-area-inset-*) is real:
    notch, Dynamic Island, home indicator and landscape side cutouts. */
@@ -7,21 +8,23 @@ body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
+
 .gale-orientation-hint {
   position: fixed; z-index: 64; left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; align-items: center;
   justify-content: space-between; gap: 12px; padding: 12px 14px;
   color: var(--text, #e6edf7); background: color-mix(in srgb, var(--surface, #111a2e) 94%, transparent);
-  border: 1px solid var(--line-strong, rgba(138,180,248,.32)); border-radius: 14px;
-  box-shadow: 0 12px 38px rgba(0,0,0,.35); backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong, rgb(138 180 248 / 32%)); border-radius: 14px;
+  box-shadow: 0 12px 38px rgb(0 0 0 / 35%); backdrop-filter: blur(14px);
   font-size: .82rem; line-height: 1.4;
 }
 .gale-orientation-hint[hidden] { display:none !important; }
+
 .gale-orientation-hint button {
   flex: 0 0 auto; min-height: 40px; padding: 0 12px; color: var(--text, #e6edf7);
   background: color-mix(in srgb, var(--accent, #4aa3ff) 20%, transparent);
-  border: 1px solid var(--line-strong, rgba(138,180,248,.32)); border-radius: 10px;
+  border: 1px solid var(--line-strong, rgb(138 180 248 / 32%)); border-radius: 10px;
 }
 header.site { padding-top: env(safe-area-inset-top); }
 .back-to-top, #kiosk-bar { bottom: max(18px, env(safe-area-inset-bottom)); }
@@ -35,9 +38,11 @@ header.site { padding-top: env(safe-area-inset-top); }
     min-width: 44px;
   }
   header.site nav a { display: inline-flex; align-items: center; }
+
   /* hover-only affordances become always-visible: nothing may need a hover */
   .card::after, .stat-card::after, .rule-card::after { opacity: 0.6; }
 }
+
 @media (hover: none) {
   .card:hover, .stat-card:hover, .rule-card:hover, .proj-card:hover { transform: none; }
 }
@@ -53,14 +58,18 @@ header.site { padding-top: env(safe-area-inset-top); }
 /* Phone fleet view: host accordion replaces the 1680px-wide SVG, which
    shrinks every node to a dot at 390px. The map is one tap away. */
 .fleet-mobile { display: none; }
+
 @media (max-width: 700px) {
   .fleet-mobile { display: grid; gap: 10px; margin: 14px 0; }
+
   .fleet-topo-wrap:not(.show-map) .fleet-topo-svg,
   .fleet-topo-wrap:not(.show-map) #topo3d-wrap { display: none; }
+
   .fleet-mobile details {
-    border: 1px solid var(--line, rgba(160,185,230,.14)); border-radius: 12px;
+    border: 1px solid var(--line, rgb(160 185 230 / 14%)); border-radius: 12px;
     background: color-mix(in srgb, var(--surface, #111a2e) 82%, transparent);
   }
+
   .fleet-mobile summary {
     display: flex; align-items: center; gap: 10px; padding: 12px 14px;
     list-style: none; cursor: pointer; font-weight: 600;
@@ -68,13 +77,14 @@ header.site { padding-top: env(safe-area-inset-top); }
   .fleet-mobile summary::-webkit-details-marker { display: none; }
   .fleet-mobile summary .n { margin-left: auto; color: var(--text-faint); font-weight: 400; font-size: .85em; }
   .fleet-mobile ul { list-style: none; margin: 0; padding: 0 14px 10px; display: grid; gap: 2px; }
-  .fleet-mobile li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line, rgba(160,185,230,.08)); }
+  .fleet-mobile li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line, rgb(160 185 230 / 8%)); }
   .fleet-mobile .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 8px var(--c, var(--teal)); }
   .fleet-mobile li.pending .dot { background: transparent; border: 2px solid var(--warn, #e0b45c); box-shadow: none; }
   .fleet-mobile .nm { font-weight: 600; } .fleet-mobile .role { display: block; color: var(--text-faint); font-size: .8em; font-weight: 400; }
   .fleet-mobile .mdl { font-size: .8em; color: var(--text-faint); }
   .fleet-map-toggle { min-height: 44px; width: 100%; }
 }
+
 @media (min-width: 701px) { .fleet-map-toggle { display: none; } }
 
 /* CLS: pages start short (data panels empty) and grow to several screens once
@@ -83,6 +93,7 @@ header.site { padding-top: env(safe-area-inset-top); }
    content lands. The grain overlay is contained so viewport resizes
    (scrollbar appearing) can't register as a full-viewport shift. */
 main { min-height: 100svh; }
+
 .grain {
   /* fixed size from large-viewport units: inset:-50% tracked the visual viewport,
      so a scrollbar appearing resized it and Lighthouse scored it as a shift */
@@ -108,18 +119,22 @@ main { min-height: 100svh; }
   pointer-events: none;
 }
 #gale-dock > * { pointer-events: auto; position: relative; }
+
 #gale-dock .mini-toggle, #gale-dock summary.mini-toggle {
   margin: 0; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   text-decoration: none; font-size: 0.74rem; line-height: 1.2;
   color: var(--text, #e6edf7); background: color-mix(in srgb, var(--surface, #0e1726) 88%, transparent);
   border: 1px solid var(--line-strong, #2a3a55); border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 #gale-dock .mini-toggle:hover, #gale-dock .mini-toggle[aria-pressed="true"] { border-color: var(--gust, #4aa3ff); }
 #gale-dock #fx-theme > div { left: 0; right: auto; bottom: 44px; }
+
 /* keep the last lines of every page reachable above the dock */
 body { padding-bottom: 56px; }
+
 @media (max-width: 640px) { body { padding-bottom: 96px; } }
+
 @media print { #gale-dock { display: none !important; } }
 #gale-dock [hidden] { display: none !important; }
 #gale-dock #fx-theme { width: auto; }
@@ -130,6 +145,7 @@ body { padding-bottom: 56px; }
   max-width: none;
   padding-inline: max(clamp(20px, 4vw, 36px), calc((100% - var(--wrap)) / 2 + clamp(20px, 4vw, 36px)));
 }
+
 /* stacked data cards (network/status style pages) breathe */
 #board:not([hidden]):not(.ops-board) { display: grid; gap: 16px; }
 
@@ -137,13 +153,14 @@ body { padding-bottom: 56px; }
    button; style it as dark glass, bottom-left so it can't cover the live-badge strip */
 #topo-heat .mini-toggle {
   font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7rem; cursor: pointer;
-  color: #cfe0ff; background: rgba(10, 16, 30, 0.72); border: 1px solid rgba(138, 180, 248, 0.35);
-  border-radius: 999px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: #cfe0ff; background: rgb(10 16 30 / 72%); border: 1px solid rgb(138 180 248 / 35%);
+  border-radius: 999px; backdrop-filter: blur(6px);
 }
-#topo-heat .mini-toggle[aria-pressed="true"] { background: rgba(60, 110, 200, 0.55); border-color: #8ab4f8; color: #fff; }
+#topo-heat .mini-toggle[aria-pressed="true"] { background: rgb(60 110 200 / 55%); border-color: #8ab4f8; color: #ffffff; }
+
 #topo-3d-toggle {
   font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.72rem; cursor: pointer;
-  color: #cfe0ff; background: rgba(10, 16, 30, 0.72); border: 1px solid rgba(138, 180, 248, 0.35);
+  color: #cfe0ff; background: rgb(10 16 30 / 72%); border: 1px solid rgb(138 180 248 / 35%);
   border-radius: 999px; padding: 6px 12px;
 }
 
@@ -157,9 +174,9 @@ html, body { overflow-x: clip; }
 @media (max-width: 640px) {
   #gale-dock { gap: 4px; max-width: calc(100vw - 80px); }
   #gale-dock .mini-toggle, #gale-dock summary.mini-toggle { font-size: 0.68rem; padding: 4px 9px !important; min-height: 28px !important; }
+
   .site-links, .fleet-links, .topnav-links {
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000000 85%, transparent);
   }
 }
 
@@ -168,6 +185,7 @@ html, body { overflow-x: clip; }
   .ops-panel:not(.reveal), .card:not(.reveal), .target-card, .dash-card:not(.reveal) {
     transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
   }
+
   @media (hover: hover) {
     .ops-panel:hover, .dash-card:hover, .target-card:hover {
       transform: translateY(-2px);
@@ -176,20 +194,25 @@ html, body { overflow-x: clip; }
     }
   }
   .site-links a, .fleet-links a, .topnav-links a { position: relative; transition: color .2s ease; }
+
   .site-links a::after, .fleet-links a::after, .topnav-links a::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px;
     background: var(--gust, #4aa3ff); transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
   }
   .site-links a:hover::after, .fleet-links a:hover::after, .topnav-links a:hover::after { transform: scaleX(1); }
+
   /* live dots breathe */
   .dot, .freshness-dot, .brand-dot { animation: gale-breathe 2.6s ease-in-out infinite; }
+
   @keyframes gale-breathe { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
 }
 
 /* ---- nav status pulse (shared.js initNavPulse) ---- */
 .nav-pulse { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono, monospace);
   font-size: .72rem; padding: 3px 10px; border-radius: 999px; text-decoration: none; white-space: nowrap;
-  color: var(--text-dim, #9aa7bd); border: 1px solid var(--line-strong, #2a3a55); --np: var(--text-faint, #7d8aa3); }
+  color: var(--text-dim, #9aa7bd); border: 1px solid var(--line-strong, #2a3a55);
+
+ --np: var(--text-faint, #7d8aa3); }
 .nav-pulse[data-level="ok"] { --np: #2fa874; }
 .nav-pulse[data-level="warn"] { --np: #d9962b; }
 .nav-pulse[data-level="crit"] { --np: #e5484d; }
@@ -200,10 +223,12 @@ html, body { overflow-x: clip; }
 .nav-pulse[data-level="crit"]::after { background: var(--np); animation: np-throb 1.1s ease-in-out infinite; }
 .nav-pulse:hover { background: color-mix(in srgb, var(--np) 14%, transparent); }
 .site-links .nav-pulse::after, .fleet-links .nav-pulse::after, .topnav-links .nav-pulse::after { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .nav-pulse[data-level="crit"] .nav-pulse-dot { animation: np-throb 1.1s ease-in-out infinite; }
   .nav-pulse[data-level="warn"] .nav-pulse-dot { animation: np-throb 2.4s ease-in-out infinite; }
 }
+
 @keyframes np-throb { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .6; } }
 
 /* de-emphasized table rows (down interfaces, stale ARP): dim by color, not opacity, so the text keeps AA contrast */
@@ -213,6 +238,7 @@ html, body { overflow-x: clip; }
 #stats-grid { min-height: 112px; }
 #cost-chart { min-height: 150px; }
 main:has(#cost-chart) #lanes { min-height: 260px; }
+
 /* reserve the pill's final width ("2 warnings" / "all clear") so its label arriving can't re-wrap the nav */
 .nav-pulse { min-width: 8.6em; justify-content: flex-start; box-sizing: border-box; }
 
@@ -235,10 +261,12 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
 
 /* nav pulse hover/focus panel listing the open alerts (shared.js); desktop only */
 .nav-pulse { position: relative; }
+
 .nav-pulse-pop { display: none; position: absolute; top: calc(100% + 10px); right: 0; z-index: 80; width: min(380px, 80vw);
   flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; white-space: normal;
-  background: var(--surface, #fff); color: var(--text, #1a2233); border: 1px solid var(--line-strong, #c7d0e0);
-  border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(10, 20, 40, .45); font-family: var(--font-body, system-ui); font-size: .8rem; }
+  background: var(--surface, #ffffff); color: var(--text, #1a2233); border: 1px solid var(--line-strong, #c7d0e0);
+  border-radius: 12px; box-shadow: 0 18px 40px -16px rgb(10 20 40 / 45%); font-family: var(--font-body, system-ui); font-size: .8rem; }
+
 @media (min-width: 641px) {
   .nav-pulse:hover .nav-pulse-pop, .nav-pulse:focus-visible .nav-pulse-pop { display: flex; }
 }
@@ -255,28 +283,34 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
    half-empty pages (status.html printed to 16 pages). Panels now flow; only small items stay whole. */
 @media print {
   @page { margin: 12mm 11mm; }
+
   header.site, .fleet-header, .topnav, #gale-dock, #nav-pulse, .nav-pulse, #to-top, .back-to-top,
   .chip-ack, .skip, .scroll-cue, .freshness, .mini-toggle, .push-bell, #progress { display: none !important; }
-  html, body { background: #fff !important; }
+  html, body { background: #ffffff !important; }
   body { padding: 0 !important; }
   .ops-main, .wrap, main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
   .ops-board, #board:not([hidden]) { display: block !important; }
+
   .ops-panel, .card, .reveal {
     break-inside: auto !important; overflow: visible !important; box-shadow: none !important; border-radius: 6px !important;
-    margin: 0 0 10pt !important; padding: 10pt 12pt !important; background: #fff !important; transform: none !important; opacity: 1 !important;
+    margin: 0 0 10pt !important; padding: 10pt 12pt !important; background: #ffffff !important; transform: none !important; opacity: 1 !important;
   }
   .panel-title, h2, h3 { break-after: avoid; }
   tr, .target-card, .hb-card, .stat-card, .vital, gale-stat, .wake-row, .fleet-24h-card, li { break-inside: avoid; }
   thead { display: table-header-group; }
+
   /* the page prints on one light theme regardless of the screen theme */
   * { text-shadow: none !important; }
-  .grad-text { -webkit-text-fill-color: currentColor !important; background: none !important; color: #111 !important; }
-  .ops-head { border-bottom: 1.5pt solid #111; margin-bottom: 10pt; padding-bottom: 6pt; }
+  .grad-text { -webkit-text-fill-color: currentcolor !important; background: none !important; color: #111111 !important; }
+  .ops-head { border-bottom: 1.5pt solid #111111; margin-bottom: 10pt; padding-bottom: 6pt; }
+
   .ops-head::after { content: "GALE ops report · printed " attr(data-printed); display: block; margin-top: 4pt;
-    font: 8pt/1.2 var(--font-mono, monospace); color: #444; }
+    font: 8pt/1.2 var(--font-mono, monospace); color: #444444; }
+
   /* show where links go: a printed page can't be clicked */
-  .ops-main p a[href^="http"]::after, .lede a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 7pt; color: #555; }
+  .ops-main p a[href^="http"]::after, .lede a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 7pt; color: #555555; }
 }
+
 @media print {
   body { font-size: 9.5pt !important; line-height: 1.35 !important; }
   .ops-table th, .ops-table td { padding: 2.5pt 6pt 2.5pt 0 !important; font-size: 8.5pt !important; }
@@ -285,30 +319,35 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
   h1, .ops-title { font-size: 18pt !important; margin: 4pt 0 !important; }
   h2, .panel-title { font-size: 11pt !important; margin: 0 0 5pt !important; }
 }
+
 @media print {
   /* night hero + dark fleet theme: print as dark-on-white */
   #storm-scene, .storm-fallback, .storm-vignette, .storm-rays, .storm-scrim, .scroll-cue, .cine-wave, .blob { display: none !important; }
+
   /* pass #5 #42: the runbook filter bar is screen-only; step checkboxes
      print as "✓ done" markers so paper copies keep the state readable. */
   .runbook-filter, .runbook-filter-count { display: none !important; }
   .runbook-step-check { visibility: hidden !important; width: 0 !important; margin: 0 !important; }
-  li.runbook-step-done::after { content: " ✓ done"; color: #111; font-size: 8pt; }
+  li.runbook-step-done::after { content: " ✓ done"; color: #111111; font-size: 8pt; }
+
   .hero-storm .lede, .hero-storm .meta, .hero-storm .meta li, .hero-storm .eyebrow, .hero-storm .hero-title,
-  .hero-storm .hero-title .grad-text { color: #111 !important; -webkit-text-fill-color: #111 !important; background: none !important; }
-  .hero-storm .chips .chip { color: #111 !important; background: #fff !important; border: 0.6pt solid #666 !important; }
+  .hero-storm .hero-title .grad-text { color: #111111 !important; -webkit-text-fill-color: #111111 !important; background: none !important; }
+  .hero-storm .chips .chip { color: #111111 !important; background: #ffffff !important; border: 0.6pt solid #666666 !important; }
   .hero-storm .hero-inner { padding: 0 0 12pt !important; }
   #hero.hero-storm { min-height: 0 !important; height: auto !important; }
+
   .fleet-main, .fleet-main p, .fleet-main li, .fleet-main span, .fleet-main a, .fleet-main h1, .fleet-main h2, .fleet-main h3,
-  .fleet-main strong, .fleet-main td { color: #111 !important; -webkit-text-fill-color: #111 !important; }
+  .fleet-main strong, .fleet-main td { color: #111111 !important; -webkit-text-fill-color: #111111 !important; }
   .fleet-main a { text-decoration: underline; }
   .fleet-main .grad-text { background: none !important; }
 }
 
 /* ---- critical = red. The theme's --flag/--flag-soft are the BRAND BLUE (gale.css), so every
    data-level="crit" meter, pill, value and card rendered blue next to green/amber. Dedicated tokens: ---- */
-:root { --crit: #e5484d; --crit-soft: #ff8c90; --crit-dim: rgba(229, 72, 77, 0.32); }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --crit: #c9252b; --crit-soft: #b01f25; --crit-dim: rgba(201, 37, 43, 0.22); } }
-:root[data-theme="light"] { --crit: #c9252b; --crit-soft: #b01f25; --crit-dim: rgba(201, 37, 43, 0.22); }
+:root { --crit: #e5484d; --crit-soft: #ff8c90; --crit-dim: rgb(229 72 77 / 32%); }
+
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --crit: #c9252b; --crit-soft: #b01f25; --crit-dim: rgb(201 37 43 / 22%); } }
+:root[data-theme="light"] { --crit: #c9252b; --crit-soft: #b01f25; --crit-dim: rgb(201 37 43 / 22%); }
 .vital[data-level="crit"] .vital-value, .metrics-status-h[data-level="crit"], .kiosk-big-cell[data-level="crit"] .kiosk-big-val { color: var(--crit-soft); }
 .meter[data-level="crit"] i, .core[data-level="crit"] i { background: var(--crit); }
 .pill[data-level="crit"] { color: var(--crit-soft); background: color-mix(in srgb, var(--crit) 16%, transparent); border-color: var(--crit-dim); }
@@ -319,17 +358,19 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
 
 /* SVG topology: the agent focused from the nav alert panel (or a 3D click) glows */
 .topo-node.is-focus { filter: drop-shadow(0 0 10px #8ab4f8) drop-shadow(0 0 22px #4d8fe8); }
-.topo-node.is-focus circle { stroke: #fff; stroke-width: 3; }
+.topo-node.is-focus circle { stroke: #ffffff; stroke-width: 3; }
 #topo-heat .mini-toggle { text-decoration: none; margin: 0; }
 .np-note { display: block; margin-top: 2px; font-style: normal; font-size: .72rem; color: var(--text-faint, #51607c); }
 .np-hist-h { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line, #dde3ee); font: 600 .66rem var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint, #51607c); }
 .np-hist { font-size: .74rem; line-height: 1.35; color: var(--text-dim, #3d4a63); }
 .np-hist b { font-weight: 600; color: #d9962b; } .np-hist[data-ev="close"] b { color: #2fa874; }
 #land-wrap { height: clamp(320px, 44vw, 480px); }
+
 /* observability: the partial-history note always occupies its line, so showing/hiding it never shifts the page */
 #partial-note { display: block !important; min-height: 1.4em; margin: 0 0 8px; font-size: .72rem; max-width: 46ch; }
 
 @media (max-width: 640px) { .bars3d { height: 340px; } #land-wrap { height: 380px; } }
+
 /* phones: the 3D heat selector is one scrolling row along the bottom so it can't cover the map */
 @media (max-width: 640px) {
   #topo-heat { flex-wrap: nowrap !important; overflow-x: auto; right: 12px; scrollbar-width: none; }
@@ -347,27 +388,28 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
 .gale-connectivity[data-state="offline"] { border-color:#c9252b; background:color-mix(in srgb,#c9252b 16%,var(--surface-2,#111a2e)); }
 .gale-connectivity[data-state="restored"] { border-color:var(--ok,#2fa874); }
 .gale-connectivity[data-state="limited"] { border-color:var(--warn,#d9962b); }
-.gale-connectivity button { min-height:36px; border:1px solid currentColor; border-radius:7px; padding:5px 10px; color:inherit; background:transparent; font:inherit; }
+.gale-connectivity button { min-height:36px; border:1px solid currentcolor; border-radius:7px; padding:5px 10px; color:inherit; background:transparent; font:inherit; }
 .table-scroll-hint { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:4px 2px 8px; color:var(--text-faint,#7d8aa3); font:.62rem var(--font-mono,monospace); }
 .table-scroll-hint[hidden] { display:none; }
 .table-scroll-hint progress { width:72px; height:5px; accent-color:var(--gust,#55b8ff); }
-.gale-page-menu { width:min(600px,calc(100vw - 24px)); max-height:min(80dvh,720px); overflow:auto; padding:20px; border:1px solid var(--line-strong,#2a3a55); border-radius:18px; color:var(--text,#e6edf7); background:var(--surface,#111a2e); box-shadow:0 24px 70px #0009; }
+.gale-page-menu { width:min(600px,calc(100vw - 24px)); max-height:min(80dvh,720px); overflow:auto; padding:20px; border:1px solid var(--line-strong,#2a3a55); border-radius:18px; color:var(--text,#e6edf7); background:var(--surface,#111a2e); box-shadow:0 24px 70px #00000099; }
 .gale-page-menu:not([open]) { display:none; }
-.graphics-tier { position:absolute; z-index:5; right:10px; top:10px; max-width:calc(100% - 20px); padding:4px 7px; border:1px solid var(--line-strong,#334); border-radius:7px; color:var(--text-dim,#aab6ca); background:rgba(6,11,22,.84); font:.6rem var(--font-mono,monospace); pointer-events:none; }
-.scene-focus-btn { position:absolute; z-index:7; right:10px; bottom:10px; min-height:40px; border:1px solid var(--line-strong,#2a3a55); border-radius:8px; padding:7px 10px; color:var(--text,#e6edf7); background:rgba(6,11,22,.86); font:.68rem var(--font-mono,monospace); cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.graphics-tier { position:absolute; z-index:5; right:10px; top:10px; max-width:calc(100% - 20px); padding:4px 7px; border:1px solid var(--line-strong,#333344); border-radius:7px; color:var(--text-dim,#aab6ca); background:rgb(6 11 22 / 84%); font:.6rem var(--font-mono,monospace); pointer-events:none; }
+.scene-focus-btn { position:absolute; z-index:7; right:10px; bottom:10px; min-height:40px; border:1px solid var(--line-strong,#2a3a55); border-radius:8px; padding:7px 10px; color:var(--text,#e6edf7); background:rgb(6 11 22 / 86%); font:.68rem var(--font-mono,monospace); cursor:pointer; backdrop-filter:blur(8px); }
 .scene-focus-btn:focus-visible { outline:3px solid var(--gust,#55b8ff); outline-offset:2px; }
 .scene-focus-btn[hidden] { display:none; }
 .fleet-3d:fullscreen { width:100vw; height:100dvh; max-height:none; margin:0; border-radius:0; background:var(--bg-deep,#05070d); }
 .fleet-3d:fullscreen canvas { width:100%; height:100%; }
-.gale-page-menu::backdrop { background:#030711a8; -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+.gale-page-menu::backdrop { background:#030711a8; backdrop-filter:blur(5px); }
 .gale-page-menu h2 { margin:4px 0 16px; font-size:1.25rem; }
 .gale-menu-close { float:right; min-height:40px; border:1px solid var(--line-strong,#2a3a55); border-radius:8px; padding:6px 12px; color:inherit; background:var(--surface-2,#172238); }
 .gale-page-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
-.gale-page-links a { display:flex; min-height:44px; align-items:center; padding:8px 12px; border:1px solid var(--line,#334); border-radius:9px; color:inherit; text-decoration:none; background:var(--surface-2,#172238); }
-.gale-page-links a[aria-current="page"] { border-color:var(--gust,#55b8ff); color:var(--text,#fff); box-shadow:inset 3px 0 var(--gust,#55b8ff); }
-.gale-pwa-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line,#334); }
+.gale-page-links a { display:flex; min-height:44px; align-items:center; padding:8px 12px; border:1px solid var(--line,#333344); border-radius:9px; color:inherit; text-decoration:none; background:var(--surface-2,#172238); }
+.gale-page-links a[aria-current="page"] { border-color:var(--gust,#55b8ff); color:var(--text,#ffffff); box-shadow:inset 3px 0 var(--gust,#55b8ff); }
+.gale-pwa-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line,#333344); }
 .gale-pwa-tools button { min-height:44px; border:1px solid var(--line-strong,#2a3a55); border-radius:9px; padding:8px 12px; color:var(--text,#e6edf7); background:var(--surface-2,#172238); }
 .gale-pwa-tools button:focus-visible,.gale-menu-close:focus-visible,.gale-page-links a:focus-visible { outline:3px solid var(--gust,#55b8ff); outline-offset:2px; }
+
 @media (max-width:640px) {
   html[data-keyboard-open="true"] .gale-mobile-nav,
   html[data-keyboard-open="true"] #gale-dock,
@@ -375,21 +417,22 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
   html[data-mobile-nav="ready"][data-keyboard-open="true"] body { padding-bottom:12px; }
   html[data-mobile-nav="ready"] body { padding-bottom:calc(142px + env(safe-area-inset-bottom)); }
   html[data-mobile-nav="ready"] .site-links,html[data-mobile-nav="ready"] .fleet-links,html[data-mobile-nav="ready"] .topnav-links { display:none !important; }
-  .gale-mobile-nav { position:fixed; z-index:62; inset:auto 0 0; display:flex; align-items:stretch; justify-content:space-around; gap:2px; min-height:58px; padding:5px max(8px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right)); border-top:1px solid var(--line-strong,#2a3a55); background:color-mix(in srgb,var(--surface,#111a2e) 94%,transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  .gale-mobile-nav { position:fixed; z-index:62; inset:auto 0 0; display:flex; align-items:stretch; justify-content:space-around; gap:2px; min-height:58px; padding:5px max(8px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right)); border-top:1px solid var(--line-strong,#2a3a55); background:color-mix(in srgb,var(--surface,#111a2e) 94%,transparent); backdrop-filter:blur(14px); }
   .gale-mobile-tab { display:flex; min-width:0; min-height:48px; flex:1 1 0; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-radius:10px; padding:4px 2px; color:var(--text-faint,#7d8aa3); background:transparent; text-decoration:none; font:500 .66rem/1.1 var(--font-mono,monospace); -webkit-tap-highlight-color:transparent; }
   .gale-mobile-tab[href="status.html"] { position:relative; }
   .gale-mobile-tab[href="status.html"][data-level="warn"]::after,.gale-mobile-tab[href="status.html"][data-level="crit"]::after { content:""; position:absolute; top:5px; right:calc(50% - 18px); width:7px; height:7px; border:1.5px solid var(--surface,#111a2e); border-radius:50%; background:var(--warn,#d9962b); }
   .gale-mobile-tab[href="status.html"][data-level="crit"]::after { background:var(--crit,#e5484d); }
-  .gale-mobile-tab svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .gale-mobile-tab svg { width:19px; height:19px; fill:none; stroke:currentcolor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .gale-mobile-tab[aria-current="page"] { color:var(--gust,#55b8ff); background:color-mix(in srgb,var(--gust,#55b8ff) 12%,transparent); }
   .gale-mobile-tab:focus-visible { outline:2px solid var(--gust,#55b8ff); outline-offset:-2px; }
   .scene-focus-btn { right:8px; bottom:8px; min-height:44px; padding:8px 11px; }
   #gale-dock { bottom:calc(64px + env(safe-area-inset-bottom)); max-height:calc(100dvh - 152px); overflow:auto; }
   #gale-dock:not([data-open="1"]) { display:none; max-height:none; overflow:visible; }
-  #gale-dock[data-open="1"] { left:8px; right:8px; max-width:none; gap:6px; padding:8px; border:1px solid var(--line-strong,#2a3a55); border-radius:14px; background:color-mix(in srgb,var(--surface,#111a2e) 96%,transparent); box-shadow:0 12px 32px #0008; }
+  #gale-dock[data-open="1"] { left:8px; right:8px; max-width:none; gap:6px; padding:8px; border:1px solid var(--line-strong,#2a3a55); border-radius:14px; background:color-mix(in srgb,var(--surface,#111a2e) 96%,transparent); box-shadow:0 12px 32px #00000088; }
   .gale-page-menu { width:100%; max-width:none; max-height:88dvh; margin:auto 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius:18px 18px 0 0; }
   .gale-page-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
   input,select,textarea { font-size:16px !important; }
+
   @media (orientation:landscape) and (max-height:500px) {
     .gale-mobile-nav { min-height:48px; padding-top:2px; padding-bottom:calc(2px + env(safe-area-inset-bottom)); }
     .gale-mobile-tab { min-height:42px; flex-direction:row; gap:6px; }
@@ -398,38 +441,46 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
     #gale-dock { bottom:calc(52px + env(safe-area-inset-bottom)); }
   }
 }
+
 @media (prefers-reduced-motion: reduce) { .gale-mobile-tab,.gale-page-links a { scroll-behavior:auto; transition:none !important; } }
 
 /* ===== Fleet Galaxy (galaxy.html) + site-wide page-warp transitions ===== */
 @view-transition { navigation: auto; }
+
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
 @keyframes gale-warp-out { to { opacity: 0; transform: scale(1.045); filter: blur(7px) brightness(1.5); } }
+
 @keyframes gale-warp-in { from { opacity: 0; transform: scale(0.965); filter: blur(7px) brightness(1.5); } }
 ::view-transition-old(root) { animation: 260ms cubic-bezier(.4, 0, 1, 1) both gale-warp-out; }
 ::view-transition-new(root) { animation: 420ms cubic-bezier(0, 0, .2, 1) 80ms both gale-warp-in; }
 
 .galaxy-cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 11px 20px; min-height: 44px; border-radius: 999px;
-  color: #eaf2ff; text-decoration: none; font-weight: 600; letter-spacing: .01em; background: rgba(8, 12, 24, .72);
-  border: 1px solid rgba(120, 170, 255, .45); box-shadow: 0 0 0 0 rgba(90, 150, 255, .5), 0 10px 40px -10px rgba(70, 120, 255, .6);
+  color: #eaf2ff; text-decoration: none; font-weight: 600; letter-spacing: .01em; background: rgb(8 12 24 / 72%);
+  border: 1px solid rgb(120 170 255 / 45%); box-shadow: 0 0 0 0 rgb(90 150 255 / 50%), 0 10px 40px -10px rgb(70 120 255 / 60%);
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.galaxy-cta:hover, .galaxy-cta:focus-visible { transform: translateY(-2px); border-color: #9cc4ff; box-shadow: 0 0 0 6px rgba(90, 150, 255, .18), 0 14px 48px -8px rgba(90, 150, 255, .85); }
+.galaxy-cta:hover, .galaxy-cta:focus-visible { transform: translateY(-2px); border-color: #9cc4ff; box-shadow: 0 0 0 6px rgb(90 150 255 / 18%), 0 14px 48px -8px rgb(90 150 255 / 85%); }
+
 .galaxy-cta-orb { width: 16px; height: 16px; border-radius: 50%; flex: none;
-  background: radial-gradient(circle at 35% 35%, #fff, #7fd0ff 35%, #7a5cff 70%, transparent 72%); animation: galaxy-orb 6s linear infinite; }
+  background: radial-gradient(circle at 35% 35%, #ffffff, #7fd0ff 35%, #7a5cff 70%, transparent 72%); animation: galaxy-orb 6s linear infinite; }
+
 @keyframes galaxy-orb { to { transform: rotate(360deg); } }
 
 .galaxy-main { padding: 0; max-width: none; }
+/* stylelint-disable-next-line declaration-block-no-duplicate-properties -- intentional vh→svh fallback pair (svh wins where supported) */
 .galaxy-stage { position: relative; width: 100%; height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 520px; overflow: hidden; background: #03050c; isolation: isolate; }
 .galaxy-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .galaxy-stage canvas:active { cursor: grabbing; }
 .galaxy-stage[data-mode="list"] canvas { display: none; }
 .galaxy-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+
 .galaxy-label { position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 999px; white-space: nowrap; font: 600 12px/1.5 var(--font-mono, ui-monospace, monospace);
-  color: #eef4ff; background: rgba(4, 7, 16, .88); border: 1px solid rgba(150, 190, 255, .35); will-change: transform; }
+  color: #eef4ff; background: rgb(4 7 16 / 88%); border: 1px solid rgb(150 190 255 / 35%); will-change: transform; }
 .galaxy-label.is-host { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .galaxy-label.is-host[data-host="tidal"] { border-color: #4dccff; } .galaxy-label.is-host[data-host="beacon"] { border-color: #ffc84d; }
 .galaxy-label.is-host[data-host="mountain"] { border-color: #b886ff; } .galaxy-label.is-host[data-host="gale"] { border-color: #4a9eff; }
-.galaxy-label.is-sel { border-color: #fff; box-shadow: 0 0 22px rgba(160, 200, 255, .7); }
-.galaxy-hud { position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); top: 18px; max-width: min(420px, calc(100% - 32px)); pointer-events: none; text-shadow: 0 2px 18px #000; }
+.galaxy-label.is-sel { border-color: #ffffff; box-shadow: 0 0 22px rgb(160 200 255 / 70%); }
+.galaxy-hud { position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); top: 18px; max-width: min(420px, calc(100% - 32px)); pointer-events: none; text-shadow: 0 2px 18px #000000; }
 .galaxy-hud .eyebrow { color: #cfe0ff; }
 .galaxy-title { margin: 6px 0 4px; font-size: clamp(34px, 6vw, 64px); line-height: 1; }
 .galaxy-sub { margin: 0 0 10px; color: #c3d2ee; font-size: 14px; max-width: 38ch; }
@@ -437,39 +488,45 @@ main:has(#cost-chart) #lanes { min-height: 260px; }
 .galaxy-feed-state[data-state="stale"], .galaxy-feed-state[data-state="error"] { color: #ffd284; }
 .galaxy-key { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 0 0 8px; color: #dce7fb; font: 10px/1.3 var(--font-ibm-mono, monospace); }
 .galaxy-key span { display: inline-flex; align-items: center; gap: 4px; }
-.galaxy-key i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
-.galaxy-key-star { color: #d9e8ff; background: currentColor; }
-.galaxy-key-host { color: #77c9ff; border: 1px solid currentColor; background: transparent; }
-.galaxy-key-warn { color: #ffbc52; background: currentColor; }
-.galaxy-key-crit { color: #ff625c; background: currentColor; }
-.galaxy-card { margin: 0; padding: 8px 12px; display: inline-block; border-radius: 10px; background: rgba(4, 7, 16, .86); border: 1px solid rgba(150, 190, 255, .28); color: #eef4ff; font-size: 13px; }
-.galaxy-reset { pointer-events: auto; display: block; margin-top: 7px; min-height: 44px; padding: 7px 11px; border: 1px solid rgba(160, 195, 255, .4); border-radius: 8px; background: rgba(8, 13, 28, .9); color: #e4edff; font: 11px/1.2 var(--font-ibm-mono, monospace); cursor: pointer; }
-.galaxy-reset:hover, .galaxy-reset:focus-visible { border-color: #9cc4ff; background: rgba(28, 43, 73, .96); outline: 2px solid transparent; }
+.galaxy-key i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 8px currentcolor; }
+.galaxy-key-star { color: #d9e8ff; background: currentcolor; }
+.galaxy-key-host { color: #77c9ff; border: 1px solid currentcolor; background: transparent; }
+.galaxy-key-warn { color: #ffbc52; background: currentcolor; }
+.galaxy-key-crit { color: #ff625c; background: currentcolor; }
+.galaxy-card { margin: 0; padding: 8px 12px; display: inline-block; border-radius: 10px; background: rgb(4 7 16 / 86%); border: 1px solid rgb(150 190 255 / 28%); color: #eef4ff; font-size: 13px; }
+.galaxy-reset { pointer-events: auto; display: block; margin-top: 7px; min-height: 44px; padding: 7px 11px; border: 1px solid rgb(160 195 255 / 40%); border-radius: 8px; background: rgb(8 13 28 / 90%); color: #e4edff; font: 11px/1.2 var(--font-ibm-mono, monospace); cursor: pointer; }
+.galaxy-reset:hover, .galaxy-reset:focus-visible { border-color: #9cc4ff; background: rgb(28 43 73 / 96%); outline: 2px solid transparent; }
+
 .galaxy-list { position: absolute; z-index: 3; right: max(12px, env(safe-area-inset-right)); top: 14px; bottom: 14px; width: 232px; overflow: auto; padding: 10px; border-radius: 14px;
-  background: rgba(4, 7, 16, .86); border: 1px solid rgba(150, 190, 255, .22); backdrop-filter: blur(10px); scrollbar-width: thin; }
+  background: rgb(4 7 16 / 86%); border: 1px solid rgb(150 190 255 / 22%); backdrop-filter: blur(10px); scrollbar-width: thin; }
 .galaxy-group h2 { margin: 10px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9db4dd; font-weight: 700; }
 .galaxy-group:first-child h2 { margin-top: 0; }
+
 .galaxy-pick { display: inline-flex; align-items: center; gap: 4px; margin: 2px 3px 2px 0; min-height: 28px; padding: 3px 10px; border-radius: 999px; cursor: pointer; font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
-  color: #eaf1ff; background: rgba(20, 30, 54, .9); border: 1px solid rgba(150, 190, 255, .3); }
+  color: #eaf1ff; background: rgb(20 30 54 / 90%); border: 1px solid rgb(150 190 255 / 30%); }
 .galaxy-pick[data-host="tidal"] { border-color: #2f89ad; } .galaxy-pick[data-host="beacon"] { border-color: #ad8a2f; }
 .galaxy-pick[data-host="mountain"] { border-color: #7d5bb3; } .galaxy-pick[data-host="gale"] { border-color: #2f6cb3; }
-.galaxy-pick:hover, .galaxy-pick:focus-visible, .galaxy-pick[aria-pressed="true"] { background: #fff; color: #05070d; outline: 2px solid #9cc4ff; outline-offset: 1px; }
+.galaxy-pick:hover, .galaxy-pick:focus-visible, .galaxy-pick[aria-pressed="true"] { background: #ffffff; color: #05070d; outline: 2px solid #9cc4ff; outline-offset: 1px; }
 .galaxy-pick[data-alert="1"] { border-color: #ffb830; } .galaxy-pick[data-alert="2"] { border-color: #ff4d44; }
 .galaxy-tag { font-weight: 700; } .galaxy-pick[data-alert="1"] .galaxy-tag { color: #ffb830; } .galaxy-pick[data-alert="2"] .galaxy-tag { color: #ff6a60; }
 .galaxy-pick[aria-pressed="true"] .galaxy-tag { color: #8a3b00; }
-.galaxy-fallback { position: absolute; z-index: 3; left: 16px; bottom: 16px; margin: 0; padding: 10px 14px; border-radius: 10px; background: rgba(4, 7, 16, .9); color: #eaf1ff; border: 1px solid rgba(150, 190, 255, .3); max-width: 46ch; }
+.galaxy-fallback { position: absolute; z-index: 3; left: 16px; bottom: 16px; margin: 0; padding: 10px 14px; border-radius: 10px; background: rgb(4 7 16 / 90%); color: #eaf1ff; border: 1px solid rgb(150 190 255 / 30%); max-width: 46ch; }
 .galaxy-stage[data-mode="list"] .galaxy-list { position: relative; inset: auto; width: auto; margin: 96px 16px 16px; }
+
 @media (max-width: 760px) {
-  .galaxy-list { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; max-height: 34%; }
+  .galaxy-list { inset: auto 8px 8px; width: auto; max-height: 34%; }
   .galaxy-hud { top: 10px; } .galaxy-sub { display: none; }
 }
+
 @media print { .galaxy-stage canvas, .galaxy-labels { display: none; } .galaxy-stage { height: auto; } .galaxy-list, .galaxy-hud { position: static; width: auto; } }
+
 /* the galaxy page is always night: pin the dark palette so chrome matches the scene in either OS theme */
 body:has(.galaxy-main) { --bg: #070b16; --bg-deep: #03050c; --surface: #0f1730; --text: #eaf1ff; --text-dim: #b4c3df; --text-faint: #8fa3c4;
-  --line: rgba(160, 185, 230, .14); --line-strong: rgba(160, 185, 230, .3); --flag: #5aa2ff; --bolt: #a08cff; --gust: #4de0c8;
+  --line: rgb(160 185 230 / 14%); --line-strong: rgb(160 185 230 / 30%); --flag: #5aa2ff; --bolt: #a08cff; --gust: #4de0c8;
+
   background: #03050c; color: var(--text); color-scheme: dark; }
-body:has(.galaxy-main) header.site, body:has(.galaxy-main) footer.site { background: rgba(5, 8, 18, .86); }
-body:has(.galaxy-main) .galaxy-title { background: linear-gradient(100deg, #fff 0%, #9cc4ff 45%, #c9a8ff 100%); -webkit-background-clip: text; background-clip: text; animation: none; }
+body:has(.galaxy-main) header.site, body:has(.galaxy-main) footer.site { background: rgb(5 8 18 / 86%); }
+body:has(.galaxy-main) .galaxy-title { background: linear-gradient(100deg, #ffffff 0%, #9cc4ff 45%, #c9a8ff 100%); background-clip: text; animation: none; }
 
 /* Site-wide skip link + grouped nav menus. gale.css has these, but fleet.html
    loads fleet-tidal.css instead, so without this the skip link sat visible and
@@ -484,7 +541,7 @@ body:has(.galaxy-main) .galaxy-title { background: linear-gradient(100deg, #fff 
 .fleet-links .nav-group[open] > summary::after { transform: rotate(180deg); }
 .fleet-links .nav-group[data-active="true"] > summary { color: var(--text); border-color: color-mix(in srgb, var(--flag, #3b82f6) 42%, transparent); }
 .fleet-links .nav-group > summary:hover, .fleet-links .nav-group > summary:focus-visible, .fleet-links .nav-group[open] > summary { color: var(--text); background: color-mix(in srgb, var(--surface, #111a2e) 82%, transparent); outline: none; }
-.fleet-links .nav-group-menu { position: absolute; z-index: 90; top: calc(100% + 6px); inset-inline-end: 0; display: grid; min-width: 190px; gap: 2px; padding: 7px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--surface, #111a2e) 96%, var(--bg)); box-shadow: 0 16px 40px #0005; }
+.fleet-links .nav-group-menu { position: absolute; z-index: 90; top: calc(100% + 6px); inset-inline-end: 0; display: grid; min-width: 190px; gap: 2px; padding: 7px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--surface, #111a2e) 96%, var(--bg)); box-shadow: 0 16px 40px #00000055; }
 .fleet-links .nav-group-menu a { display: flex; align-items: center; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 7px; color: var(--text-dim); font-size: .84rem; }
 .fleet-links .nav-group-menu a::after { display: none; }
 .fleet-links .nav-group-menu a:hover { color: var(--text); background: color-mix(in srgb, var(--flag, #3b82f6) 12%, transparent); }

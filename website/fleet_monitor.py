@@ -10,12 +10,17 @@ import subprocess
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 POLICY_PATH = HERE / 'monitoring/policy.json'
 REGISTRY_PATH = HERE.parent / 'fleet-provision/roster.json'
+# The five nginx-allowlisted public JSONs live in the served dir; internal
+# state moved to /var/lib/gale-api (physical separation, review 2026-12-06
+# C1). reliability() reads BOTH dirs -- status.json/backup-proof.json are
+# public, synthetics.json is internal.
+PUBLIC_API_DIR = Path(os.environ.get('GALE_PUBLIC_API_DIR', '/var/www/gale-api'))
 
 
 def policy():
@@ -30,7 +35,7 @@ def epoch(value):
 
 
 def timestamp(value):
-    return datetime.fromtimestamp(value, timezone.utc).isoformat().replace('+00:00', 'Z')
+    return datetime.fromtimestamp(value, UTC).isoformat().replace('+00:00', 'Z')
 
 
 def field_values(field, lo, hi):
@@ -82,12 +87,12 @@ def local_schedules(raw=None):
 def registry():
     data = json.loads(REGISTRY_PATH.read_text())
     try:
-        snapshot = read_json(Path(os.environ.get('GALE_API_DIR', '/var/www/gale-api')) / 'schedules.json')
+        snapshot = read_json(Path(os.environ.get('GALE_API_DIR', '/var/lib/gale-api')) / 'schedules.json')
         schedules = snapshot.get('schedules', {}) if feed_state(snapshot, max_age_s=180)['state'] == 'ok' else local_schedules()
     except (OSError, ValueError, subprocess.SubprocessError):
         schedules = {}
     now = time.time()
-    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
     agents = []
     for item in data['agents']:
         name = item['name'].lower()
@@ -183,7 +188,7 @@ def wake_slo(rows, schedule, now=None):
         return slo('Wake start on time', cfg['wake_target_pct'], 0, 0, 'no start observations')
     grace = cfg['wake_grace_s']
     start = max(now - cfg['window_days'] * 86400, stamps[0])
-    day = datetime.fromtimestamp(start, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    day = datetime.fromtimestamp(start, UTC).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
     slots = []
     while day <= now:
         slots.extend(day + sec for sec in seconds if start <= day + sec and day + sec + grace <= now)
@@ -235,7 +240,7 @@ def task_events(api_dir, ident=None, limit=100):
 def reliability(rows, statuses, sources, api_dir):
     cfg = policy()
     now = time.time()
-    status = read_json(Path(api_dir) / 'status.json')
+    status = read_json(PUBLIC_API_DIR / 'status.json')
     synth = read_json(Path(api_dir) / 'synthetics.json')
     status_state = feed_state(status, max_age_s=cfg['status_max_age_s'])
     synth_state = feed_state(synth, 'checked_at', cfg['synthetic_max_age_s'])
@@ -266,7 +271,7 @@ def reliability(rows, statuses, sources, api_dir):
                     f'{cfg["window_days"]}d terminal outcomes; task verification tracked separately',
                     'degraded' if any(s['state'] != 'ok' for s in sources.values()) else 'ok'))
     priced = cost_summary(recent)
-    completed_days = [(datetime.fromtimestamp(now, timezone.utc) - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(1, 8)]
+    completed_days = [(datetime.fromtimestamp(now, UTC) - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(1, 8)]
     totals = [sum(r.get('cost_usd') or 0 for r in recent if str(r.get('ts', '')).startswith(d)) for d in completed_days]
     average = sum(totals) / 7
     hygiene = (status or {}).get('hygiene') or {}
@@ -286,7 +291,7 @@ def reliability(rows, statuses, sources, api_dir):
     return {'schema': 'fleet-reliability/v1', 'generated_at': timestamp(now), 'policy': cfg, 'slos': slos,
             'coverage': coverage(rows, statuses), 'sources': sources, 'registry': reg,
             'feeds': {'status': status_state, 'synthetics': synth_state},
-            'backup_inventory': read_json(Path(api_dir) / "backup-proof.json"),
+            'backup_inventory': read_json(PUBLIC_API_DIR / "backup-proof.json"),
             'synthetics': synth, 'backup': {**hygiene, 'collector': status_state},
             'cost': {**priced, 'known_daily_average_usd': round(average, 2),
                      'known_projection_30d_usd': round(average * 30, 2), 'daily_limit_usd': cfg['fleet_daily_limit_usd'],

@@ -34,7 +34,7 @@ function tag(ev) {
 }
 
 function timeOf(ts) {
-  return esc((ts || "").slice(11, 16) + "Z");
+  return esc(`${(ts || "").slice(11, 16)  }Z`);
 }
 
 function dayParts(ts) {
@@ -84,7 +84,7 @@ export function render(d) {
   let prevMs = null;
   let html = "";
   for (const g of groups) {
-    const p = dayParts(g.key + "T00:00:00Z");
+    const p = dayParts(`${g.key  }T00:00:00Z`);
     if (prevMs !== null && prevMs - p.ms >= GAP_MS) {
       const gap = Math.round((prevMs - p.ms) / 86400000);
       html += `<div class="tl-gap"><span class="tl-gap-line" aria-hidden="true"></span><span class="tl-gap-tag">quiet · ${gap} days</span><span class="tl-gap-line" aria-hidden="true"></span></div>`;
@@ -92,7 +92,7 @@ export function render(d) {
     prevMs = p.ms;
     html += `<header class="tl-day"><span class="tl-day-label">${esc(p.label)}</span><span class="tl-day-n">${g.events.length}</span></header>`;
     const sorted = [...g.events].sort((a, b) => (a.ts || "") < (b.ts || "") ? 1 : -1);
-    html += `<ul class="tl-list">` + sorted.map((ev) => {
+    html += `<ul class="tl-list">${  sorted.map((ev) => {
       const kc = KIND_COLOR[ev.kind] || "var(--text-dim)";
       return `<li class="tl-item">
         <span class="tl-rail" aria-hidden="true"><i class="tl-dot" style="background:${kc}"></i></span>
@@ -100,7 +100,7 @@ export function render(d) {
         <span class="fleet-term-x">${esc(ev.text || "")}</span>
         <span class="fleet-term-hhmm">${timeOf(ev.ts)}</span>
       </li>`;
-    }).join("") + `</ul>`;
+    }).join("")  }</ul>`;
   }
   // empty state (#48): an empty window used to render a blank panel
   body.innerHTML = html || `<p class="mini-note" style="padding:14px">No activity events in the retained window.</p>`;
@@ -139,7 +139,7 @@ function startPolling() {
 if (typeof EventSource !== "undefined") {
   await whenPageActive(); // don't open streams from a prerendering page
   let failures = 0;
-  let es = new EventSource(FEED + "/stream");
+  const es = new EventSource(`${FEED  }/stream`);
   es.onmessage = (e) => {
     failures = 0;
     try {

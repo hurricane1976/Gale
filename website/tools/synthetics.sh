@@ -5,7 +5,7 @@
 # Usage: BASE=https://gale-agent.tail2f1671.ts.net bash tools/synthetics.sh
 set -u
 BASE="${BASE:-https://gale-agent.tail2f1671.ts.net}"
-OUT="${OUT:-/var/www/gale-api/synthetics.json}"
+OUT="${OUT:-/var/lib/gale-api/synthetics.json}"  # internal dir (separated 2026-12-06, review C1); read by fleet_monitor.reliability -> /api/fleet/reliability
 TMP="$(mktemp)"
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 check() { # name path max_ms
@@ -48,8 +48,10 @@ PY
 fi
 mkdir -p "$(dirname "$OUT")"
 mv "$TMP" "$OUT"
-# cron/systemd often run this as root: keep the file world-readable so
-# nginx (www-data) can serve it from /var/www/gale-api.
+# cron/systemd often run this as root: keep the file world-readable so the
+# fleet_api/fleet_monitor services (agent-owned readers) can parse it from
+# /var/lib/gale-api. (It used to live in the served dir for nginx; the
+# 2026-12-06 C1 separation moved it out -- nginx never allowlisted it.)
 if [ "$(id -u)" = "0" ] && [ -n "${SUDO_USER:-}" ]; then chown "$SUDO_USER:" "$OUT" 2>/dev/null || true; fi
 chmod 644 "$OUT" 2>/dev/null || true
 # node_exporter textfile bridge: the same result as Prometheus metrics so

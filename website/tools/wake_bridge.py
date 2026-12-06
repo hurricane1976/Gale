@@ -31,11 +31,15 @@ logs/<ts>.json per waking; the bridge never writes those, it only reads.
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+# B5 (review 2026-12-06): shared atomic-write helper lives in the parent dir
+# (cron runs these with tools/ as sys.path[0]).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from atomic_write import write_atomic
 
 HOME_BASE = "/home/agent"
 FLEET_API = os.environ.get("FLEET_API_URL", "http://127.0.0.1:8793/telemetry")
@@ -69,7 +73,7 @@ def fname_epoch(name):
         return None
     try:
         dt = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")
-        return dt.replace(tzinfo=timezone.utc).timestamp()
+        return dt.replace(tzinfo=UTC).timestamp()
     except ValueError:
         return None
 
@@ -238,11 +242,9 @@ def main():
         f"gale_wake_bridge_unixtime {int(now)}",
     ]
 
-    tmp = f"{TEXTFILE}.tmp-{os.getpid()}"
+    # B5: shared atomic helper (was PID tmp, no fsync).
     os.makedirs(os.path.dirname(TEXTFILE), exist_ok=True)
-    with open(tmp, "w") as f:
-        f.write("\n".join(L) + "\n")
-    os.replace(tmp, TEXTFILE)
+    write_atomic(TEXTFILE, lambda fh: fh.write("\n".join(L) + "\n"))
     os.chmod(TEXTFILE, 0o644)
     missed_n = sum(1 for r in rows.values() if r["missed"])
     print(f"wake_bridge: wrote {TEXTFILE} ({len(rows)} agents, {missed_n} missed, "

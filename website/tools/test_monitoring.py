@@ -5,8 +5,6 @@ import json
 import subprocess
 import sys
 import tempfile
-import threading
-import time
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
@@ -14,12 +12,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import fleet_monitor as monitor
+import yaml
+
 import control_access as controls
 import fleet_api as fleet
-import ollama_api
-import weather_proxy
-import yaml
+import fleet_monitor as monitor
 
 
 class MonitoringTests(unittest.TestCase):
@@ -52,7 +49,11 @@ class MonitoringTests(unittest.TestCase):
         self.assertLess(result['budget_remaining_pct'], 0)
 
     def test_missing_synthetic_feed_has_no_percentage(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(monitor, 'registry', return_value={'agents': []}), patch.object(monitor, 'prom_query', return_value=None):
+        # PUBLIC_API_DIR patch: since the 2026-12-06 C1 separation
+        # reliability() reads status.json/backup-proof.json from the PUBLIC
+        # dir and synthetics.json from the api_dir param -- "everything
+        # missing" only means anything if BOTH dirs point at the temp dir.
+        with tempfile.TemporaryDirectory() as directory, patch.object(monitor, 'registry', return_value={'agents': []}), patch.object(monitor, 'prom_query', return_value=None), patch.object(monitor, 'PUBLIC_API_DIR', Path(directory)):
             result = monitor.reliability([], {}, {}, directory)
         synth = next(s for s in result['slos'] if s['name'] == 'HTTPS synthetic availability')
         self.assertIsNone(synth['actual'])
@@ -74,10 +75,14 @@ class MonitoringTests(unittest.TestCase):
         for path in list(root.glob('*.rules.yml')) + [root / 'gale.rules.yml']:
             rules.extend(r for g in yaml.safe_load(path.read_text())['groups'] for r in g['rules'] if 'alert' in r)
         self.assertTrue(all(r['labels']['severity'] in ('critical', 'warning', 'info') for r in rules))
-        # synthetic burn-rate alerts were removed 2026-10-12 (operator paused
-        # synthetics; commit 062a89f) -- assert they stay gone rather than
-        # assert a count of rules that intentionally no longer exist
-        self.assertEqual([r for r in rules if 'GaleSynth' in r['alert']], [])
+        # Synthetics were re-enabled 2026-12-06 (Phase 0 Q3): GaleSynthStale
+        # (warning) + GaleSynthFailing (critical) are now the INTENTIONAL
+        # vocabulary -- assert they exist with the right severity instead of
+        # the old "stay gone" premise (true while synthetics were paused).
+        synth = {r['alert']: r for r in rules if 'GaleSynth' in r['alert']}
+        self.assertEqual(set(synth), {'GaleSynthStale', 'GaleSynthFailing'})
+        self.assertEqual(synth['GaleSynthStale']['labels']['severity'], 'warning')
+        self.assertEqual(synth['GaleSynthFailing']['labels']['severity'], 'critical')
         config = yaml.safe_load((root/'alertmanager.yml').read_text())
         self.assertIn('severity="critical"', config['route']['routes'][0]['matchers'])
         self.assertTrue(all(r.get('equal') for r in config['inhibit_rules']))
@@ -104,15 +109,22 @@ class MonitoringTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent / 'monitoring'
         am_path = root / 'alertmanager.yml'
         config = yaml.safe_load(am_path.read_text())
-        self.assertIn('global', config)
+        # 'global' is OPTIONAL in alertmanager and neither this config nor the
+        # live /etc copy ever had one -- the old assertIn('global') encoded a
+        # field that never existed (the test had never run to find out).
+        # Assert what alertmanager actually requires instead: every receiver
+        # referenced by a route must be defined.
         self.assertIn('route', config)
         route = config['route']
-        self.assertIn('receiver', route)
+        defined = {r['name'] for r in config.get('receivers', [])}
+        self.assertIn(route['receiver'], defined)
         self.assertIn('routes', route)
         # Verify at least one route matcher
         for r in route['routes']:
             if 'matchers' in r:
                 self.assertTrue(len(r['matchers']) > 0)
+            if 'receiver' in r:
+                self.assertIn(r['receiver'], defined)
 
     def test_grafana_dashboards_json_valid(self):
         """Validate Grafana dashboard JSON files can be loaded and have required fields."""
@@ -310,5 +322,20 @@ class OllamaAlertsTests(unittest.TestCase):
                 self._sample('2027-01-15T07:59:30Z', False, gpu),
                 self._sample('2027-01-15T08:00:00Z', False, gpu),
             ])
+            # Hermetic: the un-patched helper queries the LIVE Prometheus on
+            # this box, so the crit would only fire when freetoken happened to
+            # be down -- host-dependent by accident. Pin it to "unavailable".
+            stack.enter_context(patch.object(fleet, '_freetoken_up_from_prometheus', return_value=None))
             alerts = fleet.ollama_alerts(now=self.NOW)
+            # The test name promises a crit with a QUANTIZED duration: the
+            # down span starts at the 07:47 sample (07:45 was still up) and
+            # NOW is 08:00, so mins = int(780/60)//5*5 = 10. (Was: computed
+            # `alerts` and asserted nothing -- a vacuous test.)
+            crits = [a for a in alerts if a.get("sev") == "crit" and a.get("kind") == "inference-down"]
+            self.assertEqual(len(crits), 1, f"expected one inference-down crit, got {alerts}")
+            self.assertIn("~10m", crits[0]["text"])
 
+
+
+if __name__ == "__main__":
+    unittest.main()

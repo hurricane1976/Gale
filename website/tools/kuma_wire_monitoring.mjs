@@ -65,7 +65,7 @@ async function main() {
   if (!keyRes.ok) {
     console.error("API key creation failed:", keyRes.msg);
   } else {
-    writeFileSync(KEY_OUT_PATH, keyRes.key + "\n", { mode: 0o600 });
+    writeFileSync(KEY_OUT_PATH, `${keyRes.key  }\n`, { mode: 0o600 });
     chmodSync(KEY_OUT_PATH, 0o600);
     console.log(`API key created (id ${keyRes.keyID}), saved to ${KEY_OUT_PATH} (mode 600).`);
   }

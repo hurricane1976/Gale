@@ -2,7 +2,8 @@
 """Single source for site navigation. Rewrites (1) every page's nav link list, (2) the grouped
 desktop dropdowns and the phone More list in shared.js, and (3) hoists the search overlay out of
 the <nav>. Idempotent. Run from the website dir after editing GROUPS; deploy.sh doesn't call it."""
-import re, sys
+import re
+import sys
 
 # group label -> [(page slug, label)]. Order here is the order everywhere.
 GROUPS = [
@@ -20,7 +21,7 @@ PAGES = [slug for slug, _ in NAV] + ["404", "offline"]
 # phone bottom bar = first four, icon keys read by shared.js; everything else lands in More
 TABS = {"index": ("Overview", "home"), "status": ("Status", "status"), "fleet": ("Fleet", "fleet"), "operations": ("Operations", "ops")}
 CONTAINERS = [(r'<nav class="site-links" aria-label="Site">', "nav"), (r'<div class="fleet-links">', "div"), (r'<div class="topnav-links">', "div")]
-OVERLAY = re.compile(r"(?:[ \t]*<!-- Site-wide search[^\n]*-->\n)?(?P<i>[ \t]*)<div id=\"gale-search-overlay\".*?\n(?P=i)</div>\n\n?", re.S)
+OVERLAY = re.compile(r"(?:[ \t]*<!-- Site-wide search[^\n]*-->\n)?(?P<i>[ \t]*)<div id=\"gale-search-overlay\".*?\n(?P=i)</div>\n\n?", re.DOTALL)
 
 changed = 0
 for page in PAGES:
@@ -34,8 +35,8 @@ for page in PAGES:
         overlay = m.group(0)
         s = s[:m.start()] + s[m.end():]
     for opn, _ in CONTAINERS:
-        m = re.search(r"([ \t]*)(" + opn + r")\n(.*?<a id=\"nav-pulse\".*?</a>)", s, re.S) or \
-            re.search(r"([ \t]*)(" + opn + r")\n(.*?)(?=\n[ \t]*</(?:div|nav)>)", s, re.S)
+        m = re.search(r"([ \t]*)(" + opn + r")\n(.*?<a id=\"nav-pulse\".*?</a>)", s, re.DOTALL) or \
+            re.search(r"([ \t]*)(" + opn + r")\n(.*?)(?=\n[ \t]*</(?:div|nav)>)", s, re.DOTALL)
         if not m:
             continue
         ind = m.group(1) + "  "
@@ -55,7 +56,7 @@ for page in PAGES:
     if overlay:
         i = s.find("</nav>", s.find("nav-pulse"))
         j = i + len("</nav>")
-        s = s[:j] + "\n\n  <!-- Site-wide search: Ctrl/⌘+K -->\n" + re.sub(r"^<!--.*?-->\n\s*", "", overlay.lstrip(), flags=re.S).rstrip("\n") + s[j:]
+        s = s[:j] + "\n\n  <!-- Site-wide search: Ctrl/⌘+K -->\n" + re.sub(r"^<!--.*?-->\n\s*", "", overlay.lstrip(), flags=re.DOTALL).rstrip("\n") + s[j:]
     if s != orig:
         open(path, "w").write(s); changed += 1
 
@@ -63,10 +64,10 @@ for page in PAGES:
 js = open("shared.js").read()
 defs = "  const definitions = [\n" + "".join(
     f'    [{label!r}, [{", ".join(chr(34)+slug+".html"+chr(34) for slug, _ in pages)}]],\n'.replace("'", '"') for label, pages in GROUPS) + "  ];\n"
-js = re.sub(r"(  /\* nav:groups begin[^\n]*\*/\n).*?(  /\* nav:groups end \*/)", lambda m: m.group(1) + defs + m.group(2), js, flags=re.S)
+js = re.sub(r"(  /\* nav:groups begin[^\n]*\*/\n).*?(  /\* nav:groups end \*/)", lambda m: m.group(1) + defs + m.group(2), js, flags=re.DOTALL)
 tabs = [(TABS[k][0], f"{k}.html", TABS[k][1]) for k in TABS]
 rest = [(label, f"{slug}.html") for slug, label in NAV if slug not in TABS]
 mob = "const MOBILE_PAGES = Object.freeze([\n" + "".join(f'  ["{l}", "{h}", "{i}"],\n' for l, h, i in tabs) + "".join(f'  ["{l}", "{h}"],\n' for l, h in rest) + "]);\n"
-js = re.sub(r"(/\* nav:mobile begin[^\n]*\*/\n).*?(/\* nav:mobile end \*/)", lambda m: m.group(1) + mob + m.group(2), js, flags=re.S)
+js = re.sub(r"(/\* nav:mobile begin[^\n]*\*/\n).*?(/\* nav:mobile end \*/)", lambda m: m.group(1) + mob + m.group(2), js, flags=re.DOTALL)
 open("shared.js", "w").write(js)
 print("updated", changed, "page(s)")

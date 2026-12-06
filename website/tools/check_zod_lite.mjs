@@ -9,7 +9,7 @@ const src = readFileSync(new URL("../payloads.js", import.meta.url), "utf8");
 const load = async (zmod) => {
   const code = src.replace('import { z } from "zod";', "const z = globalThis.__z;");
   globalThis.__z = zmod.z;
-  return import("data:text/javascript;base64," + Buffer.from(code).toString("base64") + "#" + Math.random());
+  return import(`data:text/javascript;base64,${  Buffer.from(code).toString("base64")  }#${  Math.random()}`);
 };
 const R = await load(real), L = await load(lite);
 const base = process.env.BASE || "http://127.0.0.1:8090";

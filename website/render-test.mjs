@@ -40,49 +40,37 @@ globalThis.cancelAnimationFrame = () => {};
 globalThis.location = { hash: "", origin: "http://test", pathname: "/" };
 globalThis.performance = { now: () => 0 };
 
+// API base is configurable so CI runners (no live fleet API) exercise the
+// hermetic Zod-synthetic fixture path; the host default keeps local runs on
+// real data. (review 2026-12-06 Phase 1: host-bound test jobs.)
+const API_BASE = process.env.GALE_API_BASE || "http://100.66.39.59:8090";
 const fetchLive = (url) => execSync(`curl -s --max-time 5 '${url}'`, { maxBuffer: 32 * 1024 * 1024 }).toString();
 
-// Fetch metrics first — this is the most rate-limit-prone endpoint
+// Fetch metrics first — this is the most rate-limit-prone endpoint. An
+// UNREACHABLE api (CI runner, host down) must fall back to the synthetic
+// fixtures too, not crash the suite (was: execSync throw).
 let d, actData, statData, telData, wakesData, asksData;
-const raw = fetchLive('http://100.66.39.59:8090/api/fleet/metrics');
-d = JSON.parse(raw);
-if (d.error === "rate limit exceeded") {
-  // Synthetic data from Zod schemas
-  const { metricsPayload } = await import("/home/agent/agent/website/payloads.js");
-  d = metricsPayload.parse({
-    days: ["2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-10","2026-10-11","2026-10-12","2026-10-13"],
-    per_agent_24h: [
-      { agent:"gale", runs_24h:12, cost_24h:3.45, error_runs_24h:0, last_wake:"2026-10-13T18:00:00Z", daily_wakings_14d:[3,4,5,6,4,3,5,4,6,5,3,4,5], daily_cost_14d:[0.8,1.0,1.2,1.5,1.0,0.8,1.2,1.0,1.5,1.2,0.8,1.0,1.2], total_wakings_14d:55 },
-      { agent:"zephyr", runs_24h:8, cost_24h:2.10, error_runs_24h:1, last_wake:"2026-10-13T17:30:00Z", daily_wakings_14d:[2,3,4,2,3,2,4,3,2,4,3,2,3], daily_cost_14d:[0.5,0.7,1.0,0.5,0.7,0.5,1.0,0.7,0.5,1.0,0.7,0.5,0.7], total_wakings_14d:35 },
-      { agent:"squall", runs_24h:6, cost_24h:1.80, error_runs_24h:0, last_wake:"2026-10-13T16:00:00Z", daily_wakings_14d:[2,2,3,2,2,3,2,3,2,2,3,2,2], daily_cost_14d:[0.5,0.5,0.8,0.5,0.5,0.8,0.5,0.8,0.5,0.5,0.8,0.5,0.5], total_wakings_14d:28 },
-      { agent:"tempest", runs_24h:5, cost_24h:1.25, error_runs_24h:0, last_wake:"2026-10-13T15:00:00Z", daily_wakings_14d:[1,2,2,1,2,1,2,2,1,2,2,1,2], daily_cost_14d:[0.3,0.5,0.5,0.3,0.5,0.3,0.5,0.5,0.3,0.5,0.5,0.3,0.5], total_wakings_14d:21 },
-      { agent:"vortex", runs_24h:4, cost_24h:0.95, error_runs_24h:0, last_wake:"2026-10-13T14:00:00Z", daily_wakings_14d:[1,1,2,1,1,2,1,2,1,1,2,1,2], daily_cost_14d:[0.2,0.2,0.5,0.2,0.2,0.5,0.2,0.5,0.2,0.2,0.5,0.2,0.5], total_wakings_14d:18 },
-    ],
-    fleet_status: { gale: {listener:"gale",state:"ok",code:200}, zephyr: {listener:"zephyr",state:"ok",code:200}, squall: {listener:"squall",state:"ok",code:200}, tempest: {listener:"tempest",state:"ok",code:200}, vortex: {listener:"vortex",state:"ok",code:200} },
-    coverage: { total: 5, healthy: 5 }, sources: { local: ["gale","zephyr","squall","tempest","vortex"] },
-    cost_coverage: { total: 5, covered: 5 }, cost_coverage_by_host: { gale: true, zephyr: true, squall: true, tempest: true, vortex: true },
-    daily_wakings_by_host: { gale: [3,4,5,6,4,3,5,4,6,5,3,4,5], zephyr: [2,3,4,2,3,2,4,3,2,4,3,2,3] },
-    daily_cost_by_host: { gale: [0.8,1.0,1.2,1.5,1.0,0.8,1.2,1.0,1.5,1.2,0.8,1.0,1.2], zephyr: [0.5,0.7,1.0,0.5,0.7,0.5,1.0,0.7,0.5,1.0,0.7,0.5,0.7] },
-    runs_24h_by_host: { gale: 12, zephyr: 8, squall: 6, tempest: 5, vortex: 4 },
-    cost_24h_by_host: { gale: 3.45, zephyr: 2.10, squall: 1.80, tempest: 1.25, vortex: 0.95 },
-    error_runs_24h_by_host: { gale: 0, zephyr: 1, squall: 0, tempest: 0, vortex: 0 },
-    last_wake_by_host: { gale: "2026-10-13T18:00:00Z", zephyr: "2026-10-13T17:30:00Z", squall: "2026-10-13T16:00:00Z", tempest: "2026-10-13T15:00:00Z", vortex: "2026-10-13T14:00:00Z" },
-    agents_by_host: { gale: ["gale"], zephyr: ["zephyr"], squall: ["squall"], tempest: ["tempest"], vortex: ["vortex"] },
-    generated_at: "2026-10-13T19:00:00Z",
-  });
-  // Synthesize other feeds from Zod defaults
-  const { activityPayload, statusPayload, telemetryPayload, wakesPayload, asksPayload } = await import("/home/agent/agent/website/payloads.js");
-  actData = activityPayload.parse({ events: [{ts:"2026-10-13T18:00:00Z",agent:"gale",run_id:"abc123",type:"wake",dur_s:300}], generated_at:"2026-10-13T19:00:00Z" });
-  statData = statusPayload.parse({ hosts: [{name:"gale",ip:"100.66.39.59",state:"ok"}], services: {}, alerts: [] });
-  telData = telemetryPayload.parse({ runs: [] });
-  wakesData = wakesPayload.parse({ wakes: [] });
-  asksData = asksPayload.parse({ asks: [] });
+let raw = "";
+try { raw = fetchLive(`${API_BASE}/api/fleet/metrics`); } catch { raw = ""; }
+d = raw ? JSON.parse(raw) : { error: "api unreachable -- synthetic fixtures" };
+if (d.error === "rate limit exceeded" || d.error === "api unreachable -- synthetic fixtures") {
+  // Hermetic fallback: pre-captured live payloads in tools/fixtures/
+  // (captured 2026-12-06; telemetry/wakes trimmed to the newest 200 runs).
+  // The old hand-rolled Zod.parse synthetics had drifted out of sync with
+  // the evolved payloads.js schema and threw -- fixtures cannot drift.
+  const fix = (n) => JSON.parse(readFileSync(new URL(`./tools/fixtures/${n}.json`, import.meta.url)));
+  d = fix("metrics");
+  actData = fix("activity");
+  statData = fix("status");
+  telData = fix("telemetry");
+  wakesData = fix("wakes");
+  asksData = fix("asks");
 } else {
-  actData = JSON.parse(fetchLive('http://100.66.39.59:8090/api/fleet/activity'));
-  statData = JSON.parse(fetchLive('http://100.66.39.59:8090/api/status.json'));
-  telData = JSON.parse(fetchLive('http://100.66.39.59:8090/api/fleet/telemetry'));
-  wakesData = JSON.parse(fetchLive('http://100.66.39.59:8090/api/fleet/wakes'));
-  asksData = JSON.parse(fetchLive('http://100.66.39.59:8090/api/fleet/asks'));
+  actData = JSON.parse(fetchLive(`${API_BASE}/api/fleet/activity`));
+  statData = JSON.parse(fetchLive(`${API_BASE}/api/status.json`));
+  telData = JSON.parse(fetchLive(`${API_BASE}/api/fleet/telemetry`));
+  wakesData = JSON.parse(fetchLive(`${API_BASE}/api/fleet/wakes`));
+  asksData = JSON.parse(fetchLive(`${API_BASE}/api/fleet/asks`));
 }
 // stub network: route each feed to its live payload
 globalThis.fetch = async (url) => {
@@ -95,8 +83,8 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, json: async () => body };
 };
 
-const cost = await import("/home/agent/agent/website/cost.js");
-const hosts = await import("/home/agent/agent/website/hosts.js");
+const cost = await import("./cost.js");
+const hosts = await import("./hosts.js");
 
 let pass = 0, fail = 0;
 const t = (name, cond, extra = "") => {
@@ -128,7 +116,7 @@ t("host board agents", board.includes("hb-chip") && board.includes("zephyr"));
 const spark = hosts.sparkline([1, 2, 3], "#fff");
 t("sparkline svg", spark.includes("<svg") && spark.includes("polyline"));
 
-const status = await import("/home/agent/agent/website/status.js");
+const status = await import("./status.js");
 await status.renderFleet24h();
 const gridHtml = __els["fleet-24h-grid"].innerHTML;
 t("fleet strip 4 cards", (gridHtml.match(/fleet-24h-card/g) || []).length >= 4);
@@ -150,7 +138,7 @@ t("wake chips live-aware", chipsHtml.includes('data-state="live"') || chipsHtml.
 const asksHtml = __els["asks-list"].innerHTML;
 t("asks rows render", asksHtml.includes("asks-row") && asksHtml.includes("asks-count"), asksHtml.slice(0, 120));
 
-const metrics = await import("/home/agent/agent/website/metrics.js");
+const metrics = await import("./metrics.js");
 metrics.renderAgentCards(d);
 const agentHtml = __els["agent-grid"].innerHTML;
 t("agent cards render", agentHtml.includes("vital"));
@@ -167,13 +155,13 @@ t("week summary", (__els["cost-trend-sum"]?.innerHTML || "").includes("last 7d")
 t("family strip fallback", cost.familyStrip(d).includes("fam-bar"));
 t("mover line", (__els["leaderboard-fresh"]?.textContent || "").includes("top 6"));
 
-const drilldown = await import("/home/agent/agent/website/drilldown.js");
+const drilldown = await import("./drilldown.js");
 drilldown.render(d.per_agent_24h[2]);
 const ddPanel = globalThis.__appended.find((el) => el && String(el.innerHTML || "").includes("dd-body"));
 t("drilldown renders panel", !!ddPanel);
 t("drilldown has stats", (ddPanel?.innerHTML || "").includes("dd-stats"));
 
-const activity = await import("/home/agent/agent/website/activity.js");
+const activity = await import("./activity.js");
 activity.render(actData);
 const streamHtml = __els["stream-body"]?.innerHTML || "";
 t("activity renders days", streamHtml.includes("tl-day"));
@@ -184,7 +172,7 @@ t("status board vitals", (__els["vitals-grid"]?.innerHTML || "").includes("vital
 t("status board host info", (__els["host-info"]?.innerHTML || "").includes("<dt>"));
 t("status board services", (__els["q:#services-table tbody"]?.innerHTML || "").includes("<tr>"));
 
-const main = await import("/home/agent/agent/website/main.js");
+const main = await import("./main.js");
 await main.renderLivePulse();
 t("pulse renders", (__els["pulse-feed"]?.innerHTML || "").includes("pulse-row"));
 main.renderHistory(actData);

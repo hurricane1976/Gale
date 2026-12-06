@@ -44,9 +44,9 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const rewriteText = (text) => {
   let changed = 0;
   for (const [stable, hashed] of entries) {
-    const re = new RegExp("dist/" + esc(stable) + "(\\?[^\\s\"'\\)>]*)?", "g");
+    const re = new RegExp(`dist/${  esc(stable)  }(\\?[^\\s"'\\)>]*)?`, "g");
     if (re.test(text)) {
-      const [out] = [text.replace(re, "dist/" + hashed)];
+      const [out] = [text.replace(re, `dist/${  hashed}`)];
       changed++;
       text = out;
     }
@@ -83,7 +83,7 @@ const minifyCss = async (src) => {
 };
 const cssMap = {};
 for (const n of CSS) {
-  const f = join(root, n + ".css");
+  const f = join(root, `${n  }.css`);
   if (!existsSync(f)) continue;
   const min = await minifyCss(readFileSync(f, "utf8"));
   writeFileSync(f, min);
@@ -110,7 +110,7 @@ const rewriteCss = (text) => {
 const JS_UNHASHED = ["runbooks-steps", "boot-shared", "lost-boot", "rum", "offline"];
 const jsMap = {};
 for (const n of JS_UNHASHED) {
-  const f = join(root, n + ".js");
+  const f = join(root, `${n  }.js`);
   if (!existsSync(f)) continue;
   const src = readFileSync(f);
   const h = createHash("sha256").update(src).digest("hex").slice(0, 8);

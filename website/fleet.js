@@ -94,8 +94,8 @@ if (statusEl) {
         const last = (d.events || []).slice(-3).reverse();
         if (!last.length) return;
         statusEl.innerHTML =
-          `<strong style="color:var(--teal)">live mesh feed</strong> — ` +
-          last.map((e) => `${esc((e.ts || "").slice(5, 16).replace("T", " "))} ${esc(e.agent || "?")}: ${esc(e.text || "")}`).join(" &middot; ");
+          `<strong style="color:var(--teal)">live mesh feed</strong> — ${ 
+          last.map((e) => `${esc((e.ts || "").slice(5, 16).replace("T", " "))} ${esc(e.agent || "?")}: ${esc(e.text || "")}`).join(" &middot; ")}`;
       })
       .catch(() => { /* keep the last feed or static fallback */ });
   };
@@ -236,7 +236,7 @@ refreshEffects();
     } catch { /* keep last rate */ }
   };
   let last = performance.now();
-  let running = true;
+  const running = true;
   let inView = true; // viewport gate (#71): the rAF ran at full rate even
   // when the topology was scrolled far off-screen (only document.hidden and
   // offsetParent were checked — offsetParent stays non-null while rendered)
@@ -296,13 +296,13 @@ import("./topology3d.js")
   for (const [host, list] of groups) {
     const det = document.createElement("details");
     if (host && /gale/i.test(host)) det.open = true;
-    det.innerHTML = `<summary><span>${esc(host)}</span><span class="n">${list.length} agents</span></summary><ul>` +
+    det.innerHTML = `<summary><span>${esc(host)}</span><span class="n">${list.length} agents</span></summary><ul>${ 
       list.map((d) => {
         const pending = /pending/i.test(d.state || "");
         return `<li class="${pending ? "pending" : ""}" style="--c:${MODEL_COLOR[d.model] || "var(--teal)"}">` +
           `<span class="dot"></span><span class="nm">${esc(d.name)}<span class="role">${esc(d.roleDesc || "")}</span></span>` +
           `<span class="mdl">${esc(d.model || "")}</span></li>`;
-      }).join("") + "</ul>";
+      }).join("")  }</ul>`;
     root.appendChild(det);
   }
   const btn = document.createElement("button");

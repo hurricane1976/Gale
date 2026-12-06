@@ -1,0 +1,74 @@
+# GALE — CI pipeline (improvement #108; repaired 2026-12-06 Phase 1).
+#
+# This file MUST live at the repo root: GitHub only reads .github/workflows/
+# from the default branch's root, so the old website/.github/workflows/ci.yml
+# never ran on a single push. Jobs are `working-directory: website`.
+#
+# Deliberately NOT in CI (host-bound; run them locally instead):
+#   - lighthouse/audit: the site only resolves from the tailnet/home LAN.
+#     Local: npm run audit (GALE_BASE / GALE_CHROME env overrides).
+#   - e2e: same reachability problem, plus the old job referenced a
+#     package.json "playwright" key that Playwright has never read (it wants
+#     playwright.config.mjs, now present) and page.setOffline (not a real
+#     API -- it is context.setOffline, fixed in the spec).
+#     Local: npx playwright install chromium && npm run test:e2e
+name: Gale CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run lint:css
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      # render-test falls back to tools/fixtures/*.json when the live API is
+      # unreachable (a GitHub runner), so this is hermetic by construction.
+      - run: npm test
+      - run: npm run test:unit
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run size
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: website/dist/
+          retention-days: 7

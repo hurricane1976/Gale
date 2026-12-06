@@ -43,8 +43,8 @@ let failed = false;
   const { readFileSync, existsSync } = await import("node:fs");
   const root = new URL("..", import.meta.url).pathname;
   const problems = [];
-  if (!existsSync(root + "offline.html")) problems.push("offline.html missing");
-  const sw = readFileSync(root + "sw.js", "utf8");
+  if (!existsSync(`${root  }offline.html`)) problems.push("offline.html missing");
+  const sw = readFileSync(`${root  }sw.js`, "utf8");
   if (!sw.includes('"/offline.html"')) problems.push("sw.js does not precache /offline.html");
   for (const page of PAGES) {
     const html = readFileSync(root + page, "utf8");

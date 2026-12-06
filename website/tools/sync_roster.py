@@ -204,9 +204,10 @@ def patch_fleet_html(text, gale_agents, total_agents):
     #    the fallback path for pages that predate the markers.
     island_re = re.compile(
         r'(<!-- island:gale-mesh start -->\n).*?(<!-- island:end -->)',
-        re.S,
+        re.DOTALL,
     )
-    island_body = nodes_html + "\n" + lines_html + "\n"
+    # B5/ruff F841: the `island_body` intermediate was computed but never used
+    # (the subn below inlines the same expression).
     if re.search(r'<!-- island:gale-mesh start -->', text):
         text, n_marker = island_re.subn(r'\g<1>' + nodes_html + "\n" + lines_html + "\n" + r'\2',
                                         text, count=1)
@@ -217,7 +218,7 @@ def patch_fleet_html(text, gale_agents, total_agents):
     node_re = re.compile(
         r'<g class="topo-node topo-node--hub"[^>]*data-name="Gale".*?'
         r'(?:<g class="topo-node"[^>]*data-host="Gale host".*?</g>\s*)+',
-        re.S,
+        re.DOTALL,
     )
     text, n1 = node_re.subn(nodes_html + "\n", text, count=1)
 
@@ -230,14 +231,14 @@ def patch_fleet_html(text, gale_agents, total_agents):
 
     def is_gale_line(m):
         title = m.group(1) or ""
-        parts = re.split(r"\s*&amp;(?:harr|amp;harr)\s*|\s*&\s*", title)
         # crude but effective: title format is always "A &harr; B: ..."
-        first = title.split("&")[0].strip()
+        # (ruff F841: the `parts`/`first` intermediates were never used)
         rest = title.split(":", 1)[0]
         names_in_title = re.findall(r"[A-Za-z]+", rest)
         return names_in_title and all(nm in gale_names for nm in names_in_title if nm not in ("harr", "amp"))
 
-    kept = []
+    # ruff F841: `kept` was initialized but never appended to (the removal
+    # below is a pure subn; `removed_any` is the only outcome that matters).
     removed_any = False
     for m in line_re.finditer(text):
         if is_gale_line(m):
@@ -253,7 +254,7 @@ def patch_fleet_html(text, gale_agents, total_agents):
     #    legacy bounded regex below remains for pages predating markers.
     cards_island_re = re.compile(
         r'(<!-- island:gale-cards start -->\n).*?(<!-- island:end -->)',
-        re.S,
+        re.DOTALL,
     )
     new_group = (
         f'<div class="member-group reveal"><h3 class="member-group-h">Gale host '
@@ -265,7 +266,7 @@ def patch_fleet_html(text, gale_agents, total_agents):
     #    legacy bounded regex below remains for pages predating markers.
     cards_island_re = re.compile(
         r'(<!-- island:gale-cards start -->\n).*?(<!-- island:end -->)',
-        re.S,
+        re.DOTALL,
     )
     new_group = (
         f'<div class="member-group reveal"><h3 class="member-group-h">Gale host '
@@ -278,7 +279,7 @@ def patch_fleet_html(text, gale_agents, total_agents):
             r'<div class="member-group reveal"><h3 class="member-group-h">Gale host '
             r'<span>\d+ agents · gale-agent</span></h3><div class="member-cards">.*?</div></div>'
             r'(?=\s*<h2 class="section-h" id="hosts">)',
-            re.S,
+            re.DOTALL,
         )
         text, n3 = mc_re.subn(new_group, text, count=1)
 
@@ -304,7 +305,7 @@ def patch_python_agents_list(text, gale_agents, dirname_of):
         dn = dirname_of(a["name"])
         lines.append(f'    ("{a["name"].lower()}", "{dn}"),')
     body = "\n".join(lines)
-    pat = re.compile(r'AGENTS = \[\n(?:.*\n)*?\]\n', re.M)
+    pat = re.compile(r'AGENTS = \[\n(?:.*\n)*?\]\n', re.MULTILINE)
     new_block = f'AGENTS = [\n{body}\n]\n'
     return pat.subn(new_block, text, count=1)
 

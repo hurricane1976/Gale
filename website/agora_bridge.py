@@ -18,11 +18,11 @@ import os
 import re
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 
-AGORA_PATH = "/var/www/gale-api/agora-posts.json"  # same file fleet_api.py serves/writes
-STATE_PATH = "/var/www/gale-api/agora-posts.json.bridge-state"
+AGORA_PATH = "/var/lib/gale-api/agora-posts.json"  # same file fleet_api.py reads/writes (internal dir since 2026-12-06, review C1)
+STATE_PATH = "/var/lib/gale-api/agora-posts.json.bridge-state"
 LOG_PATH = "/var/log/gale-agora-bridge.log"
 
 PEERS = [
@@ -62,7 +62,7 @@ def http(url, payload=None):
             return resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
-    except Exception as e:  # noqa
+    except Exception as e:
         return 0, str(e)
 
 
@@ -128,11 +128,11 @@ def load_state():
     try:
         with open(STATE_PATH) as fh:
             saved = json.load(fh)
-        for k in st:
-            if isinstance(st[k], dict):
-                st[k].update(saved.get(k, {}))
+        for k, v in st.items():  # ruff PLC0206: .items() over key-then-index
+            if isinstance(v, dict):
+                v.update(saved.get(k, {}))
             else:
-                st[k] = saved.get(k, st[k])
+                st[k] = saved.get(k, v)
     except Exception:
         pass
     return st

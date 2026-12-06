@@ -12,46 +12,32 @@
     "watch": "node build.mjs --watch",
     "test": "node render-test.mjs",
     "audit": "node tools/audit.mjs",
-    "lint": "eslint . --max-warnings 200",
-    "lint:css": "stylelint 'website/**/*.css' --fix",
+    "lint": "eslint . --max-warnings 86",
+    "lint:css": "stylelint \"**/*.css\"",
     "lint:all": "npm run lint && npm run lint:css",
     "check": "node tools/syntax-check.mjs",
     "check:browser": "node tools/browser_checks.mjs csp && node tools/browser_checks.mjs budget && node tools/browser_checks.mjs phone && node tools/browser_checks.mjs webgl && node tools/browser_checks.mjs visual",
     "test:monitoring": "python3 tools/test_monitoring.py && node tools/test_reliability.mjs",
     "verify": "npm run check && npm test && npm run build && SKIP_AUDIT=1 bash smoke.sh",
-    "test:unit": "vitest run --dir tools",
-    "test:unit:watch": "vitest watch --dir tools",
+    "test:unit": "node tools/test_shared_gl.mjs && node tools/test_reliability.mjs && node tools/check_zod_lite.mjs",
     "test:e2e": "playwright test",
-    "test:perf": "lighthouse http://localhost:8090 --output json --output-path ./lighthouse-report.json --quiet --chrome-flags='--headless'",
-    "size": "esbuild --metafile=dist/meta.json && node tools/size-report.mjs",
+    "size": "node tools/size-report.mjs",
     "deploy": "node build.mjs && bash deploy.sh",
     "ci": "npm run lint:all && npm run test:unit && npm run test && npm run build && npm run size"
   },
+  "//deps": "review 2026-12-06 Phase 1: vitest/@vitest-browser/playwright-old/size-limit/synckit removed -- none were installed or used (test:unit is plain node:assert scripts; e2e uses @playwright/test with the system chromium). chrome-launcher/puppeteer-core/socket.io-client were phantom deps imported by tools/ but never declared.",
   "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "chrome-launcher": "^1.1.2",
     "esbuild": "^0.24.0",
     "eslint": "^9.17.0",
-    "stylelint": "^16.0.0",
-    "stylelint-config-standard": "^36.0.0",
-    "vitest": "^2.0.0",
-    "@vitest/browser": "^2.0.0",
-    "playwright": "^1.45.0",
     "lighthouse": "^12.8.2",
-    "size-limit": "^11.1.0",
-    "synckit": "^0.9.0"
+    "puppeteer-core": "^24.0.0",
+    "socket.io-client": "^4.8.0",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
   },
   "dependencies": {
     "zod": "^4.6.5"
-  },
-  "vitest": {
-    "environment": "node",
-    "include": ["tools/**/*.mjs", "tools/**/*.test.mjs"],
-    "globals": true
-  },
-  "playwright": {
-    "testDir": "tools/e2e",
-    "timeout": 30000,
-    "expect": {
-      "timeout": 5000
-    }
   }
 }

@@ -31,7 +31,7 @@ function setFresh(state, text) {
 function fmt(ts) {
   const d = new Date(ts);
   if (isNaN(d)) return esc(String(ts));
-  return esc(String(ts).slice(0, 16).replace("T", " ") + "Z");
+  return esc(`${String(ts).slice(0, 16).replace("T", " ")  }Z`);
 }
 
 function linkHtml(url) {
@@ -143,8 +143,8 @@ function fillAgentFilter(posts) {
   if (!sel) return;
   const agents = [...new Set(posts.map((p) => String(p.agent || "?")))].sort();
   const cur = sel.value;
-  sel.innerHTML = `<option value="">all agents</option>` +
-    agents.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  sel.innerHTML = `<option value="">all agents</option>${ 
+    agents.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}`;
   if (agents.includes(cur)) sel.value = cur;
   else agoraAgent = "";
 }

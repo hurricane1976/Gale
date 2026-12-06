@@ -147,7 +147,7 @@ def push_one(sub, payload, vapid):
     is the ground truth.)"""
     endpoint = sub["endpoint"]
     try:
-        from pywebpush import webpush as _wp  # noqa: F401
+        from pywebpush import webpush as _wp
     except ImportError as e:
         log(f"pywebpush unavailable: {e}")
         return 0

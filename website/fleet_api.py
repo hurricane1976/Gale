@@ -58,10 +58,10 @@ The agora POST endpoint is an unauthenticated write surface by design
 length caps, control-char stripping, URL-scheme allowlist, per-IP and
 global rate limits, duplicate suppression, response-only-what-was-asked.
 """
-import math
+import fcntl
 import hashlib
 import json
-import fcntl
+import math
 import os
 import re
 import secrets
@@ -73,19 +73,25 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import deque, defaultdict
+from collections import defaultdict, deque
+from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import fleet_monitor as monitor
 import weather_data
 import weather_proxy
-import fleet_monitor as monitor
-from control_access import guarded, access
-from pathlib import Path
-from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from atomic_write import write_atomic
+from control_access import access, guarded
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # /home/agent/agent
 WEBSITE = os.path.join(ROOT, "website")
-API_DIR = os.environ.get("GALE_API_DIR", "/var/www/gale-api")  # env override: throwaway test instances
+# Internal state lives in /var/lib/gale-api; only the five nginx-allowlisted
+# public JSONs stay in /var/www/gale-api (physical separation, review
+# 2026-12-06 C1 -- nginx no longer has any reason to see ops internals).
+# env override: throwaway test instances
+API_DIR = os.environ.get("GALE_API_DIR", "/var/lib/gale-api")
 AGORA_PATH = os.path.join(API_DIR, "agora-posts.json")
 
 # (display name, repo dirname) for the fourteen co-located agents. Every repo
@@ -125,13 +131,13 @@ AGORA_MSG_MAX = 1200
 AGORA_LINK_MAX = 300
 RUNS_FALLBACK_MODEL = "unknown"
 
-FAMILY_RE = re.compile(r"claude|glm|gpt|gemini|deepseek|muse|kimi|qwen", re.I)
+FAMILY_RE = re.compile(r"claude|glm|gpt|gemini|deepseek|muse|kimi|qwen", re.IGNORECASE)
 
 # ---- improvement #96: per-IP rate limiter (in-memory) ----
 _REQUEST_RATES = defaultdict(deque)
 
 
-def now_iso():    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def now_iso():    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 # ---- W3C trace context (ROADMAP #7): the frontend sends a `traceparent`
 # header on every poll/push fetch; we carry it into structured span lines on
@@ -172,7 +178,7 @@ def fname_ts(name):
     if not m:
         return None
     try:
-        return datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        return datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     except ValueError:
         return None
 
@@ -304,7 +310,7 @@ def parse_opencode_stream(path, model):
         return None
     cost = 0.0
     out_tokens = 0
-    last_in = last_total = last_cache = None
+    last_in = last_cache = None  # ruff F841: last_total was never read
     reason = None
     turns = 0
     first_ts = None
@@ -327,7 +333,6 @@ def parse_opencode_stream(path, model):
             toks = part.get("tokens", {}) or {}
             out_tokens += int(toks.get("output") or 0)
             last_in = int(toks.get("input") or 0)
-            last_total = int(toks.get("total") or 0)
             cache = toks.get("cache", {}) or {}
             last_cache = int(cache.get("read") or 0) + int(cache.get("write") or 0)
     # Raise the stream sum to the true session total when the row still
@@ -407,7 +412,6 @@ def local_runs():
                     mt = os.stat(path).st_mtime
                 except OSError:
                     continue
-                ck = (path, mt)
                 if _RUN_CACHE.get(path, (0, None))[0] != mt:
                     row = parse_claude_envelope(path) or parse_opencode_stream(path, model)
                     _RUN_CACHE[path] = (mt, row)
@@ -573,10 +577,9 @@ def merged_runs():
         _FLEET_CACHE.update(ts=time.time(), rows=rows, local=local, remote=remote_env)
         try:
             saved = {"relay": {k: _REMOTE.get(k) for k in ("env", "last_success", "latest_run_at")}, "direct": _DIRECT}
-            temp = _SOURCE_CACHE_PATH + ".tmp"
-            with open(temp, "w") as stream:
-                json.dump(saved, stream)
-            os.replace(temp, _SOURCE_CACHE_PATH)
+            # B5 (review 2026-12-06): was a fixed ".tmp" name with no fsync --
+            # concurrent refreshes raced on the same temp path.
+            write_atomic(_SOURCE_CACHE_PATH, lambda fh: json.dump(saved, fh))
         except OSError as exc:
             sys.stderr.write("fleet source cache persistence failed: " + type(exc).__name__ + "\n")
         return local, rows, remote_env
@@ -682,12 +685,12 @@ def _asks_parse(agent_dir):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             raw = f.read(16384)
-        mt = datetime.fromtimestamp(os.stat(path).st_mtime, tz=timezone.utc)
+        mt = datetime.fromtimestamp(os.stat(path).st_mtime, tz=UTC)
     except OSError:
         return None
     lines = raw.splitlines()
     head_idx = [i for i, ln in enumerate(lines) if _ASK_HEADING.match(ln)]
-    open_i = next((i for i in head_idx if re.search(r"\bopen\b", lines[i], re.I)), None)
+    open_i = next((i for i in head_idx if re.search(r"\bopen\b", lines[i], re.IGNORECASE)), None)
     if open_i is not None:
         nxt = next((i for i in head_idx if i > open_i), len(lines))
         region = lines[open_i + 1:nxt]
@@ -943,7 +946,7 @@ def _normalize_remote_obs_row(r):
 
 def observability_envelope():
     local, runs, remote_env = merged_runs()
-    day_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    day_ago = (datetime.now(UTC) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
     agents = {}
     for r in runs:
         a = agents.setdefault(r["agent"], {"agent": r["agent"], "runs": 0, "cost_usd": 0.0,
@@ -1072,7 +1075,7 @@ def _backup_events():
                 st = os.stat(p)
             except OSError:
                 continue
-            ts = iso(datetime.fromtimestamp(st.st_mtime, tz=timezone.utc))
+            ts = iso(datetime.fromtimestamp(st.st_mtime, tz=UTC))
             events.append({"ts": ts, "kind": "backup", "agent": display,
                            "text": f"backup snapshot created ({st.st_size // 1024}K, keys/ excluded)"})
     return events
@@ -1092,7 +1095,7 @@ def _peer_events():
                 m = re.match(r"(\d{8}T\d{6}Z)-([A-Za-z0-9]+)-", n)
                 if not m:
                     continue
-                ts = iso(datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc))
+                ts = iso(datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC))
                 events.append({"ts": ts, "kind": kind, "agent": display,
                                "text": f"peer message from {m.group(2).upper()} {verb}"})
     return events
@@ -1144,7 +1147,10 @@ def normalize_gpu_device(raw):
     
     if isinstance(raw, dict):
         return {
-            "device_id": raw.get("device") or raw.get("uuid") or f"GPU-{len(devices)}",
+            # B5/F821 fix (review 2026-12-06): len(devices) never existed in
+            # this scope -- every uuid-less dict hit a NameError. Deterministic
+            # content-hash id instead.
+            "device_id": raw.get("device") or raw.get("uuid") or f"GPU-{hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:8]}",
             "memory_total_mb": int(raw.get("memory.total", raw.get("total", 0))) // (1024 * 1024),
             "memory_used_mb": int(raw.get("memory.used", raw.get("used", 0))),
             "memory_free_mb": int(raw.get("memory.free", raw.get("free", 0))),
@@ -1199,7 +1205,8 @@ def attempt_nvidia_smi_parser():
     except FileNotFoundError:
         pass
     except Exception as e:
-        logger.debug(f"GPU metrics collection fallback error: {e}")
+        # F821 fix: there is no `logger` in this module; house style is stderr.
+        sys.stderr.write(f"GPU metrics collection fallback error: {type(e).__name__}: {e}\n")
     
     return devices
 
@@ -1254,7 +1261,7 @@ def _deploy_restart_events():
         if not os.path.exists(deploy_log):
             continue
         try:
-            with open(deploy_log, 'r') as f:
+            with open(deploy_log) as f:
                 lines = [l.strip() for l in f.readlines()][:100]
         except OSError:
             continue
@@ -1290,7 +1297,7 @@ def _deploy_restart_events():
             elif 'restart' in line.lower() and len(line.split()) >= 4:
                 # Fallback for simpler restart log format
                 parts = line.split(None, 3)
-                ts = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')[:19] + 'Z'
+                ts = datetime.now(UTC).isoformat().replace('+00:00', 'Z')[:19] + 'Z'
                 events.append({
                     "ts": ts,
                     "kind": "restart",
@@ -1311,11 +1318,11 @@ def _deploy_restart_events():
                 last_seen = gcol.get('last_seen', 0)
                 if 0 < time.time() - last_seen > 120:  # >2min stale
                     events.append({
-                        "ts": datetime.fromtimestamp(last_seen, tz=timezone.utc)
+                        "ts": datetime.fromtimestamp(last_seen, tz=UTC)
                             .isoformat().replace('+00:00', 'Z')[:19] + 'Z',
                         "kind": "gpu-collector",
                         "agent": gcol.get('host', 'unknown'),
-                        "text": f"GPU collector health check stale",
+                        "text": "GPU collector health check stale",
                         "annotations": {
                             "description": f"GPU memory allocation monitoring paused - collector at {gcol.get('host', '?')}"
                         }
@@ -1327,21 +1334,11 @@ def _deploy_restart_events():
     return events
 
 
-def activity_events():
-    """Aggregate all event sources and add annotations with description/summary fields.
-    
-    Returns: list of event dicts where each has:
-      - ts, kind, agent, text (stable base fields)
-      - annotations: {summary?, description?, runbook_url?} added as needed"""
-    with _ACTIVITY_LOCK:
-        if _ACTIVITY["events"] is not None and time.time() - _ACTIVITY["ts"] < ACTIVITY_TTL_S:
-            return _ACTIVITY["events"][:]
-
-
-"""Parsing utilities for deployment logs and GPU collector health checks.
-
-Supports events with: ts, kind (deploy/restart/gpu-collector), agent, text, 
-annotations.{description} for chart markers on activity timelines."""
+# Parsing utilities section (below). review 2026-12-06 F811: a truncated
+# duplicate `def activity_events()` lived here and was silently shadowed by
+# the real definition further down -- deleted; its docstring moved to the
+# real def. The orphan module-level string that followed it became this
+# comment.
 
 
 def parse_deployment_logs():
@@ -1357,7 +1354,7 @@ def parse_deployment_logs():
             continue
         
         try:
-            with open(deploy_log, 'r') as f:
+            with open(deploy_log) as f:
                 lines = [l.strip() for l in f.readlines()[:200]]
             
             # Process from most recent first
@@ -1380,7 +1377,7 @@ def parse_deployment_logs():
                         pass
                     
                     if not valid_ts:
-                        ts_str = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+                        ts_str = datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
                     
                     kind = parts[1].lower()
                     if kind in ['deploy', 'restart', 'gpu-collector']:
@@ -1419,7 +1416,7 @@ def parse_deployment_logs():
                     try:
                         datetime.fromisoformat(ts_str.replace('Z', '+00:00'))
                     except ValueError:
-                        ts_str = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+                        ts_str = datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
                     
                     events.append({
                         "ts": ts_str,
@@ -1430,7 +1427,8 @@ def parse_deployment_logs():
                     })
                         
         except OSError as e:
-            logger_error(f"Failed to parse deployment log for {dirname}: {e}")
+            # F821 fix: logger_error was never defined; house style is stderr.
+            sys.stderr.write(f"Failed to parse deployment log for {dirname}: {e}\n")
     
     # Sort events by timestamp (oldest first) for timeline display
     events.sort(key=lambda x: x.get("ts", ""))
@@ -1463,10 +1461,10 @@ def attempt_gpu_collector_health_check():
         # Emit event if collector stale >2min (120s)
         if 0 < age_seconds > 120:
             try:
-                ts_str = datetime.fromtimestamp(last_seen, tz=timezone.utc) \
+                ts_str = datetime.fromtimestamp(last_seen, tz=UTC) \
                     .strftime('%Y-%m-%dT%H:%M:%SZ')
             except Exception:
-                ts_str = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+                ts_str = datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
             
             events.append({
                 "ts": ts_str,
@@ -1500,6 +1498,11 @@ def _relay_events(runs):
 
 
 def activity_events():
+    """Aggregate all event sources and add annotations with description/summary fields.
+
+    Returns: list of event dicts where each has:
+      - ts, kind, agent, text (stable base fields)
+      - annotations: {summary?, description?, runbook_url?} added as needed"""
     with _ACTIVITY_LOCK:
         if _ACTIVITY["events"] is not None and time.time() - _ACTIVITY["ts"] < ACTIVITY_TTL_S:
             return _ACTIVITY["events"][:]
@@ -1598,7 +1601,7 @@ def _day_key(ts):
 
 def metrics_envelope():
     local, runs, remote_env = merged_runs()
-    days = [(datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d")
+    days = [(datetime.now(UTC) - timedelta(days=i)).strftime("%Y-%m-%d")
             for i in range(13, -1, -1)]
     # counts and costs per host/day
     wak, cost = {}, {}
@@ -1609,7 +1612,7 @@ def metrics_envelope():
         cost.setdefault(h, {}).setdefault(d, 0.0)
         wak[h][d] += 1
         cost[h][d] += float(r.get("cost_usd") or 0)
-    since = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    since = (datetime.now(UTC) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
     # per-host 24h summary + 14d agent roster (for the per-host fleet boards)
     h_runs_24h, h_cost_24h, h_err_24h = {}, {}, {}
     h_last, h_agents = {}, {}
@@ -1716,7 +1719,7 @@ def watchdog_state():
             try:
                 from datetime import datetime as _dt
                 t = _dt.fromisoformat(since.replace("Z", "+00:00"))
-                state["age_hours"] = round((datetime.now(timezone.utc) - t).total_seconds() / 3600, 1)
+                state["age_hours"] = round((datetime.now(UTC) - t).total_seconds() / 3600, 1)
             except Exception:
                 pass
         else:
@@ -1752,7 +1755,7 @@ def _report_source_name(value):
 
 def _report_record_time(row):
     try:
-        return datetime.strptime((row.get("at") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        return datetime.strptime((row.get("at") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC).timestamp()
     except (ValueError, TypeError, AttributeError):
         return 0
 
@@ -1790,11 +1793,11 @@ def _compact_report_store(extra=()):
         except OSError:
             continue
     prior = (prior + [_sanitize_report_row(row) for row in extra])[-_REPORT_MAX_ROWS:]
-    tmp = p.with_suffix(".jsonl.tmp")
-    with tmp.open("w", encoding="utf-8") as f:
+    # B5: unique temp name + fsync via write_atomic (was fixed ".jsonl.tmp").
+    def _dump_rows(fh):
         for row in prior:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    os.replace(tmp, p)
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    write_atomic(p, _dump_rows)
     try:
         p.with_suffix(".jsonl.old").unlink()
     except FileNotFoundError:
@@ -1843,7 +1846,7 @@ def report_summary():
             continue
     for row in rows:
         try:
-            t = datetime.strptime((row.get("at") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+            t = datetime.strptime((row.get("at") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC).timestamp()
         except (ValueError, TypeError):
             continue
         if t < cutoff:
@@ -1867,8 +1870,8 @@ _ALERTS_LOCK = threading.Lock()
 
 def _age_days(ts):
     try:
-        t = datetime.strptime((ts or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-        return max(0, (datetime.now(timezone.utc) - t).days)
+        t = datetime.strptime((ts or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
+        return max(0, (datetime.now(UTC) - t).days)
     except Exception:
         return None
 
@@ -1927,10 +1930,8 @@ def alert_history_record(alerts):
                                    "text": v.get("text"), "since": v.get("since")})
             if events:
                 st["events"] = (st["events"] + events)[-ALERT_HIST_MAX:]
-                tmp = ALERT_HIST_PATH + ".tmp"
-                with open(tmp, "w") as fh:
-                    json.dump(st, fh, indent=1)
-                os.replace(tmp, ALERT_HIST_PATH)
+                # B5: fixed ".tmp" name raced between alert-close paths.
+                write_atomic(ALERT_HIST_PATH, lambda fh: json.dump(st, fh, indent=1))
     except Exception as e:  # decoration only
         sys.stderr.write(f"alert-history: {e}\n")
 
@@ -1966,8 +1967,8 @@ def alerts_envelope():
                            "text": f"{name} is down (listener {info.get('listener', '?')}, {state})"})
     env = metrics_envelope()
     per_agent = env.get("per_agent_24h", [])
-    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    day_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    week_ago = (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    day_ago = (datetime.now(UTC) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
     for a in per_agent:
         errs = a.get("error_runs_24h") or 0
         if errs:
@@ -2003,10 +2004,10 @@ def alerts_envelope():
         if not last:
             continue
         try:
-            last_dt = datetime.strptime(last[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+            last_dt = datetime.strptime(last[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
         except (ValueError, TypeError):
             continue
-        age_h = (datetime.now(timezone.utc) - last_dt).total_seconds() / 3600
+        age_h = (datetime.now(UTC) - last_dt).total_seconds() / 3600
         if age_h < 0:
             continue
         rate = (a.get("total_wakings_14d") or 0) / 14.0  # wakes/day
@@ -2037,10 +2038,10 @@ def alerts_envelope():
         if not _last or _host not in _cov or not (_cov[_host] & _fresh):
             continue
         try:
-            _hdt = datetime.strptime(_last[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+            _hdt = datetime.strptime(_last[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
         except (ValueError, TypeError):
             continue
-        _age_h = (datetime.now(timezone.utc) - _hdt).total_seconds() / 3600
+        _age_h = (datetime.now(UTC) - _hdt).total_seconds() / 3600
         if _age_h < 0:
             continue
         # Host batch cadence is the fleet-standard 4x-daily slot grid (6h),
@@ -2139,7 +2140,7 @@ def am_firing_alerts(now=None):
             continue
         try:
             rx = datetime.strptime((rec.get("received_at") or "")[:19],
-                                   "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+                                   "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC).timestamp()
         except (ValueError, TypeError):
             continue
         payload = rec.get("payload") or {}
@@ -2256,7 +2257,7 @@ def _ollama_maintenance():
 
 def _iso_epoch(ts):
     try:
-        return datetime.strptime((ts or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        return datetime.strptime((ts or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC).timestamp()
     except (ValueError, TypeError):
         return None
 
@@ -2392,12 +2393,8 @@ def _agora_load():
 
 
 def _agora_save(store):
-    tmp = AGORA_PATH + ".tmp"
-    with open(tmp, "w") as fh:
-        json.dump(store, fh, indent=1)
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.replace(tmp, AGORA_PATH)
+    # B5: was fixed ".tmp" (raced); write_atomic adds fsync + unique name.
+    write_atomic(AGORA_PATH, lambda fh: json.dump(store, fh, indent=1))
 
 
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -2556,12 +2553,8 @@ def _acks_load():
 
 
 def _acks_save(store):
-    tmp = ACKS_PATH + ".tmp"
-    with open(tmp, "w") as fh:
-        json.dump(store, fh, indent=1)
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.replace(tmp, ACKS_PATH)
+    # B5: was fixed ".tmp" (raced); write_atomic adds fsync + unique name.
+    write_atomic(ACKS_PATH, lambda fh: json.dump(store, fh, indent=1))
 
 
 def acks_read():
@@ -2630,7 +2623,7 @@ def silences_post(payload):
     body = json.dumps({
         "matchers": clean,
         "startsAt": now_iso(),
-        "endsAt": datetime.fromtimestamp(now + hours * 3600, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "endsAt": datetime.fromtimestamp(now + hours * 3600, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "createdBy": f"gale-ui:{payload.get('actor', 'unknown')}",
         "comment": comment[:200] or "acknowledged in Gale Operations",
     }).encode()
@@ -2668,12 +2661,8 @@ def _lifecycle_load():
 
 
 def _lifecycle_save(store):
-    tmp = LIFECYCLE_PATH + ".tmp"
-    with open(tmp, "w") as fh:
-        json.dump(store, fh, indent=1)
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.replace(tmp, LIFECYCLE_PATH)
+    # B5: was fixed ".tmp" (raced); write_atomic adds fsync + unique name.
+    write_atomic(LIFECYCLE_PATH, lambda fh: json.dump(store, fh, indent=1))
 
 
 def lifecycle_read():

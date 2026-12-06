@@ -12,6 +12,7 @@
   overflow: clip;
   isolation: isolate;
   padding-block: 0;
+
   /* full-bleed: escape #wrap's max-width so the storm scene spans the
      viewport instead of floating as a band with hard vertical edges */
   max-width: none;
@@ -24,6 +25,7 @@
   width: 100%; height: 100%;
   z-index: -3;
 }
+
 .hero-storm .storm-fallback {
   position: absolute; inset: 0; z-index: -3;
   width: 100%; height: 100%;
@@ -35,12 +37,13 @@ html[data-saver="1"] .hero-storm .storm-fallback { display: block !important; }
 .hero-storm .storm-vignette {
   position: absolute; inset: 0; z-index: -2; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(5,7,13,0.25) 0%, rgba(5,7,13,0) 38%, rgba(5,7,13,0) 55%, var(--bg-deep) 98%),
-    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(2,4,10,0.55) 100%);
+    linear-gradient(180deg, rgb(5 7 13 / 25%) 0%, rgb(5 7 13 / 0%) 38%, rgb(5 7 13 / 0%) 55%, var(--bg-deep) 98%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(2 4 10 / 55%) 100%);
 }
+
 .hero-storm .storm-scrim {
-  position: absolute; inset: auto 0 0 0; height: 62%; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(5,7,13,0.55) 60%, rgba(5,7,13,0.78));
+  position: absolute; inset: auto 0 0; height: 62%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(5 7 13 / 55%) 60%, rgb(5 7 13 / 78%));
 }
 
 .hero-storm .hero-inner {
@@ -50,42 +53,48 @@ html[data-saver="1"] .hero-storm .storm-fallback { display: block !important; }
   padding-inline: clamp(20px, 4vw, 36px);
   padding-bottom: clamp(84px, 13vh, 132px);
   padding-top: clamp(120px, 18vh, 190px);
-  text-shadow: 0 2px 24px rgba(0,0,0,0.55);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 55%);
 }
+
 .hero-storm .hero-title {
   font-size: clamp(4.5rem, 16vw, 11rem);
   line-height: 0.95;
   letter-spacing: -0.035em;
   margin-bottom: 30px;
-  text-shadow: 0 4px 60px rgba(0,0,0,0.6);
+  text-shadow: 0 4px 60px rgb(0 0 0 / 60%);
 }
+
 /* the title's gradient is built from page tokens, which go dark in light theme: pin night tokens */
 .hero-storm .hero-title .grad-text {
   background-image: linear-gradient(100deg, #eaf1ff 0%, #8ab4f8 38%, #cfe0ff 58%, #7fd1ff 82%, #eaf1ff 100%);
   background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text;
+  background-clip: text;
 }
+
 .hero-storm .lede {
   /* the storm plate is always night: keep light-on-dark text even when
      the page tokens say light theme */
   color: #c2ccdf;
-  text-shadow: 0 2px 18px rgba(0,0,0,0.65);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 65%);
 }
+
 .hero-storm .eyebrow {
   color: #8ab4f8;
-  border-color: rgba(110, 168, 245, 0.5);
-  background: rgba(40, 80, 160, 0.16);
+  border-color: rgb(110 168 245 / 50%);
+  background: rgb(40 80 160 / 16%);
 }
 .hero-storm .meta { color: #93a2bf; }
+
 .hero-storm .chips .chip,
 .hero-storm .meta {
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
+
 .hero-storm .chips .chip {
-  background: color-mix(in srgb, currentColor 12%, rgba(13, 19, 34, 0.72));
-  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentcolor 12%, rgb(13 19 34 / 72%));
+  border-color: color-mix(in srgb, currentcolor 45%, transparent);
 }
+
 .hero-storm .scroll-cue {
   position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 2;
   display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
@@ -95,10 +104,12 @@ html[data-saver="1"] .hero-storm .storm-fallback { display: block !important; }
 }
 .hero-storm .scroll-cue:hover { opacity: 1; color: var(--text); }
 .hero-storm .scroll-cue svg { width: 22px; height: 34px; }
+
 .hero-storm .scroll-cue .cue-dot {
   animation: cue-drop 1.9s ease-in-out infinite; transform-box: fill-box;
   transform-origin: center;
 }
+
 @keyframes cue-drop {
   0%, 100% { transform: translateY(0); opacity: 1; }
   50% { transform: translateY(8px); opacity: 0.35; }
@@ -115,9 +126,11 @@ html[data-saver="1"] .hero-storm .storm-fallback { display: block !important; }
   .hero-storm .scroll-cue .cue-dot { animation: none; }
   #hero.hero-storm .hero-inner > * { transform: none; opacity: 1; }
 }
+
 html[data-contrast="high"] .hero-storm .storm-vignette,
 html[data-contrast="high"] .hero-storm .storm-scrim { display: none; }
 html[data-contrast="high"] .hero-storm .hero-inner { text-shadow: none; }
+
 @media print {
   #storm-scene, .hero-storm .storm-vignette, .hero-storm .storm-scrim,
   .hero-storm .scroll-cue { display: none !important; }
@@ -131,18 +144,20 @@ html[data-contrast="high"] .hero-storm .hero-inner { text-shadow: none; }
 .hero-storm .chips .chip[data-model="gpt"]    { color: #ff8f8f; }
 .hero-storm .chips .chip[data-model="muse"]   { color: #9dff3d; }
 .hero-storm .meta { color: #b7c3dc; }
-html:has(.hero-storm) .chapter-nav a { background: rgba(190, 208, 240, 0.45); }
+html:has(.hero-storm) .chapter-nav a { background: rgb(190 208 240 / 45%); }
 html:has(.hero-storm) .chapter-nav a[aria-current="true"] { background: #8ab4f8; }
 
 /* ---- home FX: hero title depth (JS drives --fx-dx/--fx-dy and the 3D tilt) ---- */
 .hero-storm .hero-title.fx-depth { transform-style: preserve-3d; will-change: transform; transition: filter .3s ease;
-  filter: drop-shadow(var(--fx-dx, 0px) var(--fx-dy, 0px) 18px rgba(80, 140, 255, .35)) drop-shadow(calc(var(--fx-dx, 0px) * 2) calc(var(--fx-dy, 0px) * 2) 40px rgba(20, 60, 160, .35)); }
+  filter: drop-shadow(var(--fx-dx, 0) var(--fx-dy, 0) 18px rgb(80 140 255 / 35%)) drop-shadow(calc(var(--fx-dx, 0px) * 2) calc(var(--fx-dy, 0px) * 2) 40px rgb(20 60 160 / 35%)); }
 
 /* seam: the night hero used to end on a hard edge against the page (stark in the light theme); fade it into the page background */
 #hero.hero-storm { position: relative; }
+
 #hero.hero-storm::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 14vh, 160px); z-index: 1; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--bg, #0b1020));
 }
 #hero.hero-storm .scroll-cue { z-index: 2; }
+
 @media print { #hero.hero-storm::after { display: none; } }

@@ -124,8 +124,8 @@ export function renderAgentCards(d) {
       html: statCard(
       a.agent || "?",
       `${a.runs_24h} run${a.runs_24h === 1 ? "" : "s"}`,
-      `$${(a.cost_24h ?? 0).toFixed(4)} &middot; last wake ${a.last_wake ? esc(fmtAgo(a.last_wake)) : "&ndash;"}` +
-      (a.error_runs_24h ? ` &middot; <strong>${a.error_runs_24h} error</strong>` : ""),
+      `$${(a.cost_24h ?? 0).toFixed(4)} &middot; last wake ${a.last_wake ? esc(fmtAgo(a.last_wake)) : "&ndash;"}${ 
+      a.error_runs_24h ? ` &middot; <strong>${a.error_runs_24h} error</strong>` : ""}`,
       lvl,
       a.agent ? `fleet.html#agent-${encodeURIComponent(a.agent)}` : null
     ),
@@ -180,7 +180,7 @@ function stackedBars(series, labelFmt) {
     });
     const totalLbl = labelFmt(total) === "0" ? "" : labelFmt(total);
     const gapMark = hasGap ? `<line class="chart-gap" x1="${(x + bw / 2 - 4).toFixed(1)}" y1="${H - pad.b - 2}" x2="${(x + bw / 2 + 4).toFixed(1)}" y2="${H - pad.b - 10}" stroke="var(--warn)" stroke-width="2"><title>${esc(day)}: one or more host samples missing; stacked total is incomplete</title></line>` : "";
-    bars += segs + gapMark + `<line x1="${x.toFixed(1)}" y1="${H - pad.b}" x2="${x.toFixed(1)}" y2="${H - pad.b + 5}" stroke="var(--line-strong)"/>
+    bars += `${segs + gapMark  }<line x1="${x.toFixed(1)}" y1="${H - pad.b}" x2="${x.toFixed(1)}" y2="${H - pad.b + 5}" stroke="var(--line-strong)"/>
       <text x="${(x + bw / 2).toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle" class="obs-tick">${esc(day.slice(5))}</text>
       <text x="${(x + bw / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" class="obs-tick obs-tick-top">${esc(totalLbl)}</text>`;
   });
@@ -190,12 +190,12 @@ function stackedBars(series, labelFmt) {
     const cy = (H - pad.b - (t / maxTot) * (H - pad.t - pad.b)).toFixed(1);
     return `${cx},${cy}`;
   }).join(" ");
-  const spark = `<polyline class="bar-spark" points="${sparkPts}"/>` +
+  const spark = `<polyline class="bar-spark" points="${sparkPts}"/>${ 
     totals.map((t, i) => {
     const cx = (pad.l + i * ((W - pad.l - pad.r) / days.length) + (W - pad.l - pad.r) / days.length / 2).toFixed(1);
     const cy = (H - pad.b - (t / maxTot) * (H - pad.t - pad.b)).toFixed(1);
     return `<circle class="bar-spark-dot" style="--i:${i}" cx="${cx}" cy="${cy}" r="2.4"><title>${esc(`${days[i]} total: ${labelFmt(t)}`)}</title></circle>`;
-  }).join("");
+  }).join("")}`;
   const grid = [0, 0.5, 1].map((f) => {
     const y = (H - pad.b - f * (H - pad.t - pad.b)).toFixed(1);
     return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--line)"/>
@@ -358,7 +358,7 @@ function startPolling() {
 if (typeof EventSource !== "undefined") {
   await whenPageActive(); // don't open streams from a prerendering page
   let failures = 0;
-  let es = new EventSource(FEED + "/stream");
+  const es = new EventSource(`${FEED  }/stream`);
   es.onmessage = (e) => {
     failures = 0;
     try {

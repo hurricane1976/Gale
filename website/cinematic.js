@@ -102,8 +102,8 @@ function initSpotlight() {
     let sx = "50%", sy = "50%", rafId = 0;
     card.addEventListener("pointermove", (e) => {
       const r = card.getBoundingClientRect();
-      sx = (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%";
-      sy = (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%";
+      sx = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)  }%`;
+      sy = `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)  }%`;
       if (!rafId) rafId = requestAnimationFrame(() => {
         rafId = 0;
         card.style.setProperty("--spot-x", sx);

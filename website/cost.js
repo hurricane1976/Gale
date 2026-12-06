@@ -84,12 +84,12 @@ function trendLegend(d) {
   const hosts = HOST_ORDER.filter((h) => Array.isArray(byHost[h])).concat(
     Object.keys(byHost).filter((h) => !HOST_ORDER.includes(h) && Array.isArray(byHost[h]))
   );
-  legendEl.innerHTML = hosts.map((h) => {
+  legendEl.innerHTML = `${hosts.map((h) => {
     const t = (byHost[h] || []).reduce((s, v) => s + (v || 0), 0);
     const sel = selectedHost === h;
     return `<button type="button" class="ct-key" data-host="${esc(h)}" aria-pressed="${sel ? "true" : "false"}" title="isolate ${esc(h)}">` +
       `<i class="ct-swatch" style="background:${hue(h)}"></i>${esc(h)} <b>${esc(money(t))}</b></button>`;
-  }).join("") + `<span class="ct-key ct-key-total"><i class="ct-swatch ct-swatch-total"></i>fleet total</span>`;
+  }).join("")  }<span class="ct-key ct-key-total"><i class="ct-swatch ct-swatch-total"></i>fleet total</span>`;
 }
 
 if (lbGrid) lbGrid.addEventListener("click", (e) => {
@@ -141,7 +141,7 @@ export function leaderboard(d, all = false) {
   // "show all" expander (#47): agents beyond the top 6 were invisible even
   // though the feed carries them
   const expand = sorted.length > LEAD_N
-    ? `<button type="button" class="btn btn-sm lb-expand" data-expanded="${all ? "1" : "0"}">${all ? "Show top " + LEAD_N : "Show all " + sorted.length + " agents"}</button>`
+    ? `<button type="button" class="btn btn-sm lb-expand" data-expanded="${all ? "1" : "0"}">${all ? `Show top ${  LEAD_N}` : `Show all ${  sorted.length  } agents`}</button>`
     : "";
   const hostOf = agentHostMap(d);
   return rows.map((a, i) => {
@@ -152,12 +152,12 @@ export function leaderboard(d, all = false) {
       : (a.daily_wakings_14d || []);
     return `<article class="lb-card" data-glow data-level="${errs > 0 ? "warn" : "ok"}" style="--lc:${hue(h)}">` +
       `<header class="lb-head"><span class="lb-rank">#${i + 1}</span>` +
-      `<h3 class="lb-name"><a href="#agent-${encodeURIComponent(a.agent || "")}">${esc(a.agent || "?")}</a></h3>` +
-      (h ? `<span class="lb-host">${esc(h)}</span>` : "") +
-      (errs > 0 ? `<span class="lb-err">${errs} err</span>` : "") + `</header>` +
-      `<div class="lb-cost">${esc(money(a.cost_24h))}<span class="lb-cost-sub">24h</span></div>` +
-      miniSpark(series, hue(h)) +
-      `<div class="lb-meta"><span>${a.runs_24h ?? "–"} runs</span><span>${a.last_wake ? esc(ago(a.last_wake)) : "–"}</span></div>` +
+      `<h3 class="lb-name"><a href="#agent-${encodeURIComponent(a.agent || "")}">${esc(a.agent || "?")}</a></h3>${ 
+      h ? `<span class="lb-host">${esc(h)}</span>` : "" 
+      }${errs > 0 ? `<span class="lb-err">${errs} err</span>` : ""  }</header>` +
+      `<div class="lb-cost">${esc(money(a.cost_24h))}<span class="lb-cost-sub">24h</span></div>${ 
+      miniSpark(series, hue(h)) 
+      }<div class="lb-meta"><span>${a.runs_24h ?? "–"} runs</span><span>${a.last_wake ? esc(ago(a.last_wake)) : "–"}</span></div>` +
       `</article>`;
   }).join("") + expand;
 }
@@ -179,10 +179,10 @@ export function weekSummary(d) {
   const dir = delta > 0.005 ? "up" : delta < -0.005 ? "down" : "flat";
   const arrow = dir === "up" ? "▲" : dir === "down" ? "▼" : "▬";
   const r7 = Math.round(runsDay.slice(-7).reduce((s, v) => s + v, 0));
-  el.innerHTML = `<span>last 7d <b>${esc(money(last7))}</b> · ${r7} runs</span>` +
-    (perDay.length >= 14
+  el.innerHTML = `<span>last 7d <b>${esc(money(last7))}</b> · ${r7} runs</span>${ 
+    perDay.length >= 14
       ? `<span class="ct-delta" data-dir="${dir}">${arrow} ${esc(money(Math.abs(delta)))} vs prior week</span>`
-      : "");
+      : ""}`;
 }
 
 function biggestMover(d) {
@@ -223,11 +223,11 @@ export function familyStrip(d) {
     .concat(Object.keys(totals).filter((f) => !FAM_ORDER.includes(f) && totals[f] > 0));
   const grand = order.reduce((s, f) => s + totals[f], 0);
   if (!order.length || grand <= 0) return `<p class="hosts-wait">no cost by family yet</p>`;
-  return `<div class="fam-bar">` + order.map((f) =>
+  return `<div class="fam-bar">${  order.map((f) =>
     `<i style="width:${(totals[f] / grand * 100).toFixed(1)}%;background:${FAM_COLOR[f] || "var(--text-faint)"}" title="${esc(f)} ${esc(money(totals[f]))}"></i>`
-  ).join("") + `</div><div class="fam-keys">` + order.map((f) =>
+  ).join("")  }</div><div class="fam-keys">${  order.map((f) =>
     `<span class="fam-key"><i style="background:${FAM_COLOR[f] || "var(--text-faint)"}"></i>${esc(f)} <b>${esc(money(totals[f]))}</b></span>`
-  ).join("") + `</div>`;
+  ).join("")  }</div>`;
 }
 
 export function render(d) {
@@ -247,8 +247,8 @@ export function render(d) {
   if (lbFresh) {
     const mover = biggestMover(d);
     lbFresh.textContent = stamp
-      ? `updated ${stamp} · top ${LEAD_N} by 24h cost` +
-        (mover ? ` · biggest mover: ${mover.agent} +${mover.delta < 10 ? mover.delta.toFixed(2) : Math.round(mover.delta)} vs prior week` : "")
+      ? `updated ${stamp} · top ${LEAD_N} by 24h cost${ 
+        mover ? ` · biggest mover: ${mover.agent} +${mover.delta < 10 ? mover.delta.toFixed(2) : Math.round(mover.delta)} vs prior week` : ""}`
       : "";
   }
   refreshEffects();
@@ -284,7 +284,7 @@ function start() {
   started = true;
   tick();
   if (typeof EventSource === "undefined") { pollTimer = setInterval(tick, POLL_MS); return; }
-  const es = new EventSource(FEED + "/stream");
+  const es = new EventSource(`${FEED  }/stream`);
   es.onmessage = (e) => {
     sseFailures = 0;
     try {

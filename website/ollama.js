@@ -243,17 +243,17 @@ function renderThermal() {
   const head = lastV == null ? null : 100 - lastV;
   const headCls = head != null && head < 10 ? "warn" : "";
   box.innerHTML =
-    `<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="border-radius:8px;display:block;height:34px" role="img" aria-label="24 hour temperature ribbon, dashed rules at 78 and 88 degrees">` +
-    rects + rule(78, "") + rule(88, "") + `</svg></div>` +
-    `<div class="gpu-sub" style="margin:4px 0 8px;display:flex;justify-content:space-between"><span>24h ago</span><span>dashed rules: 78° warm · 88° hot</span><span>now</span></div>` +
-    (head == null ? "" :
+    `<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="border-radius:8px;display:block;height:34px" role="img" aria-label="24 hour temperature ribbon, dashed rules at 78 and 88 degrees">${ 
+    rects  }${rule(78, "")  }${rule(88, "")  }</svg></div>` +
+    `<div class="gpu-sub" style="margin:4px 0 8px;display:flex;justify-content:space-between"><span>24h ago</span><span>dashed rules: 78° warm · 88° hot</span><span>now</span></div>${ 
+    head == null ? "" :
       `<div class="gpu-bar"><div class="gpu-bar-head"><span class="gpu-label">VRAM headroom</span><span class="gpu-sub">${head.toFixed(0)}% free</span></div>` +
-      `<div class="gpu-track ${headCls ? `gpu-bar-${headCls}` : ""}"><i style="width:${head.toFixed(1)}%"></i></div></div>`);
+      `<div class="gpu-track ${headCls ? `gpu-bar-${headCls}` : ""}"><i style="width:${head.toFixed(1)}%"></i></div></div>`}`;
   const svg = box.querySelector("svg");
   chartTooltip(svg, buckets.map((b, i) => ({ x: i * bw + bw / 2 })), (i) => {
     const b = buckets[i];
     const when = b.ts ? new Date(b.ts).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
-    return `${when} · ${b.t == null ? "no data" : b.t.toFixed(0) + "°C"} · VRAM ${b.v ?? "?"}%`;
+    return `${when} · ${b.t == null ? "no data" : `${b.t.toFixed(0)  }°C`} · VRAM ${b.v ?? "?"}%`;
   });
 }
 
@@ -346,7 +346,7 @@ function renderVramChart() {
   const maxGB = Math.max(...series.map((s) => (s.vram_bytes || 0) / 1e9), 1);
   const y = (v) => H - pad.b - (v / maxGB) * (H - pad.t - pad.b);
   const pts = series.map((s) => `${(pad.l + clamp(xAt(s.ts, t0, span)) * (W - pad.l - pad.r)).toFixed(1)},${y((s.vram_bytes || 0) / 1e9).toFixed(1)}`);
-  const area = `M${pad.l},${(H - pad.b).toFixed(1)} L` + pts.join(" L") + ` L${(W - pad.r).toFixed(1)},${(H - pad.b).toFixed(1)} Z`;
+  const area = `M${pad.l},${(H - pad.b).toFixed(1)} L${  pts.join(" L")  } L${(W - pad.r).toFixed(1)},${(H - pad.b).toFixed(1)} Z`;
   const ticks = [0, 0.5, 1].map((f) => {
     const ty = (H - pad.b - f * (H - pad.t - pad.b)).toFixed(1);
     return `<line x1="${pad.l}" y1="${ty}" x2="${W - pad.r}" y2="${ty}" stroke="var(--line)"/>
@@ -642,7 +642,7 @@ async function openShow(model) {
     if (!d.ok) { $("show-body").innerHTML = `<div class="silent-err">${esc(d.error || "error")}</div>`; return; }
     const s = d.show || {};
     const det = s.details || {};
-    const cut = (t) => { t = String(t || ""); return t.length > 6000 ? t.slice(0, 6000) + "\n… (truncated)" : t; };
+    const cut = (t) => { t = String(t || ""); return t.length > 6000 ? `${t.slice(0, 6000)  }\n… (truncated)` : t; };
     $("show-body").innerHTML = `
       <dl class="ol-show-grid">
         <div><dt>family</dt><dd>${esc(det.family || "–")}</dd></div>
@@ -735,9 +735,9 @@ function renderThread() {
     const st = m.stats ? `<span class="ol-stats">${esc(m.stats)}</span>` : "";
     // per-message copy + failed-bubble retry (#51)
     const acts = m.streaming ? "" :
-      `<span class="ol-msg-acts"><button type="button" class="mini-toggle" data-msg-copy="${esc(m.content.slice(0, 4000))}">copy</button>` +
-      (m.stats === "failed" ? `<button type="button" class="mini-toggle" data-msg-retry="1">retry</button>` : "") +
-      `</span>`;
+      `<span class="ol-msg-acts"><button type="button" class="mini-toggle" data-msg-copy="${esc(m.content.slice(0, 4000))}">copy</button>${ 
+      m.stats === "failed" ? `<button type="button" class="mini-toggle" data-msg-retry="1">retry</button>` : "" 
+      }</span>`;
     return `<div class="ol-bubble ol-bubble-ai"><span class="ol-who">${esc(m.model || "assistant")}</span>${think}<span class="ol-content-text">${esc(m.content)}${m.streaming && m.content ? '<span class="ol-cursor">▍</span>' : ""}</span>${st}${acts}</div>`;
   }).join("");
   // autoscroll only when the reader is already at the bottom (#52): streaming

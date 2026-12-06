@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 from fleet_monitor import timestamp
 
-API_DIR = Path(os.environ.get('GALE_API_DIR', '/var/www/gale-api'))
+API_DIR = Path(os.environ.get('GALE_API_DIR', '/var/lib/gale-api'))  # internal state (separated 2026-12-06, review C1)
 OPERATORS_PATH = Path(os.environ.get('GALE_OPERATORS_PATH', '/etc/gale/operators.json'))
 _WHOIS = {}
 

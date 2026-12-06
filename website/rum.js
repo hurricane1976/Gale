@@ -151,7 +151,7 @@
         new ReportingObserver((reports) => {
           for (const r of reports) {
             const body = r.body || {};
-            push("REPORT_" + String(r.type || "unknown").toUpperCase().replace(/-/g, "_"), 1, "count",
+            push(`REPORT_${  String(r.type || "unknown").toUpperCase().replace(/-/g, "_")}`, 1, "count",
               body.effectiveDirective ? { directive: String(body.effectiveDirective) } : {});
             reportQueue.push({ type: r.type || "unknown", body: {
               effectiveDirective: String(body.effectiveDirective || "").slice(0, 60),

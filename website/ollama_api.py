@@ -34,11 +34,10 @@ feeds down with it.
 
 Run mode: loop forever (systemd gale-ollama-api.service). `--once` prints a
 snapshot and exits (manual checks). No shell-outs, no secrets; the only
-writes are the history JSONL (agent-owned /var/www/gale-api dir) and
+writes are the history JSONL (agent-owned /var/lib/gale-api dir) and
 in-memory state. Every counter on the dashboard page is sourced from the
 server's own API or this sampler -- the page labels what is measured vs not.
 """
-from control_access import guarded, access
 import json
 import os
 import re
@@ -48,16 +47,18 @@ import time
 import urllib.error
 import urllib.request
 from collections import deque
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
+
+from control_access import access, guarded
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://192.168.1.197:11434").rstrip("/")
 # freetoken (vLLM-style OpenAI API) is the live inference endpoint since the fleet moved off native
 # Ollama; when :11434 is down but this answers /health, the backend is up, not down.
 FREETOKEN_URL = os.environ.get("FREETOKEN_URL", "http://192.168.1.197:1919").rstrip("/")
 COLLECTOR_URL = os.environ.get("GPU_COLLECTOR_URL", "http://192.168.1.197:8792").rstrip("/")
-API_DIR = "/var/www/gale-api"
+API_DIR = "/var/lib/gale-api"  # internal state (separated 2026-12-06, review C1)
 HISTORY_PATH = os.path.join(API_DIR, "ollama-history.jsonl")
 
 SAMPLE_EVERY_S = 30
@@ -85,7 +86,7 @@ GLOBAL_RATE_LIMITS = {
 
 
 def now_iso():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def iso_to_ts(s):
@@ -256,7 +257,7 @@ class Sampler:
 
     def _load(self):
         try:
-            with open(self.path, "r", encoding="utf-8") as f:
+            with open(self.path, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
                     if not line:
@@ -370,7 +371,7 @@ class Sampler:
             time.sleep(SAMPLE_EVERY_S)
 
     def window(self, hours):
-        cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cutoff = (datetime.now(UTC) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
         with self.lock:
             samples = [s for s in self.samples if s.get("ts", "") >= cutoff]
             events = [e for e in self.events if e.get("ts", "") >= cutoff]

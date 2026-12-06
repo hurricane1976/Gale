@@ -3,8 +3,11 @@
 (host + ts only). The full /api/fleet/telemetry payload is ~1.8 MB; the home
 heartbeat only needs this. Written to /var/www/gale-api/telemetry-summary.json
 (served as /api/telemetry-summary.json). Run from cron."""
-import json, os, time, urllib.request
-from datetime import datetime, timezone
+import json
+import os
+import time
+import urllib.request
+from datetime import datetime
 
 SRC = os.environ.get('TELEMETRY_URL', 'http://127.0.0.1:8090/api/fleet/telemetry')
 OUT = os.path.join(os.environ.get('GALE_API_DIR', '/var/www/gale-api'), 'telemetry-summary.json')

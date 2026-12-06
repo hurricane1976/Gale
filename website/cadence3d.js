@@ -22,7 +22,7 @@ export async function initCadence3D() {
     const bars = [];
     hosts.forEach((h, z) => d.daily_wakings_by_host[h].forEach((n, x) => bars.push({
       x, z: z * 1.7, w: 0.8, d: 1.2, h: Math.max(0.04, (n / max) * 5), color: HOST_HUE[h].map((c) => c * (0.6 + 0.4 * n / max)),
-      tip: `${h}\n${(d.days || [])[x] || "day " + (x + 1)}\n${n} wakes` })));
+      tip: `${h}\n${(d.days || [])[x] || `day ${  x + 1}`}\n${n} wakes` })));
     const days = d.days || [], step = Math.max(1, Math.round(days.length / 7));
     view.setData(bars, {
       xLabels: days.map((dd, x) => ({ x, text: String(dd).slice(5) })).filter((_, x) => x % step === 0),

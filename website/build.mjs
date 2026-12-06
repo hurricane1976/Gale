@@ -94,5 +94,9 @@ if (watch) {
     }
   }
   writeFileSync("dist/.entry-manifest.json", JSON.stringify(entryMap, null, 2));
+  // metafile for the size gate (tools/size-report.mjs reads this; the old
+  // `esbuild --metafile=dist/meta.json` npm script could never work -- no
+  // entry points, and the reporter read a different filename)
+  writeFileSync("dist/metafile.json", JSON.stringify(result.metafile));
   console.log("entries: " + Object.entries(entryMap).map(([k,v]) => `${k}->${v}`).join(" "));
 }

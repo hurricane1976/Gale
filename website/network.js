@@ -174,9 +174,9 @@ function renderThroughput() {
   }
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="throughput, peak ${peak.toFixed(2)} megabits per second">` +
     `<line x1="4" y1="${Y(peak / 2)}" x2="${W - 4}" y2="${Y(peak / 2)}" stroke="var(--line)" stroke-width="1"/>` +
-    `<text x="${W - 4}" y="${Y(peak) + 10}" text-anchor="end" font-size="9" fill="var(--text-faint)">peak ${peak.toFixed(2)}</text>` +
-    line("rx", rxColor) + line("tx", txColor) +
-    `<g font-size="10" fill="var(--text-dim)"><circle cx="10" cy="12" r="3" fill="${rxColor}"/><text x="17" y="15">rx ${last.rx.toFixed(2)}</text>` +
+    `<text x="${W - 4}" y="${Y(peak) + 10}" text-anchor="end" font-size="9" fill="var(--text-faint)">peak ${peak.toFixed(2)}</text>${ 
+    line("rx", rxColor)  }${line("tx", txColor) 
+    }<g font-size="10" fill="var(--text-dim)"><circle cx="10" cy="12" r="3" fill="${rxColor}"/><text x="17" y="15">rx ${last.rx.toFixed(2)}</text>` +
     `<circle cx="110" cy="12" r="3" fill="${txColor}"/><text x="117" y="15">tx ${last.tx.toFixed(2)}</text></g></svg>`;
   const svg = box.querySelector("svg");
   chartTooltip(svg, tputBuf.map((s, i) => ({ x: X(off + i) })), (i) => {

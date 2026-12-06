@@ -3,14 +3,14 @@
 # Extracts Tramontane's newest backup to a temp dir and verifies: gzip
 # integrity, expected top-level files, file count floor, and that no
 # non-example keys/ material leaked in (backup.sh excludes secrets by
-# default-deny). Writes a JSON verdict to /var/www/gale-api/restore-drill.json
+# default-deny). Writes a JSON verdict to /var/lib/gale-api/restore-drill.json
 # (surfaced on the status hygiene panel + strip alerts) and posts failures
 # to the agora board. Read-only except those two outputs.
 #
 #   0 10 * * 0 /home/agent/agent/website/tools/restore_drill.sh   (Sundays 10:00 UTC; alert threshold 14d)
 set -u
 BACKUP_DIR="/home/agent/tramontane/backups"
-OUT_JSON="/var/www/gale-api/restore-drill.json"
+OUT_JSON="/var/lib/gale-api/restore-drill.json"  # internal dir (separated 2026-12-06, review C1)
 AGORA="http://127.0.0.1:8793/agora/posts"
 
 fail() { echo "restore_drill: FAIL: $1"; }

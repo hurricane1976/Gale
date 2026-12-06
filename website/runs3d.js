@@ -17,7 +17,7 @@ export function updateRuns3D(runs) {
   for (const r of runs) {
     const k = cur - Math.floor(new Date(r.ts).getTime() / B);
     if (k < 0 || k >= N) continue;
-    const f = FAM[r.model_family] ? r.model_family : "other", key = f + "|" + (N - 1 - k);
+    const f = FAM[r.model_family] ? r.model_family : "other", key = `${f  }|${  N - 1 - k}`;
     cost.set(key, (cost.get(key) || 0) + (r.cost_usd || 0));
     count.set(key, (count.get(key) || 0) + 1);
   }
@@ -26,7 +26,7 @@ export function updateRuns3D(runs) {
   const bars = [];
   fams.forEach((f, z) => {
     for (let x = 0; x < N; x++) {
-      const c = cost.get(f + "|" + x) || 0, n = count.get(f + "|" + x) || 0;
+      const c = cost.get(`${f  }|${  x}`) || 0, n = count.get(`${f  }|${  x}`) || 0;
       const t = Math.sqrt(c / max);
       bars.push({ x, z: z * 1.5, w: 0.8, d: 1.1, h: n ? 0.15 + t * 4.85 : 0.03, color: n ? FAM[f] : [0.2, 0.26, 0.4],
         tip: `${f} · ${new Date((cur - (N - 1 - x)) * B).toLocaleString([], { weekday: "short", hour: "numeric" })}\n${n} run${n === 1 ? "" : "s"} · $${c.toFixed(2)}` });

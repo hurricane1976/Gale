@@ -121,7 +121,7 @@ const fmtTime = (iso, opts) => {
   try { return new Date(iso).toLocaleTimeString([], opts || { hour: "numeric", minute: "2-digit" }); }
   catch { return "—"; }
 };
-const fmtDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString([], { weekday: "short" });
+const fmtDay = (iso) => new Date(`${iso  }T12:00:00`).toLocaleDateString([], { weekday: "short" });
 
 function showError(msg) {
   const box = $("wx-error");
@@ -137,7 +137,7 @@ function renderPresets() {
   el.innerHTML = "";
   for (const p of all.slice(0, 10)) {
     const b = document.createElement("button");
-    b.className = "chip" + (Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? " on" : "");
+    b.className = `chip${  Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? " on" : ""}`;
     b.type = "button";
     b.textContent = p.name;
     b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
@@ -192,7 +192,7 @@ function initSearch() {
           li.querySelector("strong").textContent = it.name;
           li.querySelector("span").textContent = sub;
           const pick = () => {
-            setLocation({ name: it.country === "United States" && it.admin1 ? `${it.name}, ${it.admin1}` : `${it.name}${it.country ? ", " + it.country : ""}`, lat: it.latitude, lon: it.longitude });
+            setLocation({ name: it.country === "United States" && it.admin1 ? `${it.name}, ${it.admin1}` : `${it.name}${it.country ? `, ${  it.country}` : ""}`, lat: it.latitude, lon: it.longitude });
             box.hidden = true; input.value = ""; input.blur();
           };
           li.addEventListener("click", pick);
@@ -239,7 +239,7 @@ function initGeoButtons() {
         } catch { /* keep coords */ }
         setLocation({ name, lat: latitude, lon: longitude });
       },
-      (err) => { btn.disabled = false; btn.textContent = "⌖ Use my location"; showError("Could not get your location: " + err.message); },
+      (err) => { btn.disabled = false; btn.textContent = "⌖ Use my location"; showError(`Could not get your location: ${  err.message}`); },
       { timeout: 12000 }
     );
   });
@@ -267,7 +267,7 @@ async function loadAll(soft) {
   const aqUrl = `/api/fleet/weather/airquality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=auto`;
   try {
     const [f, aq] = await Promise.all([
-      fetch(fUrl).then((r) => { if (!r.ok) throw new Error("forecast " + r.status); return r.json(); }),
+      fetch(fUrl).then((r) => { if (!r.ok) throw new Error(`forecast ${  r.status}`); return r.json(); }),
       fetch(aqUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if(request!==forecastRequest)return;
@@ -278,12 +278,12 @@ async function loadAll(soft) {
     renderAQ(aq);
     update3D(f);
     const staleMin = f && f._gale && f._gale.stale_age_s ? Math.round(f._gale.stale_age_s / 60) : 0;
-    $("wx-updated").textContent = "updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) + (staleMin ? ` (cached, ${staleMin}min old)` : "");
+    $("wx-updated").textContent = `updated ${  new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })  }${staleMin ? ` (cached, ${staleMin}min old)` : ""}`;
     $("wx-error").hidden = true;
     document.documentElement.classList.remove("wx-sky-swap");
   } catch (e) {
     if(request!==forecastRequest)return;
-    showError("Weather fetch failed (" + e.message + "). Check connection — retrying automatically.");
+    showError(`Weather fetch failed (${  e.message  }). Check connection — retrying automatically.`);
     document.documentElement.classList.remove("wx-sky-swap");
   }
 }
@@ -318,7 +318,7 @@ function renderCurrent(f) {
   $("wx-desc").textContent = `${desc} · ${c.is_day ? "daytime" : "night"}`;
   $("wx-feels").textContent = `${t(c.apparent_temperature)}${tUnit()}`;
   $("wx-hilo").textContent = `H ${t(d.temperature_2m_max[0])}° / L ${t(d.temperature_2m_min[0])}°`;
-  $("wx-time").textContent = new Date(c.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + ` · ${f.timezone || ""}`;
+  $("wx-time").textContent = `${new Date(c.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })  } · ${f.timezone || ""}`;
   $("wx-wind").textContent = `${wnd(c.wind_speed_10m)} ${compass(c.wind_direction_10m)}`;
   $("wx-hum").textContent = `${c.relative_humidity_2m}%`;
   $("wx-uv").textContent = d.uv_index_max?.[0] != null ? Number(d.uv_index_max[0]).toFixed(1) : "—";
@@ -383,14 +383,14 @@ function renderHourly(f) {
     const y = H - PB - v / 100 * (H - PT - PB);
     return `<line x1="8" y1="${y.toFixed(1)}" x2="${W - 34}" y2="${y.toFixed(1)}" stroke="var(--gust)" stroke-dasharray="3 5" opacity=".24"/><text x="${W - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--gust)" font-size="9">${v}%</text>`;
   }).join("");
-  const tempLayer = hourlySeriesVisible.temp ? `<polygon points="${area}" fill="url(#wxg)"/><polyline points="${pts}" fill="none" stroke="#ff7a5c" stroke-width="2"/>` + temps.filter((_, i) => i % 6 === 0).map((v, k) => { const i = k * 6; return i < slice.length ? `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#ffd23f"/>` : ""; }).join("") : "";
+  const tempLayer = hourlySeriesVisible.temp ? `<polygon points="${area}" fill="url(#wxg)"/><polyline points="${pts}" fill="none" stroke="#ff7a5c" stroke-width="2"/>${  temps.filter((_, i) => i % 6 === 0).map((v, k) => { const i = k * 6; return i < slice.length ? `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#ffd23f"/>` : ""; }).join("")}` : "";
   const precipLayer = hourlySeriesVisible.precip ? `<polyline points="${precipPts}" fill="none" stroke="var(--gust)" stroke-width="2" stroke-dasharray="5 4"/>` : "";
   const chart = $("wx-hourly-chart");
   chart.setAttribute("aria-label", `Hourly forecast chart${hourlySeriesVisible.temp ? " with temperature" : ""}${hourlySeriesVisible.precip ? " and precipitation chance" : ""}; right axis is precipitation percent`);
   chart.innerHTML =
     `<defs><linearGradient id="wxg" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="#e8482c" stop-opacity=".45"/><stop offset="1" stop-color="#e8482c" stop-opacity="0"/></linearGradient></defs>` +
-    (hourlySeriesVisible.precip ? rainGrid : "") + tempLayer + precipLayer + (!hourlySeriesVisible.temp && !hourlySeriesVisible.precip ? `<text x="480" y="96" text-anchor="middle" fill="var(--text-dim)">Enable a chart series above</text>` : "");
+    `<stop offset="0" stop-color="#e8482c" stop-opacity=".45"/><stop offset="1" stop-color="#e8482c" stop-opacity="0"/></linearGradient></defs>${ 
+    hourlySeriesVisible.precip ? rainGrid : ""  }${tempLayer  }${precipLayer  }${!hourlySeriesVisible.temp && !hourlySeriesVisible.precip ? `<text x="480" y="96" text-anchor="middle" fill="var(--text-dim)">Enable a chart series above</text>` : ""}`;
 
   chartTooltip($("wx-hourly-chart"),
     slice.map((h, i) => ({ x: X(i) })),
@@ -402,7 +402,7 @@ function renderHourly(f) {
   slice.forEach((h, i) => {
     const dt = new Date(h.tm);
     const cell = document.createElement("div");
-    cell.className = "wx-hcell" + (i === 0 ? " now" : "");
+    cell.className = `wx-hcell${  i === 0 ? " now" : ""}`;
     cell.innerHTML = `<span class="hh"></span><span class="hi"></span><span class="ht"></span><span class="hp"></span><span class="wx-wind-marker"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v13M4 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></span>`;
     cell.querySelector(".hh").textContent = i === 0 ? "Now" : dt.toLocaleTimeString([], { hour: "numeric" });
     cell.querySelector(".hi").textContent = wmo(h.code)[1];
@@ -426,7 +426,7 @@ function renderDaily(f) {
   f.daily.time.forEach((day, i) => {
     const [desc, icon] = wmo(f.daily.weather_code[i]);
     const card = document.createElement("div");
-    card.className = "card wx-day" + (i === 0 ? " today" : "");
+    card.className = `card wx-day${  i === 0 ? " today" : ""}`;
     card.setAttribute("data-glow", "");
     card.innerHTML =
       `<div class="wx-day-name">${i === 0 ? "Today" : fmtDay(day)}</div>` +
@@ -466,7 +466,7 @@ function renderAQ(aq) {
   const c = aq?.current;
   if (!c || c.us_aqi == null) {
     $("wx-aqi").textContent = "—"; $("wx-aqi-label").innerHTML = "<strong>No AQI station nearby</strong>";
-    ["pm25", "pm10", "o3", "no2"].forEach((k) => ($("d-" + k).textContent = "—"));
+    ["pm25", "pm10", "o3", "no2"].forEach((k) => ($(`d-${  k}`).textContent = "—"));
     return;
   }
   const v = Math.round(c.us_aqi);
@@ -626,7 +626,7 @@ function showFrame(i, fade = false) {
   else radarOverlay.setUrl(`${radarHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`);
   $("wx-frame").value=frameIdx;
   const age=Math.round((Date.now()/1000-f.time)/60);
-  const frameText = new Date(f.time*1000).toLocaleString() + " · " + (frameIdx+1) + "/" + radarFrames.length + " · " + age + " min old" + (age>30 ? " · STALE" : "");
+  const frameText = `${new Date(f.time*1000).toLocaleString()  } · ${  frameIdx+1  }/${  radarFrames.length  } · ${  age  } min old${  age>30 ? " · STALE" : ""}`;
   $("wx-frame").setAttribute("aria-valuetext", frameText);
   $("wx-frame-label").textContent=frameText;
   const ring=$("wx-frame-ring");

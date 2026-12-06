@@ -77,7 +77,7 @@ export function scheduleBackground(fn, opts = {}) {
 
 const ENT = { "&": "amp", "<": "lt", ">": "gt", '"': "quot", "'": "#39" };
 /** HTML-escape any value for safe interpolation into template strings. */
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&" + ENT[c] + ";");
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&${  ENT[c]  };`);
 
 const STATUS_GLYPHS = Object.freeze({
   ok: '<path d="m5 12 4 4L19 6"/>',
@@ -525,9 +525,9 @@ if (typeof HTMLElement !== "undefined") {
       const root = this.shadowRoot;
       const build = (valHtml) => {
         root.innerHTML =
-          `<span class="label">${esc(g("label"))}</span>` + valHtml +
-          (pct != null && pct !== "" ? `<div class="meter"><i style="width:${clamp(+pct, 0, 100).toFixed(1)}%"></i></div>` : "") +
-          `<span class="sub">${esc(g("sub") || "")}</span>`;
+          `<span class="label">${esc(g("label"))}</span>${  valHtml 
+          }${pct != null && pct !== "" ? `<div class="meter"><i style="width:${clamp(+pct, 0, 100).toFixed(1)}%"></i></div>` : "" 
+          }<span class="sub">${esc(g("sub") || "")}</span>`;
       };
       // ticker: same-shape numeric values ease from the previously shown
       // number instead of snapping (label/sub still re-render immediately)
@@ -1396,7 +1396,7 @@ export function initStormCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth, h = window.innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
-    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    canvas.style.width = `${w  }px`; canvas.style.height = `${h  }px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     parts = spawn(w, h);
     clouds = spawnClouds(w, h);
@@ -1661,8 +1661,8 @@ export function initPointerCards() {
       rafId = raf(() => {
         rafId = 0;
         const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
-        card.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+        card.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)  }%`);
+        card.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)  }%`);
         if (card.classList.contains("tilt")) {
           const rx = ((e.clientY - r.top) / r.height - 0.5) * -9;
           const ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
@@ -1700,7 +1700,7 @@ export function initClocks() {
     const wt = WAKE_SECONDS[idx];
     const hhmmss = `${pad2(Math.floor(wt / 3600))}:${pad2(Math.floor((wt % 3600) / 60))}:${pad2(wt % 60)}`;
     nextEl.textContent = `next wake ${hhmmss} UTC · in ${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
-    if (barEl) barEl.style.setProperty("--wake-fill", (clamp((nowSec - prev) / (WAKE_SECONDS[idx] - prev)) * 100).toFixed(1) + "%");
+    if (barEl) barEl.style.setProperty("--wake-fill", `${(clamp((nowSec - prev) / (WAKE_SECONDS[idx] - prev)) * 100).toFixed(1)  }%`);
   };
   const schedule = async () => {
     try {
@@ -2620,11 +2620,11 @@ function initNavPulse() {
             const back = nowH - Math.floor(new Date(e.ts).getTime() / 3.6e6);
             if (back >= 0 && back < 24) cells[23 - back][e.event === "open" ? "o" : "c"]++;
           }
-          const strip = '<span class="np-strip" role="img" aria-label="alert opens and clears per hour, last 24 hours">' + cells.map((c, i) =>
-            `<i data-k="${c.o ? "o" : c.c ? "c" : ""}" title="${23 - i}h ago: ${c.o} opened, ${c.c} cleared"></i>`).join("") + "</span>";
+          const strip = `<span class="np-strip" role="img" aria-label="alert opens and clears per hour, last 24 hours">${  cells.map((c, i) =>
+            `<i data-k="${c.o ? "o" : c.c ? "c" : ""}" title="${23 - i}h ago: ${c.o} opened, ${c.c} cleared"></i>`).join("")  }</span>`;
           const ev = (hd.events || []).slice(0, 5);
-          if (ev.length) histHTML = '<span class="np-hist-h">Recent changes</span>' + strip + ev.map((e) =>
-            `<span class="np-hist" data-ev="${esc(e.event)}"><b>${e.event === "open" ? "opened" : "cleared"}</b> ${esc(ago(e.ts))} · ${esc(String(e.text || "").slice(0, 70))}</span>`).join("");
+          if (ev.length) histHTML = `<span class="np-hist-h">Recent changes</span>${  strip  }${ev.map((e) =>
+            `<span class="np-hist" data-ev="${esc(e.event)}"><b>${e.event === "open" ? "opened" : "cleared"}</b> ${esc(ago(e.ts))} · ${esc(String(e.text || "").slice(0, 70))}</span>`).join("")}`;
         }
       } catch { /* history is optional */ }
       const rank = { crit: 0, warn: 1 };
@@ -2661,7 +2661,7 @@ function initNavPulse() {
     const row = e.target.closest && e.target.closest(".np-row[data-agent]");
     if (!row) return;
     e.preventDefault();
-    location.href = "fleet.html?agent=" + encodeURIComponent(row.dataset.agent);
+    location.href = `fleet.html?agent=${  encodeURIComponent(row.dataset.agent)}`;
   });
   // hovering an alert row focuses that agent in the fleet page's topology (3D camera fly-to / SVG highlight)
   a.addEventListener("mouseover", (e) => {

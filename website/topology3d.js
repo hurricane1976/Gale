@@ -661,7 +661,7 @@ export function initTopology3D(opts = {}) {
     // the canvas is absolutely positioned inside the wrapper, which only has
     // height because the SVG is in flow -- pin it before taking the SVG out
     const wrap3d = svg.parentElement;
-    if (on) wrap3d.style.minHeight = Math.max(360, Math.round(svg.getBoundingClientRect().height)) + "px";
+    if (on) wrap3d.style.minHeight = `${Math.max(360, Math.round(svg.getBoundingClientRect().height))  }px`;
     else wrap3d.style.minHeight = "";
     canvas.hidden = !on;
     svg.style.display = on ? "none" : "";
@@ -910,7 +910,7 @@ export function initTopology3D(opts = {}) {
     const n = i < N ? nodes[i] : null;
     const al = alertText.get(i);
     focusLabel.textContent = i < N
-      ? `Fleet \u203a ${n.host} \u203a ${n.name} \u00b7 ${n.model || "agent"}${al ? " \u00b7 \u25cf " + al : ""}`
+      ? `Fleet \u203a ${n.host} \u203a ${n.name} \u00b7 ${n.model || "agent"}${al ? ` \u00b7 \u25cf ${  al}` : ""}`
       : `Fleet \u203a ${hostNames[i - N] || "host"} \u00b7 ${members[i - N].length} agents`;
     focusLabel.hidden = false;
     for (const g of svg.querySelectorAll(".topo-node")) g.classList.toggle("is-focus", i < N && g.dataset.name === n.name);

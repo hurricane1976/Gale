@@ -54,14 +54,14 @@ async function csp() {
     const problems = [];
     page.on("console", (m) => {
       const t = m.text();
-      if (/content security policy/i.test(t)) problems.push("CSP: " + t.replace(/Note that.*/, "").slice(0, 140));
-      else if (m.type() === "error" && !/Failed to load resource.*(401|404)/.test(t)) problems.push("console.error: " + t.slice(0, 140));
+      if (/content security policy/i.test(t)) problems.push(`CSP: ${  t.replace(/Note that.*/, "").slice(0, 140)}`);
+      else if (m.type() === "error" && !/Failed to load resource.*(401|404)/.test(t)) problems.push(`console.error: ${  t.slice(0, 140)}`);
     });
-    page.on("pageerror", (e) => problems.push("pageerror: " + String(e.message).slice(0, 140)));
-    await page.goto(`${BASE}/${p}.html`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch((e) => problems.push("nav: " + e.message));
+    page.on("pageerror", (e) => problems.push(`pageerror: ${  String(e.message).slice(0, 140)}`));
+    await page.goto(`${BASE}/${p}.html`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch((e) => problems.push(`nav: ${  e.message}`));
     await settle(page);
     const uniq = [...new Set(problems)];
-    say(uniq.length === 0, `${p}.html ${uniq.length ? "\n       " + uniq.join("\n       ") : "no CSP violations / JS errors"}`);
+    say(uniq.length === 0, `${p}.html ${uniq.length ? `\n       ${  uniq.join("\n       ")}` : "no CSP violations / JS errors"}`);
     await page.close();
   }
 }
@@ -80,7 +80,7 @@ async function budget() {
       if (t === "Script") js += e.encodedDataLength; else if (t === "Stylesheet") css += e.encodedDataLength;
     });
     await page.goto(`${BASE}/${p}.html`, { waitUntil: "networkidle2", timeout: 40000 }).catch(() => {});
-    const k = (n) => (n / 1024).toFixed(0) + "K";
+    const k = (n) => `${(n / 1024).toFixed(0)  }K`;
     const ok = js <= BUDGET.js && css <= BUDGET.css && total <= BUDGET.total;
     say(ok, `${p}.html js ${k(js)}/${k(BUDGET.js)} css ${k(css)}/${k(BUDGET.css)} total ${k(total)}/${k(BUDGET.total)}`);
     await page.close();
@@ -132,7 +132,7 @@ async function visual() {
         const d1 = draw(x), d2 = draw(y); let n = 0;
         for (let i = 0; i < d1.length; i += 4) if (Math.abs(d1[i] - d2[i]) + Math.abs(d1[i + 1] - d2[i + 1]) + Math.abs(d1[i + 2] - d2[i + 2]) > 48) n++;
         return n / (d1.length / 4);
-      }, "data:image/png;base64," + readFileSync(file).toString("base64"), "data:image/png;base64," + shot.toString("base64"));
+      }, `data:image/png;base64,${  readFileSync(file).toString("base64")}`, `data:image/png;base64,${  shot.toString("base64")}`);
       const max = LIVE_MAX_DIFF[p] ?? MAX_DIFF;
       if (diff > max) writeFileSync(join(BASELINE, `${p}.${vp}.FAILED.png`), shot);
       say(diff <= max, `${p}.${vp} ${(diff * 100).toFixed(2)}% pixels differ (max ${max * 100}%)`);
@@ -155,13 +155,13 @@ async function phone() {
         if (b.width > 0 && b.right > de.clientWidth + 2) {
           let a = e.parentElement, clipped = false;
           while (a && a !== document.body) { const o = getComputedStyle(a).overflowX; if (o !== "visible") { clipped = true; break; } a = a.parentElement; }
-          if (!clipped && getComputedStyle(e).position !== "fixed") over.push(e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + String(e.className).split(" ")[0]);
+          if (!clipped && getComputedStyle(e).position !== "fixed") over.push(`${e.tagName.toLowerCase() + (e.id ? `#${  e.id}` : "")  }.${  String(e.className).split(" ")[0]}`);
         }
       }
       const dock = document.getElementById("gale-dock"), db = dock && dock.getBoundingClientRect();
       return { sw: de.scrollWidth, cw: de.clientWidth, over: [...new Set(over)].slice(0, 4), dockOk: !db || (db.left >= 0 && db.right <= de.clientWidth) };
     });
-    say(r.sw <= r.cw && r.over.length === 0 && r.dockOk, `${p}.html phone: width ${r.sw}/${r.cw}${r.over.length ? " overflow: " + r.over.join(", ") : ""}${r.dockOk ? "" : " dock off-screen"}`);
+    say(r.sw <= r.cw && r.over.length === 0 && r.dockOk, `${p}.html phone: width ${r.sw}/${r.cw}${r.over.length ? ` overflow: ${  r.over.join(", ")}` : ""}${r.dockOk ? "" : " dock off-screen"}`);
     await page.close();
   }
 }
@@ -178,8 +178,8 @@ async function webgl() {
   const open = async (path, vp, { mobile = false } = {}) => {
     const page = await gl.newPage();
     const errs = [];
-    page.on("pageerror", (e) => errs.push("pageerror: " + String(e.message).slice(0, 120)));
-    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push("console.error: " + m.text().slice(0, 120)); });
+    page.on("pageerror", (e) => errs.push(`pageerror: ${  String(e.message).slice(0, 120)}`));
+    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(`console.error: ${  m.text().slice(0, 120)}`); });
     await page.setViewport({ width: vp[0], height: vp[1], isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
     await page.goto(`${BASE}/${path}`, { waitUntil: "domcontentloaded", timeout: 40000 }).catch(() => {});
     return { page, errs };
@@ -189,17 +189,17 @@ async function webgl() {
     const el = await page.$("#topo-3d-canvas");
     const shot = await el.screenshot({ type: "png" });
     return page.evaluate(async (b64) => {
-      const img = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + b64; });
+      const img = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = `data:image/png;base64,${  b64}`; });
       const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
       const g = c.getContext("2d"); g.drawImage(img, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data, buckets = new Set(); let lit = 0;
       for (let i = 0; i < d.length; i += 4) {
-        if (d[i] + d[i + 1] + d[i + 2] > 330) { lit++; buckets.add((d[i] >> 5) + "," + (d[i + 1] >> 5) + "," + (d[i + 2] >> 5)); }
+        if (d[i] + d[i + 1] + d[i + 2] > 330) { lit++; buckets.add(`${d[i] >> 5  },${  d[i + 1] >> 5  },${  d[i + 2] >> 5}`); }
       }
       return { lit: lit / (d.length / 4), colours: buckets.size };
     }, shot.toString("base64"));
   };
-  const labelsOf = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + " span")].map((x) => x.textContent).filter((t) => /\u00b7/.test(t)), sel);
+  const labelsOf = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(`${s  } span`)].map((x) => x.textContent).filter((t) => /\u00b7/.test(t)), sel);
   const shown = (page) => page.evaluate(() => { const c = document.getElementById("topo-3d-canvas"); return !!c && !c.hidden; });
 
   // 1. fleet.html: opens by default; content; 4 hub labels; focus fly-to; no errors
@@ -217,7 +217,7 @@ async function webgl() {
     await wait(2500);
     const foc = await page.evaluate(() => [...document.querySelectorAll("div")].find((d) => /Brook/.test(d.textContent) && d.getAttribute("aria-live") === "polite" && !d.hidden)?.textContent || "");
     say(/Brook/.test(foc), `fleet: focus event flies to an agent (${foc.slice(0, 40) || "no label"})`);
-    say(errs.length === 0, "fleet: no JS errors" + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `fleet: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   // 2. status.html: host map + ?simulate outage preview ("tidal" 3 agents down -> n-3/n up)
@@ -233,7 +233,7 @@ async function webgl() {
     const tidal = labs.find((t) => /^tidal/.test(t)) || "";
     const mm = /(\d+)\/(\d+) up/.exec(tidal);
     say(!!mm && Number(mm[1]) < Number(mm[2]), `status: ?simulate shows a partial outage in the hub label (${tidal || "no tidal label"})`);
-    say(errs.length === 0, "status: no JS errors" + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `status: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   // 3. home (desktop): lazy map opens when the fleet section is reached
@@ -244,7 +244,7 @@ async function webgl() {
     await wait(10000);
     const open3d = await shown(page), st = open3d ? await canvasStats(page) : { lit: 0, colours: 0 };
     say(open3d && st.lit > 0.002 && st.colours >= 6, `home: lazy 3D map opens with content (lit ${(st.lit * 100).toFixed(2)}%, ${st.colours} colours)`);
-    say(errs.length === 0, "home: no JS errors" + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `home: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   // 3b. metrics spend landscape + ollama GPU skyline/vault (bars3d): canvases have content, no errors
@@ -253,21 +253,21 @@ async function webgl() {
     await wait(6000);
     await page.evaluate((s) => document.getElementById(s)?.scrollIntoView({ block: "start" }), scroll);
     await wait(7000);
-    const el = await page.$("#" + id);
+    const el = await page.$(`#${  id}`);
     let ok = false, detail = "missing";
     if (el) {
       const shot = await el.screenshot({ type: "png" });
       const st = await page.evaluate(async (b64) => {
-        const img = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + b64; });
+        const img = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = `data:image/png;base64,${  b64}`; });
         const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
         const g = c.getContext("2d"); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, set = new Set(); let lit = 0;
-        for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 150) { lit++; set.add((d[i] >> 5) + "," + (d[i + 1] >> 5) + "," + (d[i + 2] >> 5)); }
+        for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 150) { lit++; set.add(`${d[i] >> 5  },${  d[i + 1] >> 5  },${  d[i + 2] >> 5}`); }
         return { lit: lit / (d.length / 4), colours: set.size };
       }, shot.toString("base64"));
       ok = st.lit > 0.01 && st.colours >= 4; detail = `lit ${(st.lit * 100).toFixed(1)}%, ${st.colours} colours`;
     }
     say(ok, `${what}: canvas has content (${detail})`);
-    say(errs.length === 0, `${what}: no JS errors` + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `${what}: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   // 3c. 404 at a NESTED missing path: assets must resolve (base href), the 3D map opens and a page node navigates
@@ -280,7 +280,7 @@ async function webgl() {
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("gale:focus-agent", { detail: { agent: "Metrics" } })));
     await wait(2500);
     say(/\/metrics\.html$/.test(page.url()), `404: picking a node navigates (${page.url().replace(BASE, "")})`);
-    say(errs.length === 0, "404: no JS errors" + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `404: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   // 4. home on a phone: lite mode, scrolling stays possible (touch-action pan-y)
@@ -293,7 +293,7 @@ async function webgl() {
     const ta = open3d ? await page.evaluate(() => document.getElementById("topo-3d-canvas").style.touchAction) : "";
     say(open3d, "phone: lite 3D map opens");
     say(ta === "pan-y", `phone: canvas keeps vertical page scroll (touch-action ${ta || "unset"})`);
-    say(errs.length === 0, "phone: no JS errors" + (errs.length ? "\n       " + errs.join("\n       ") : ""));
+    say(errs.length === 0, `phone: no JS errors${  errs.length ? `\n       ${  errs.join("\n       ")}` : ""}`);
     await page.close();
   }
   await gl.close();

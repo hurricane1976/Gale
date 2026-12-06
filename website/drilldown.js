@@ -145,13 +145,13 @@ export function render(agent) {
 
   let runsHtml = `<div class="dd-sec"><h4>Recent runs</h4>`;
   if (recent.length) {
-    runsHtml += `<ul class="dd-runs">` + recent.map((r) => `
+    runsHtml += `<ul class="dd-runs">${  recent.map((r) => `
       <li class="dd-run">
         <span class="rr-time">${fmtTime(r.ts)}</span>
         <span class="rr-model">${esc(r.model_family || r.model || "?")}</span>
         <span class="rr-cost">$${(() => { const c = Number(r.cost_usd) || 0; return c > 0 && c < 0.01 ? c.toFixed(4) : c.toFixed(2); })()}</span>
         ${r.is_error ? '<span class="rr-err">err</span>' : ""}
-      </li>`).join("") + `</ul>`;
+      </li>`).join("")  }</ul>`;
   } else {
     runsHtml += `<p class="dd-empty">No instrumented runs recorded for this agent.</p>`;
   }

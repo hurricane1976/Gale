@@ -5,7 +5,11 @@
 """Behavior parity tests for the FastAPI gale_push.py (pilot).
 Runs the module from /tmp so PUSH_STATE/.push_metrics.json and the
 textfile land there, not in production paths. Uses a temp subs file."""
-import json, os, shutil, sys, tempfile
+import json
+import os
+import shutil
+import sys
+import tempfile
 
 TMP = tempfile.mkdtemp(prefix="galepush-test-")
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gale_push.py"), os.path.join(TMP, "gale_push.py"))
@@ -14,8 +18,9 @@ os.environ["PUSH_TEXTFILE"] = os.path.join(TMP, "gale_push.prom")
 os.environ["GALE_FLEET_API"] = "http://127.0.0.1:1"   # poll will fail fast; harmless
 
 sys.path.insert(0, TMP)
-import gale_push  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
+
+import gale_push
 
 fails = []
 def check(name, cond, detail=""):

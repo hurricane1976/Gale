@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from datetime import UTC
+
 from fleet_monitor import run_id, timestamp
 
 
@@ -29,8 +31,8 @@ def atomic(path, data):
 
 def execute(args):
     if re.fullmatch(r"\d{8}T\d{6}Z", args.ts):
-        from datetime import datetime, timezone
-        args.ts = timestamp(datetime.strptime(args.ts, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).timestamp())
+        from datetime import datetime
+        args.ts = timestamp(datetime.strptime(args.ts, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC).timestamp())
     started = time.time()
     ident = run_id({'host': 'gale', 'agent': args.agent, 'ts': args.ts})
     trace = hashlib.sha256(ident.encode()).hexdigest()[:32]
@@ -148,7 +150,7 @@ def main():
     parser.add_argument('--model', required=True)
     parser.add_argument('--ts', required=True)
     parser.add_argument('--artifact', required=True)
-    parser.add_argument('--events', default='/var/www/gale-api/task-events.jsonl')
+    parser.add_argument('--events', default='/var/lib/gale-api/task-events.jsonl')
     parser.add_argument('--timeout', type=int, default=2700)
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()

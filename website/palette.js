@@ -231,7 +231,7 @@ export function initPalette() {
     if (!q) return escP(s);
     const idx = s.toLowerCase().indexOf(q);
     if (idx < 0) return escP(s);
-    return escP(s.slice(0, idx)) + "<mark>" + escP(s.slice(idx, idx + q.length)) + "</mark>" + escP(s.slice(idx + q.length));
+    return `${escP(s.slice(0, idx))  }<mark>${  escP(s.slice(idx, idx + q.length))  }</mark>${  escP(s.slice(idx + q.length))}`;
   };
 
   const render = () => {

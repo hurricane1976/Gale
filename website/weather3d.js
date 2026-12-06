@@ -43,7 +43,7 @@ export function initWeather3D() {
     ];
     const dBars = [], dx = [];
     for (let i = 0; i < days; i++) {
-      const dn = new Date(D.time[i] + "T12:00").toLocaleDateString([], { weekday: "short" });
+      const dn = new Date(`${D.time[i]  }T12:00`).toLocaleDateString([], { weekday: "short" });
       dx.push({ x: i * 1.4, text: dn });
       lanes.forEach((l, z) => dBars.push({ x: i * 1.4, z: z * 1.7, w: 1.0, d: 1.2, h: Math.max(0.06, Math.min(1, l.v(i)) * 5), color: l.col(i), tip: `${dn}\n${l.tip(i)}` }));
     }

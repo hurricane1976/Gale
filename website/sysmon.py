@@ -35,10 +35,13 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import psutil
 
+from atomic_write import (
+    write_atomic as _atomic_write,  # B5: fsync + unique tmp + orphan cleanup
+)
 from firewalla import FirewallaClient, FirewallaError
 
 # ---------------------------------------------------------------------------
@@ -57,7 +60,9 @@ INTERVAL_S = 15
 # Sampling cadences are deliberately much slower than the 15s snapshot loop:
 # disk growth is meaningful at hours, not seconds; talkers align with the
 # Firewalla cloud-API cycle (which itself runs ~11 min, see below).
-API_DIR = "/var/www/gale-api"
+# Internal state dir (separated 2026-12-06, review C1). status.json -- the
+# one allowlisted public feed sysmon writes -- stays in the served dir (OUT_PATH).
+API_DIR = "/var/lib/gale-api"
 # node_exporter textfile bridge (item 11): sysmon's JSON-only signals
 # (hwmon temps, NVMe wear, PSI stalls, OOM count, service states, TLS
 # runway, backup age) as Prometheus metrics. The exporter snap watches
@@ -174,7 +179,7 @@ SELF_HOSTNAME = socket.gethostname()
 
 
 def iso_now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def run(cmd, timeout=3):
@@ -205,7 +210,7 @@ def collect_host():
         "os": os_release.get("PRETTY_NAME", "unknown"),
         "kernel": run(["uname", "-r"]),
         "arch": run(["uname", "-m"]),
-        "boot_time": datetime.fromtimestamp(boot, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "boot_time": datetime.fromtimestamp(boot, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "uptime_s": int(time.time() - boot),
         "load": [round(la1, 2), round(la5, 2), round(la15, 2)],
         "cpu_count": psutil.cpu_count(logical=True),
@@ -357,8 +362,8 @@ def collect_hygiene():
         if not m:
             continue
         try:
-            exp = datetime.strptime(m.group(1).strip(), "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
-            days = (exp - datetime.now(timezone.utc)).total_seconds() / 86400
+            exp = datetime.strptime(m.group(1).strip(), "%b %d %H:%M:%S %Y %Z").replace(tzinfo=UTC)
+            days = (exp - datetime.now(UTC)).total_seconds() / 86400
             if cert_days is None or days < cert_days:
                 cert_days, cert_path = round(days, 1), crt
         except ValueError:
@@ -385,8 +390,8 @@ def collect_hygiene():
         with open(os.path.join(API_DIR, "restore-drill.json")) as f:
             drill = json.load(f)
         ts = datetime.strptime((drill.get("ts") or "")[:19],
-                               "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-        drill_age_h = round((datetime.now(timezone.utc) - ts).total_seconds() / 3600, 1)
+                               "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
+        drill_age_h = round((datetime.now(UTC) - ts).total_seconds() / 3600, 1)
     except (OSError, ValueError, TypeError, AttributeError):
         drill = None
     return {"cert_days_left": cert_days, "cert_path": cert_path,
@@ -909,7 +914,7 @@ def _fmt_bytes(n):
 
 
 def collect_ollama():
-    from datetime import datetime, timezone
+    from datetime import datetime
     data = {"ok": False, "addr": OLLAMA_ADDR, "reachable": False,
             "version": None, "loaded": [], "inventory": [],
             "models_total": 0, "vram_loaded_gb": 0.0, "error": None,
@@ -931,7 +936,7 @@ def collect_ollama():
             if exp:
                 try:
                     d = datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
-                    secs = (d - datetime.now(timezone.utc)).total_seconds()
+                    secs = (d - datetime.now(UTC)).total_seconds()
                     mins = int(secs // 60)
                     # keep_alive=-1 models report a far-future expiry (~292y);
                     # rendering "153722852m" is noise -- show open-ended as None
@@ -968,7 +973,7 @@ def collect_ollama():
             })
 
         data["ok"] = True
-    except Exception as native_err:
+    except Exception:
         # Native Ollama down is the expected steady state since the freetoken
         # migration -- fall back before declaring the backend unreachable.
         # Freetoken reports no per-model VRAM/context, so those stay 0/None
@@ -1032,10 +1037,9 @@ def snapshot():
 def write_atomic(path, data):
     d = os.path.dirname(path)
     os.makedirs(d, exist_ok=True)
-    tmp = f"{path}.tmp-{os.getpid()}"
-    with open(tmp, "w") as f:
-        json.dump(data, f, indent=1)
-    os.replace(tmp, path)
+    # B5 (review 2026-12-06): was PID-only tmp name with no fsync -- killed
+    # runs left 0-byte orphans and a crash could promote a truncated file.
+    _atomic_write(path, lambda fh: json.dump(data, fh, indent=1))
     os.chmod(path, 0o644)
 
 
@@ -1091,10 +1095,8 @@ def write_textfile(snap):
             f"# HELP {m} Gale sysmon bridge signal (sysmon.write_textfile)\n"
             f"# TYPE {m} gauge\n" + "\n".join(ls) + "\n"
             for m, ls in sorted(fams.items()))
-        tmp = f"{TEXTFILE_PATH}.tmp-{os.getpid()}"
-        with open(tmp, "w") as f:
-            f.write(body)
-        os.replace(tmp, TEXTFILE_PATH)
+        # B5: raw text via the shared atomic helper (was PID tmp, no fsync).
+        _atomic_write(TEXTFILE_PATH, lambda fh: fh.write(body))
     except OSError as e:
         sys.stderr.write(f"sysmon: textfile write failed: {e!r}\n")
 
@@ -1130,10 +1132,8 @@ def append_jsonl(path, row, keep_days=HISTORY_KEEP_DAYS):
                         continue
                     kept.append(ln)
                 if drop:
-                    tmp = f"{path}.tmp-{os.getpid()}"
-                    with open(tmp, "w") as f:
-                        f.write("\n".join(kept) + ("\n" if kept else ""))
-                    os.replace(tmp, path)
+                    # B5: shared atomic helper (was PID tmp, no fsync).
+                    _atomic_write(path, lambda fh: fh.write("\n".join(kept) + ("\n" if kept else "")))
             except OSError:
                 pass
     except OSError as e:
@@ -1321,7 +1321,7 @@ def uptime_history(targets, full_targets):
         else:
             day[today] = max(int(day.get(today, 0) or 0), sev)
     # roll the window
-    cutoff = (datetime.now(timezone.utc).date().toordinal() - UPTIME_DAYS + 1)
+    cutoff = (datetime.now(UTC).date().toordinal() - UPTIME_DAYS + 1)
     for name in list(targets_led):
         day = targets_led[name]
         for d in [k for k in day if len(k) == 10
@@ -1329,10 +1329,8 @@ def uptime_history(targets, full_targets):
             del day[d]
     led["updated"] = iso_now()
     try:
-        tmp = f"{UPTIME_HISTORY_PATH}.tmp-{os.getpid()}"
-        with open(tmp, "w") as f:
-            json.dump(led, f)
-        os.replace(tmp, UPTIME_HISTORY_PATH)
+        # B5: shared atomic helper (was PID tmp, no fsync).
+        _atomic_write(UPTIME_HISTORY_PATH, lambda fh: json.dump(led, fh))
     except OSError as e:
         sys.stderr.write(f"sysmon: uptime ledger write failed: {e!r}\n")
     # shape for the dashboard: aligned per-target arrays over the window

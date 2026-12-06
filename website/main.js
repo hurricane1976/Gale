@@ -323,11 +323,11 @@ export function renderWakeDots(events) {
   const busyHr = new Date((nowH - (23 - busyH)) * 3600e3).getHours();
   // per-dot labels + a text summary (#67): the data was title-only, invisible
   // to screen readers
-  box.innerHTML = counts.map((c, i) => {
+  box.innerHTML = `${counts.map((c, i) => {
     const lvl = c === 0 ? "" : c >= max && max > 2 ? "hot" : "on";
     const hr = new Date((nowH - (23 - i)) * 3600e3).getHours();
     return `<i class="wake-dot${lvl ? ` ${lvl}` : ""}" title="${hr}:00 — ${c} event${c === 1 ? "" : "s"}" aria-label="${hr}:00, ${c} event${c === 1 ? "" : "s"}"></i>`;
-  }).join("") + `<span class="wake-dots-label">24h wake activity · ${events.length} events · busiest ${busyH}:00 with ${counts[busyH]}</span>`;
+  }).join("")  }<span class="wake-dots-label">24h wake activity · ${events.length} events · busiest ${busyH}:00 with ${counts[busyH]}</span>`;
 }
 
 /* ---- §12 spend & quota: cost by host + busiest agents, last 24h ---- */

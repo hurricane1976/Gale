@@ -246,7 +246,7 @@ function init() {
   agents.forEach((a) => byName.set(a.name.toLowerCase(), a));
 
   function describe(a) {
-    return `${a.name} · ${a.host} host` + (a.alertText ? ` · ${a.alertText}` : " · no open alerts");
+    return `${a.name} · ${a.host} host${  a.alertText ? ` · ${a.alertText}` : " · no open alerts"}`;
   }
   function select(a) {
     selected = a;
@@ -437,7 +437,7 @@ function init() {
   const pointer = { x: 0, y: 0, in: false };
 
   /* ---------- labels ---------- */
-  const mkLabel = (cls, text) => { const el = document.createElement("span"); el.className = "galaxy-label " + cls; el.textContent = text; labelsEl?.appendChild(el); return el; };
+  const mkLabel = (cls, text) => { const el = document.createElement("span"); el.className = `galaxy-label ${  cls}`; el.textContent = text; labelsEl?.appendChild(el); return el; };
   const hostLabels = HOSTS.map((h) => mkLabel("is-host", h.name)); hostLabels.forEach((el, i) => { el.dataset.host = HOSTS[i].id; });
   const tipEl = mkLabel("is-tip", ""); tipEl.hidden = true;
   const selEl = mkLabel("is-sel", ""); selEl.hidden = true;
@@ -590,7 +590,7 @@ function init() {
       if (sp) { hostLabels[i].hidden = false; place(hostLabels[i], sp, 0, -8); } else hostLabels[i].hidden = true;
     });
     const showTip = hover && hover !== selected;
-    tipEl.hidden = !showTip; if (showTip) { tipEl.textContent = hover.name + (hover.alert ? " · " + (hover.alert === 2 ? "crit" : "warn") : ""); const sp = project(agentPos(hover, t)); sp ? place(tipEl, sp, 0, 14) : (tipEl.hidden = true); }
+    tipEl.hidden = !showTip; if (showTip) { tipEl.textContent = hover.name + (hover.alert ? ` · ${  hover.alert === 2 ? "crit" : "warn"}` : ""); const sp = project(agentPos(hover, t)); sp ? place(tipEl, sp, 0, 14) : (tipEl.hidden = true); }
     selEl.hidden = !selected; if (selected) { selEl.textContent = selected.name; const sp = project(agentPos(selected, t)); sp ? place(selEl, sp, 0, 22) : (selEl.hidden = true); }
 
     if (++frames === 2) { document.documentElement.dataset.galaxy = "ready"; window.__galaxy = { frames: () => frames, particles: () => nParts, quality: () => quality }; }

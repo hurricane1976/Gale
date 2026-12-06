@@ -1,0 +1,38 @@
+# GALE — ruff config (review 2026-12-06 A8: the repo had no Python linter at
+# all). The backends are operational scripts (services + cron bridges); the
+# ruleset below catches REAL bugs plus safe modernization auto-fixes.
+#
+# Deliberately NOT selected -- judgment calls, each with its reason:
+#   BLE001 blind-except (81 hits): defensive `except Exception` IS the design
+#     in bridge/proxy code -- one agent's bad payload must not kill the loop.
+#   S110/S112 try-except-pass/continue (17): same resilience philosophy.
+#   SIM115/SIM117 open/with style (23): some handles are intentionally long-
+#     lived or one-shot scripts; churn without benefit.
+#   PLW1510 subprocess-run-without-check (8): bridges continue past failed
+#     probes on purpose (best-effort telemetry).
+#   EXE001 shebang-not-executable (24): cron/systemd invoke these via an
+#     explicit `python3 /path`, the shebang is decorative.
+#   RUF059 unused-unpacked (5): `a, _ = ...` patterns are deliberate.
+#   FURB162 fromisoformat-replace-z (8): valid py3.11+ simplification, but
+#     hand-review each call site instead of bulk-rewriting date parsing.
+target-version = "py312"
+
+[lint]
+select = [
+  "F",        # pyflakes: undefined names, unused imports/variables, f-strings
+  "UP",       # pyupgrade: timezone.utc, redundant open modes (safe, auto-fixable)
+  "I001",     # import sorting
+  "RUF100",   # stale noqa directives
+  "FURB167",  # re flags: re.U alias -> re.UNICODE (safe, auto-fixable)
+  "PLC0206",  # dict indexing without .items() where a loop intends pairs
+]
+# UP031 (printf -> f-string, 15 hits) deliberately NOT enforced: the remaining
+# sites are percent-formats inside error paths of live services; rewriting
+# them is cosmetic churn on code that works. Adopt during Phase 4 migrations
+# when each service is touched anyway.
+ignore = ["UP031"]
+
+[lint.per-file-ignores]
+# tools/test_*.py and check scripts legitimately import for side effects /
+# redefine names in tiny scopes; keep pyflakes but no import-sort nagging.
+"tools/kuma_*.py" = ["I001"]
