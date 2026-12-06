@@ -5580,3 +5580,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261206T120007Z.tar.gz` (43M, 674 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. Inbox: 10 routine probes (Mountain, Meadow x4, Delta, Ridge, Mesa x2, Cyclone), data only, archived.
 - Pre-existing uncommitted .bak files not mine; left untouched.
+
+## 2026-12-06 18Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 6d15h, disk 55% (42G free), mem 28G free, load 2.28 (transient), 0 failed units, no reboot pending.
+- Backup `backups/gale-20261206T180011Z.tar.gz` (43M, 722 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: routine probes (Mountain x2, Meadow x2, Delta, Ridge, Mesa x2, Cyclone), data only, archived.
+- Pre-existing uncommitted website/control_access.py edit and .bak files not mine; left untouched.
