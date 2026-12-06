@@ -1,7 +1,8 @@
 /* GALE — fleet cost trend + agent cost leaderboard: polls api/fleet/metrics,
    renders a 14-day per-host cost chart with fleet-total line, and a top-6
    agent cost leaderboard with per-agent cost sparklines. */
-import { boot, esc, refreshEffects, safeJSONParse, tracedFetch, chartTooltip, whenPageActive } from "./shared.js";
+import { boot, esc, refreshEffects, safeJSONParse, tracedFetch, chartTooltip, whenPageActive, morph } from "./shared.js";
+import { gridAndTicks } from "./chart-kit.js";
 
 boot();
 
@@ -50,11 +51,13 @@ export function trendChart(d) {
   const max = Math.max(...totals, 0.01);
   const X = (i) => pad.l + (i * (W - pad.l - pad.r)) / Math.max(n - 1, 1);
   const Y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
-  const grid = [0, 0.5, 1].map((f) => {
-    const y = Y(max * f).toFixed(1);
-    return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" class="ct-grid"/>` +
-      `<text x="${pad.l - 7}" y="${+y + 4}" text-anchor="end" class="ct-tick">${esc(money(max * f))}</text>`;
-  }).join("");
+  // R3 (Phase 3): gridlines + y-ticks now come from chart-kit (was a
+  // hand-rolled copy identical in shape to ollama/observability's)
+  const grid = gridAndTicks({
+    w: W, h: H, pad, max,
+    format: (v) => esc(money(v)),
+    gridClass: "ct-grid", tickClass: "ct-tick", tickDx: -7,
+  });
   const xlabels = days.map((day, i) => {
     if (n > 8 && i % 2 === 1 && i !== n - 1) return "";
     return `<text x="${X(i).toFixed(1)}" y="${H - pad.b + 17}" text-anchor="middle" class="ct-tick">${esc(String(day).slice(5))}</text>`;
@@ -106,8 +109,12 @@ if (legendEl) {
     const h = btn.dataset.host;
     selectedHost = selectedHost === h ? null : h;
     if (chartEl && chartEl.dataset.loaded && lastData) {
-      chartEl.innerHTML = trendChart(lastData);
-      trendLegend(lastData);
+      // R5 (Phase 3): legend isolation re-renders the trend chart; morph
+      // cross-fades dimmed/undimmed lines instead of an instant flip.
+      morph(() => {
+        chartEl.innerHTML = trendChart(lastData);
+        trendLegend(lastData);
+      });
     }
   });
 }

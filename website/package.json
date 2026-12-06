@@ -12,7 +12,7 @@
     "watch": "node build.mjs --watch",
     "test": "node render-test.mjs",
     "audit": "node tools/audit.mjs",
-    "lint": "eslint . --max-warnings 86",
+    "lint": "eslint . --max-warnings 67",
     "lint:css": "stylelint \"**/*.css\"",
     "lint:all": "npm run lint && npm run lint:css",
     "check": "node tools/syntax-check.mjs",
@@ -23,7 +23,10 @@
     "test:e2e": "playwright test",
     "size": "node tools/size-report.mjs",
     "deploy": "node build.mjs && bash deploy.sh",
-    "ci": "npm run lint:all && npm run test:unit && npm run test && npm run build && npm run size"
+    "ci": "npm run lint:all && npm run typecheck && npm run test:unit && npm run test && npm run build && npm run size",
+    "typecheck": "node tools/typecheck.mjs",
+    "typecheck:update": "node tools/typecheck.mjs --update",
+    "dev": "node dev.mjs"
   },
   "//deps": "review 2026-12-06 Phase 1: vitest/@vitest-browser/playwright-old/size-limit/synckit removed -- none were installed or used (test:unit is plain node:assert scripts; e2e uses @playwright/test with the system chromium). chrome-launcher/puppeteer-core/socket.io-client were phantom deps imported by tools/ but never declared.",
   "devDependencies": {
@@ -35,7 +38,8 @@
     "puppeteer-core": "^24.0.0",
     "socket.io-client": "^4.8.0",
     "stylelint": "^16.0.0",
-    "stylelint-config-standard": "^36.0.0"
+    "stylelint-config-standard": "^36.0.0",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "zod": "^4.6.5"

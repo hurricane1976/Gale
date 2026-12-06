@@ -96,7 +96,8 @@ sudo mkdir -p /var/www/gale
 # mints exactly one hash per name afterwards.
 sudo rm -f /var/www/gale/gale.*.css /var/www/gale/mobile.*.css \
   /var/www/gale/fleet-tidal.*.css /var/www/gale/cinematic.*.css \
-  /var/www/gale/storm-scene.*.css /var/www/gale/fonts.*.css
+  /var/www/gale/storm-scene.*.css /var/www/gale/fonts.*.css \
+  /var/www/gale/weather.*.css /var/www/gale/ollama.*.css
 # Same merge hazard for hashed scripts (rum.<hash>.js etc, review #7).
 sudo rm -f /var/www/gale/rum.*.js /var/www/gale/boot-shared.*.js \
   /var/www/gale/lost-boot.*.js /var/www/gale/runbooks-steps.*.js
@@ -109,14 +110,17 @@ sudo rm -f /var/www/gale/package.json /var/www/gale/package-lock.json
 # idempotent on every deploy (review 2026-12-06 Phase 1):
 #   - 8 retired smart-home page modules (Q1 stubs, 2026-12-06)
 #   - 5 abandoned particle/effect experiments + visual-enhancements.css
-#   - specrules.json (no speculationrules reference anywhere)
+# NOTE: specrules.json used to be purged here (it had been deleted from the
+# repo in Oct while gale-sec.conf's Link header kept referencing it). Phase 3
+# restored the file with a CORRECT Speculation Rules schema (the old copy
+# used an invalid "current" key and regex-in-glob patterns) -- it must stay
+# in the docroot; do not re-add it to this purge list.
 sudo rm -f /var/www/gale/energy.js /var/www/gale/energy-costs.js \
   /var/www/gale/cameras.js /var/www/gale/presence.js /var/www/gale/routines.js \
   /var/www/gale/guest-mode.js /var/www/gale/maintenance.js /var/www/gale/notifications.js \
   /var/www/gale/ember-particles.js /var/www/gale/particle-burst.js \
   /var/www/gale/particle-trails.js /var/www/gale/ripple-effects.js \
-  /var/www/gale/sparkle.js /var/www/gale/visual-enhancements.css \
-  /var/www/gale/specrules.json
+  /var/www/gale/sparkle.js /var/www/gale/visual-enhancements.css
 # dist/ has content-hashed chunk filenames (esbuild code splitting) -- `cp -r`
 # into an existing dist/ *merges*, so a stale hashed chunk from a previous
 # build never gets removed. Replace the whole directory instead.

@@ -2,6 +2,7 @@
    board per host (14-day sparkline, 24h stats, agent roster). */
 import { boot, esc, refreshEffects, tracedFetch, activeInterval } from "./shared.js";
 import { visibleAlerts } from "./alert-filter.js";
+import { staticSparkline } from "./chart-kit.js";
 
 boot();
 
@@ -61,25 +62,19 @@ function money(v) {
   return v < 10 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`;
 }
 
+/* chart-kit extraction (Phase 3): geometry lives in chart-kit.js. Paint is
+   fully class-driven (fleet-tidal.css .hb-spark*, colors via the --hb custom
+   property set on .host-board); `hue` is kept in the signature for API
+   stability but was never used by the old builder either. */
 export function sparkline(vals, hue) {
-  if (!vals || !vals.length) return `<div class="hb-spark-empty">no series</div>`;
-  vals = vals.map((v) => (Number.isFinite(v) ? v : 0));
-  const W = 400, H = 64, pad = 4;
-  const max = Math.max(...vals, 1);
-  const step = (W - pad * 2) / Math.max(vals.length - 1, 1);
-  const pts = vals.map((v, i) => {
-    const x = pad + i * step;
-    const y = H - pad - (v / max) * (H - pad * 2);
-    return [x, y];
+  return staticSparkline(vals, {
+    svgClass: "hb-spark",
+    areaClass: "hb-spark-area",
+    lineClass: "hb-spark-line",
+    dotClass: "hb-spark-dot",
+    dot: true,
+    empty: `<div class="hb-spark-empty">no series</div>`,
   });
-  const line = pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
-  const area = `${pad},${H - pad} ${line} ${W - pad},${H - pad}`;
-  const last = pts[pts.length - 1];
-  return `<svg class="hb-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-    <polygon class="hb-spark-area" points="${area}"/>
-    <polyline class="hb-spark-line" points="${line}"/>
-    <circle class="hb-spark-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3"/>
-  </svg>`;
 }
 
 export function hostBoard(h, d) {

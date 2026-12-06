@@ -8,7 +8,9 @@
 export default [
   {
     files: ["*.js", "tools/**/*.mjs"],
-    ignores: ["dist/**", "node_modules/**", "assets/vendor/**"],
+    // tools/tmp/ is git-ignored scratch (debug harnesses); it must not move
+    // the ratchet (Phase 3: it silently contributed 19 warnings to the gate).
+    ignores: ["dist/**", "node_modules/**", "assets/vendor/**", "tools/tmp/**"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",

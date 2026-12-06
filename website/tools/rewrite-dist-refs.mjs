@@ -66,7 +66,7 @@ for (const name of readdirSync(root)) {
 // the DEPLOYED copy only: strip comments, collapse whitespace. The unhashed
 // originals stay in the docroot (404.html imports, smoke, old SW caches) and
 // are minified identically so both variants match byte-for-byte modulo the name.
-const CSS = ["gale", "fleet-tidal", "cinematic", "storm-scene", "mobile", "fonts"];
+const CSS = ["gale", "fleet-tidal", "cinematic", "storm-scene", "mobile", "fonts", "weather", "ollama"];
 // esbuild CSS minify (#97): the hand-rolled regex collapsed whitespace INSIDE
 // quoted strings and data-URIs (fleet-tidal's SVG noise data-URI contains
 // literal spaces). esbuild is already a devDependency and is grammar-aware.

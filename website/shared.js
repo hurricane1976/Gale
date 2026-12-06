@@ -155,6 +155,10 @@ function flushEffects() {
   dirty.clear();
   for (const fx of batch) {
     if (fx.dead) continue;
+    // SHR-10 v2 (review 2026-12-06): an effect bound to an element that has
+    // left the DOM is disposed here, not just skipped -- the bind* helpers
+    // pass el, so subscriptions can't accumulate across re-renders.
+    if (fx.el && !fx.el.isConnected) { fx.dispose(); continue; }
     fx.deps.forEach((s) => s.delete(fx));
     fx.deps.clear();
     STACK.push(fx);
@@ -163,12 +167,64 @@ function flushEffects() {
   }
 }
 
-export function effect(fn) {
-  const fx = { fn, deps: new Set(), dead: false };
+export function effect(fn, el) {
+  const fx = { fn, deps: new Set(), dead: false, el: el || null };
+  // SHR-10 v2: a real dispose handle. The `dead` flag used to be vestigial
+  // (checked in flushEffects, never set by anything); now dispose() sets it
+  // and unwires the subscription + pending flush in one step.
+  fx.dispose = () => {
+    if (fx.dead) return;
+    fx.dead = true;
+    for (const s of fx.deps) s.delete(fx);
+    fx.deps.clear();
+    dirty.delete(fx);
+  };
   STACK.push(fx);
   try { fx.fn(); } catch (e) { console.warn("effect error", e); }
   STACK.pop();
   return fx;
+}
+
+/** Run fn without subscribing the currently-running effect to any signal it
+ *  reads -- the "read without reacting" escape hatch (SHR-10 v2). */
+export function untrack(fn) {
+  const top = STACK.pop();
+  try { return fn(); } finally { if (top) STACK.push(top); }
+}
+
+/** Derived value (SHR-10 v2: added before the signals pattern spread
+ *  further). Re-evaluates batched when any signal it reads changes and
+ *  notifies its own readers only when the derived value actually differs.
+ *  Returns a getter with .dispose() for the underlying subscription. */
+export function computed(fn) {
+  const subs = new Set();
+  let value;
+  const recompute = () => {
+    const next = fn();
+    if (next !== value) {
+      value = next;
+      for (const s of subs) dirty.add(s);
+      if (!flushQueued) { flushQueued = true; queueMicrotask(flushEffects); }
+    }
+  };
+  const fx = { fn: recompute, deps: new Set(), dead: false };
+  fx.dispose = () => {
+    if (fx.dead) return;
+    fx.dead = true;
+    for (const s of fx.deps) s.delete(fx);
+    fx.deps.clear();
+    dirty.delete(fx);
+  };
+  STACK.push(fx);
+  try { recompute(); } catch (e) { STACK.pop(); throw e; }
+  STACK.pop();
+  const get = () => {
+    const reader = STACK[STACK.length - 1];
+    if (reader) subs.add(reader);
+    return value;
+  };
+  get.dispose = fx.dispose;
+  return get;
 }
 
 /* ---- W3C traceparent (ROADMAP #7): every data fetch carries a trace
@@ -265,16 +321,18 @@ export async function tracedFetch(url, opts = {}) {
 }
 
 /* Effect variants bound to an element: recompute via setText/setHTML (which
-   already no-op on identical content), and die when the element leaves the
-   DOM -- checked on every run, no observers needed. */
+   already no-op on identical content). SHR-10 v2: the effect is passed `el`,
+   so flushEffects DISPOSES it (unwiring signal subscriptions) once the
+   element leaves the DOM -- before, the subscription lived forever and only
+   the DOM write was guarded. */
 export function bindText(el, fn) {
   if (!el) return;
-  effect(() => { if (el.isConnected) setText(el, fn()); });
+  effect(() => { if (el.isConnected) setText(el, fn()); }, el);
 }
 
 export function bindHTML(el, fn) {
   if (!el) return;
-  effect(() => { if (el.isConnected) setHTML(el, fn()); });
+  effect(() => { if (el.isConnected) setHTML(el, fn()); }, el);
 }
 
 

@@ -1,6 +1,6 @@
 /* GALE — telemetry metrics: polls /api/fleet/metrics, renders 14-day daily
    wakings/cost as stacked SVG bars and the fleet-node liveness sweep. */
-import { boot, esc, refreshEffects, setHTML, setText, patchList, tracedFetch, chartTooltip, skeleton, whenNear, downloadFile, whenPageActive, safeJSONParse } from "./shared.js";
+import { boot, esc, refreshEffects, setHTML, setText, patchList, tracedFetch, chartTooltip, skeleton, whenNear, downloadFile, whenPageActive, safeJSONParse, morph } from "./shared.js";
 import { metricsPayload, validate } from "./payloads.js";
 
 boot();
@@ -49,7 +49,9 @@ const rangeGroup = $("metric-range");
 rangeGroup?.querySelectorAll("[data-days]").forEach((button) => button.addEventListener("click", () => {
   chartWindow = Number(button.dataset.days) === 7 ? 7 : 14;
   rangeGroup.querySelectorAll("[data-days]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-  if (DATA) renderAll();
+  // R5 (Phase 3): the 7d/14d switch used to teleport the charts; morph
+  // cross-fades the re-render (identical pixels animate nothing).
+  if (DATA) morph(renderAll);
 }));
 const comparePanel = $("metric-period-comparison"), compareToggle = $("metric-compare-toggle");
 compareToggle?.addEventListener("click", () => {

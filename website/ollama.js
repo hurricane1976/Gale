@@ -4,6 +4,7 @@
    (allowlisted, rate-limited server-side); delete always asks for a typed
    model name, unload always asks once — shared infrastructure, not toys. */
 import { tracedFetch, boot, esc, clamp, refreshEffects, trapFocus, REDUCED, setVitals, chartTooltip, skeleton, whenNear, setHTML, setText, whenPageActive, safeJSONParse } from "./shared.js";
+import { gridAndTicks } from "./chart-kit.js";
 
 boot();
 
@@ -347,11 +348,12 @@ function renderVramChart() {
   const y = (v) => H - pad.b - (v / maxGB) * (H - pad.t - pad.b);
   const pts = series.map((s) => `${(pad.l + clamp(xAt(s.ts, t0, span)) * (W - pad.l - pad.r)).toFixed(1)},${y((s.vram_bytes || 0) / 1e9).toFixed(1)}`);
   const area = `M${pad.l},${(H - pad.b).toFixed(1)} L${  pts.join(" L")  } L${(W - pad.r).toFixed(1)},${(H - pad.b).toFixed(1)} Z`;
-  const ticks = [0, 0.5, 1].map((f) => {
-    const ty = (H - pad.b - f * (H - pad.t - pad.b)).toFixed(1);
-    return `<line x1="${pad.l}" y1="${ty}" x2="${W - pad.r}" y2="${ty}" stroke="var(--line)"/>
-      <text x="${pad.l - 6}" y="${+ty + 4}" text-anchor="end" class="obs-tick">${(maxGB * f).toFixed(1)}G</text>`;
-  }).join("");
+  // R3 (Phase 3): chart-kit gridlines + y-ticks
+  const ticks = gridAndTicks({
+    w: W, h: H, pad, max: maxGB,
+    format: (v) => `${v.toFixed(1)}G`,
+    lineStroke: "var(--line)", tickClass: "obs-tick",
+  });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VRAM in use over 24h">
     ${ticks}
     <g>${downBands(HIST.series, t0, span, pad.t, H - pad.b)}</g>
@@ -386,11 +388,12 @@ function renderLatencyChart() {
   const maxMs = Math.max(p98[Math.floor(p98.length * 0.98)] || 10, 10) * 1.3;
   const y = (v) => H - pad.b - (Math.min(v, maxMs) / maxMs) * (H - pad.t - pad.b);
   const pts = series.map((s) => `${(pad.l + clamp(xAt(s.ts, t0, span)) * (W - pad.l - pad.r)).toFixed(1)},${y(s.latency_ms || 0).toFixed(1)}`);
-  const ticks = [0, 1].map((f) => {
-    const ty = (H - pad.b - f * (H - pad.t - pad.b)).toFixed(1);
-    return `<line x1="${pad.l}" y1="${ty}" x2="${W - pad.r}" y2="${ty}" stroke="var(--line)"/>
-      <text x="${pad.l - 6}" y="${+ty + 4}" text-anchor="end" class="obs-tick">${Math.round(maxMs * f)}ms</text>`;
-  }).join("");
+  // R3 (Phase 3): chart-kit gridlines + y-ticks
+  const ticks = gridAndTicks({
+    w: W, h: H, pad, max: maxMs, steps: [0, 1],
+    format: (v) => `${Math.round(v)}ms`,
+    lineStroke: "var(--line)", tickClass: "obs-tick",
+  });
   const last = series[series.length - 1];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="API latency over 24h">
     ${ticks}

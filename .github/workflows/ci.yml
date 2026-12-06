@@ -37,6 +37,25 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run lint:css
+      # checkJs ratchet (review Q4 / Phase 3): per-file error-count baseline
+      # in tools/typecheck-baseline.json -- may go down, never up.
+      - run: npm run typecheck
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # ruff pinned to the version the curated website/ruff.toml was tuned
+      # against (Phase 1). pyright deliberately NOT added: the Python side
+      # has no type stubs and ruff+F+tests cover the real-bug classes; a
+      # pyright baseline would be phase-4+ work of its own.
+      - run: pip install ruff==0.17.6 pyyaml
+      - run: ruff check .
+      - run: python3 -m py_compile *.py tools/*.py
+      - run: python3 tools/test_monitoring.py
 
   test:
     runs-on: ubuntu-latest

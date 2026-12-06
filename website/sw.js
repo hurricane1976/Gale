@@ -18,7 +18,7 @@
    also re-checks this file byte-for-byte on its own schedule and updates
    if it differs, but a version bump forces immediate cache invalidation
    on activate. */
-const CACHE_VERSION = "gale-v23";
+const CACHE_VERSION = "gale-v24";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const ASSET_META_CACHE = `${CACHE_VERSION}-asset-meta`;
@@ -48,6 +48,7 @@ const SHELL_ASSETS = [
   "/network.html", "/reliability.html", "/operations.html",
   "/runbooks.html", "/404.html", "/offline.html",
   "/gale.css", "/fleet-tidal.css", "/mobile.css", "/cinematic.css", "/storm-scene.css", "/fonts.css",
+  "/weather.css", "/ollama.css", "/specrules.json",
   "/assets/fonts/inter.woff2", "/assets/fonts/fraunces.woff2", "/assets/fonts/jetbrains-mono.woff2",
   "/dist/main.js", "/dist/storm-scene.js", "/dist/cinematic.js", "/dist/fleet.js",
   "/dist/topology3d.js", "/dist/glsky.js", "/dist/palette.js", "/dist/kiosk.js",

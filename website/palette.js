@@ -4,6 +4,22 @@
    Built on <dialog>: native focus trap + Esc. House tokens only. */
 import { visibleAlerts } from "./alert-filter.js"; // AF-1: one display policy, not an inlined copy
 
+/* View-transition wrapper (Phase 3 R5): runs fn inside startViewTransition
+   when available; identical pixels animate nothing; reduced-motion and old
+   browsers call fn directly. Local copy -- palette.js does not import
+   shared.js (standalone boot is a design constraint here). */
+const vt = (fn) => {
+  try {
+    if (typeof document !== "undefined" && document.startViewTransition &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t = document.startViewTransition(fn);
+      if (t) for (const k of ["finished", "ready", "updateCallbackDone"]) if (t[k] && t[k].catch) t[k].catch(() => {});
+      return;
+    }
+  } catch { /* fall through to plain call */ }
+  fn();
+};
+
 const PAGES = [
   ["Dashboard", "index.html", "home · hero · record of work"],
   ["Fleet topology", "fleet.html", "91-edge mesh · host clusters"],
@@ -265,7 +281,7 @@ export function initPalette() {
   const choose = (i) => {
     const it = filtered[i];
     if (!it) return;
-    dlg.close();
+    vt(() => dlg.close());
     it.go();
   };
 
@@ -278,7 +294,10 @@ export function initPalette() {
     active = 0;
     if (cachedItems) { items = cachedItems; }
     render();
-    dlg.showModal();
+    // R5 (Phase 3): morph the dialog in/out instead of popping. The VT
+    // helper is local because palette.js is deliberately standalone (no
+    // shared.js import by design -- "boot isolation", pass #4).
+    vt(() => dlg.showModal());
     input.focus();
     if (cachedItems && Date.now() - cachedAt < 60000) return;
     collectItems().then((fresh) => {
@@ -292,7 +311,7 @@ export function initPalette() {
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      dlg.open ? dlg.close() : open();
+      dlg.open ? vt(() => dlg.close()) : open();
     }
     // "/" opens the palette too, when the user isn't already typing (#65):
     // browsers reserve Ctrl+K for the address bar on some layouts, and a
@@ -309,7 +328,7 @@ export function initPalette() {
       if (!typing) { e.preventDefault(); openHelp(); }
     }
   });
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) vt(() => dlg.close()); });
   list.addEventListener("click", (e) => {
     const li = e.target.closest("li[data-i]");
     if (li) choose(+li.dataset.i);

@@ -1,0 +1,24 @@
+{
+  "prerender": [
+    {
+      "where": {
+        "href_matches": [
+          "/index.html",
+          "/fleet.html",
+          "/status.html",
+          "/operations.html",
+          "/galaxy.html",
+          "/network.html",
+          "/metrics.html",
+          "/observability.html",
+          "/reliability.html",
+          "/ollama.html",
+          "/agora.html",
+          "/runbooks.html",
+          "/weather.html"
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

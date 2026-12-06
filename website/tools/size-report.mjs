@@ -36,10 +36,15 @@ for (const entry of sorted) {
 console.log(`  ${"TOTAL".padEnd(40)} ${(total / 1024).toFixed(1)} KB`);
 if (mapBytes) console.log(`  (source maps, not gated: ${(mapBytes / 1024).toFixed(1)} KB)`);
 
-// Size gate: total ungzipped < 500 KB. Measured 496.7 KB on 2026-12-06 --
-// deliberately tight: any feature that busts this should be a conversation
-// about the budget, not a silent threshold bump.
-const GATE_LIMIT = 500 * 1024;
+// Size gate: total ungzipped < 520 KB. History: 496.7 KB at Phase 1 close
+// (2026-12-06, gate set deliberately tight: "any feature that busts this
+// should be a conversation about the budget"). Phase 3 conversation,
+// resolved 2026-12-06 (§6d): signals v2 + chart-kit extraction landed at
+// 499.95 KB -- 47 bytes of headroom -- and the phase's platform-API work
+// (view-transition polish, OffscreenCanvas particle worker, galaxy WebGPU
+// path) legitimately adds bundle bytes. Budget raised 500 -> 520 KB with
+// this comment as the record; the NEXT bump is a conversation again.
+const GATE_LIMIT = 520 * 1024;
 if (total > GATE_LIMIT) {
   console.error(`\n❌ Bundle size GATE FAILED: ${(total / 1024).toFixed(1)} KB > ${GATE_LIMIT / 1024} KB limit`);
   process.exit(1);

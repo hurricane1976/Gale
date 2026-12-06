@@ -2,6 +2,7 @@
    cost/tokens/wall-clock counters as inline SVG + tables. No chart library,
    house tokens only. Counters only — the feed carries no message content. */
 import { boot, esc, clamp, refreshEffects, setHTML, setText, patchList, tracedFetch, whenNear, downloadFile, whenPageActive, safeJSONParse } from "./shared.js";
+import { gridAndTicks } from "./chart-kit.js";
 import { observabilityPayload, validate } from "./payloads.js";
 
 boot();
@@ -115,11 +116,12 @@ function renderCostChart(d) {
     return `${cx},${cy}`;
   }).join(" ");
   const spark = `<polyline class="bar-spark" points="${sparkPts}"/>`;
-  const ticks = [0, 0.5, 1].map((f) => {
-    const y = (H - pad.b - f * (H - pad.t - pad.b)).toFixed(1);
-    return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--line)"/>
-      <text x="${pad.l - 6}" y="${+y + 4}" text-anchor="end" class="obs-tick">$${(maxCost * f).toFixed(3)}</text>`;
-  }).join("");
+  // R3 (Phase 3): chart-kit gridlines + y-ticks
+  const ticks = gridAndTicks({
+    w: W, h: H, pad, max: maxCost,
+    format: (v) => `$${v.toFixed(3)}`,
+    lineStroke: "var(--line)", tickClass: "obs-tick",
+  });
   const first = esc(runs[0].ts.slice(5, 16).replace("T", " "));
   const last = esc(runs[runs.length - 1].ts.slice(5, 16).replace("T", " "));
   setHTML(wrap, `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Cost per run">

@@ -1,7 +1,8 @@
 /* GALE — agent drill-down: click a member card or timeline tag to open a
    side panel with 24h stats, a 14-day sparkline, and recent runs.
    Data: /api/fleet/metrics (per_agent_24h) + /api/fleet/observability (runs). */
-import { boot, esc, refreshEffects, trapFocus, tracedFetch } from "./shared.js";
+import { boot, esc, refreshEffects, trapFocus, tracedFetch, morph } from "./shared.js";
+import { staticSparkline } from "./chart-kit.js";
 
 boot();
 
@@ -84,23 +85,12 @@ function fmtTime(ts) {
   return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${clock}`;
 }
 
+/* chart-kit extraction (Phase 3): the geometry now lives in chart-kit.js;
+   this wrapper only maps the drilldown's CSS-var color convention. The
+   area renders as a polygon (same closed shape as the old path M/L/Z). */
 function sparkline(vals, colorName) {
-  vals = (vals || []).map((v) => (Number.isFinite(v) ? v : 0));
-  const w = 400, h = 64, pad = 4;
-  const max = Math.max(...vals, 1);
-  const n = vals.length;
-  const pts = vals.map((v, i) => {
-    const x = n === 1 ? w / 2 : pad + (i * (w - 2 * pad)) / (n - 1);
-    const y = h - pad - (v / max) * (h - 2 * pad);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const line = pts.join(" ");
-  const area = `M${pad},${h - pad} L${line.replace(/ /g, " L")} L${w - pad},${h - pad} Z`;
-  const varColor = `var(${colorName})`;
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    <path d="${area}" fill="${varColor}" opacity="0.12"/>
-    <polyline points="${line}" fill="none" stroke="${varColor}" stroke-width="2"/>
-  </svg>`;
+  const c = `var(${colorName})`;
+  return staticSparkline(vals, { fill: c, fillOpacity: 0.12, stroke: c, strokeWidth: 2 });
 }
 
 export function render(agent) {
@@ -173,8 +163,14 @@ function openDrilldown(name) {
   if (!name) return;
   const agent = findAgent(name);
   if (!agent) return;
-  render(agent);
-  refreshEffects();
+  // R5 (Phase 3): content hydration (skeleton -> data) cross-fades via the
+  // View Transition API. The panel slide itself stays a CSS transition --
+  // naming a mid-transition element would snapshot the same pixels twice,
+  // so only the content swap is morphed.
+  morph(() => {
+    render(agent);
+    refreshEffects();
+  });
   backdrop.classList.add("open");
   panel.classList.add("open");
   panel.querySelector(".dd-close").focus();
@@ -260,10 +256,10 @@ document.addEventListener("click", async (e) => {
   panel.querySelector(".dd-close")?.focus();
   await getData();
   if (!findAgent(name)) {
-    const tmp = document.createElement("div");
-    tmp.className = "dd-empty";
-    tmp.textContent = `No metrics yet for "${name}".`;
-    panel.innerHTML = `<div class="dd-head"><span class="dd-dot"></span><span class="dd-name">${esc(name)}</span><button type="button" class="dd-close" aria-label="Close">✕</button></div><div class="dd-body"><p class="dd-empty">No metrics yet for this agent.</p></div>`;
+    // (dead `tmp` element removed -- it was built and never used)
+    morph(() => {
+      panel.innerHTML = `<div class="dd-head"><span class="dd-dot"></span><span class="dd-name">${esc(name)}</span><button type="button" class="dd-close" aria-label="Close">✕</button></div><div class="dd-body"><p class="dd-empty">No metrics yet for this agent.</p></div>`;
+    });
     backdrop.classList.add("open");
     panel.classList.add("open");
     document.body.style.overflow = "hidden";
