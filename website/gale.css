@@ -1977,13 +1977,16 @@ dialog#palette { background: var(--surface); color: var(--text);
   border: 1px solid var(--line-strong); border-radius: var(--r-3); padding: 10px;
   width: min(560px, 92vw); max-height: 70vh; box-shadow: 0 24px 80px rgb(0 0 0 / 50%); }
 dialog#palette::backdrop { background: rgb(6 9 16 / 55%); backdrop-filter: blur(2px); }
+
 /* palette open/close morph (Phase 3 R5): the dialog is display:none while
    closed, so naming it lets the View Transitions API animate enter/exit
    (palette.js vt() wrapper) instead of popping. The backdrop can't carry a
    view-transition-name; at 160ms its instant swap reads as part of the pop. */
 dialog#palette { view-transition-name: palette-dialog; }
+
 ::view-transition-old(palette-dialog),
 ::view-transition-new(palette-dialog) { animation-duration: 0.16s; }
+
 @keyframes palette-pop { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
 ::view-transition-new(palette-dialog) { animation: palette-pop 0.2s cubic-bezier(0.2, 0.7, 0.3, 1); }
 

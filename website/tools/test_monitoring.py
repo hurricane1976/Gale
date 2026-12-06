@@ -2,6 +2,7 @@
 """Failure-oriented checks for fleet evidence and administrative controls."""
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,17 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# Phase 4: fleet_api is a FastAPI/uvicorn service now, so importing it needs
+# the service venv's fastapi. When the system python lacks it, re-exec this
+# test under the venv once (same interpreter the systemd units run).
+try:
+    import fastapi  # noqa: F401
+except ImportError:
+    _VENV = "/opt/gale-api-venv314/bin/python3"
+    # compare unresolved: the venv's python3 symlinks to the system binary,
+    # so resolving both sides would compare equal and skip the re-exec.
+    if Path(_VENV).exists() and sys.executable != _VENV:
+        os.execv(_VENV, [_VENV, str(Path(__file__).resolve()), *sys.argv[1:]])
 import yaml
 
 import control_access as controls

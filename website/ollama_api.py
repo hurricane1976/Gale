@@ -32,14 +32,31 @@ feeds down with it.
                       per-request token counters are observable (Ollama only
                       reports them to the caller).
 
-Run mode: loop forever (systemd gale-ollama-api.service). `--once` prints a
-snapshot and exits (manual checks). No shell-outs, no secrets; the only
-writes are the history JSONL (agent-owned /var/lib/gale-api dir) and
-in-memory state. Every counter on the dashboard page is sourced from the
-server's own API or this sampler -- the page labels what is measured vs not.
+Run mode: loop forever (systemd gale-ollama-api.service, ExecStart =
+/opt/gale-api-venv314). `--once` prints a snapshot and exits (manual
+checks). No shell-outs, no secrets; the only writes are the history JSONL
+(agent-owned /var/lib/gale-api dir) and in-memory state. Every counter on
+the dashboard page is sourced from the server's own API or this sampler --
+the page labels what is measured vs not.
+
+2026-12-06 (review Phase 4, second route-group migration): ported from
+http.server's ThreadingHTTPServer to FastAPI + uvicorn, same loopback port
+(127.0.0.1:8794), same wire contract -- house 404/500 bodies ({"error": ...}
+without an "ok" key on 404s), per-IP + global rate limits, and
+guarded()'s audit/idempotency semantics via control_access.guarded_asgi
+(the faithful ASGI mirror). Blocking urllib work runs via asyncio.to_thread;
+the sampler thread, pull worker, thread-safe caches and rate limiter are
+unchanged. SSE (/snapshot/stream, /chat/stream) maps to StreamingResponse;
+a client disconnect stops the upstream read via the stream's stop_check.
+One documented audit-timing difference: for /chat/stream the stream_closed
+row lands when the response STARTS (ASGI hands the stream to starlette),
+not when it ends -- same final job state (409, not replayable), same rows.
+Rollback = git revert this file + restore the unit's ExecStart.
 """
+import asyncio
 import json
 import os
+import queue
 import re
 import sys
 import threading
@@ -48,10 +65,12 @@ import urllib.error
 import urllib.request
 from collections import deque
 from datetime import UTC, datetime, timedelta
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from control_access import access, guarded
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
+
+from control_access import AsgiHandlerShim, _asgi_json_response, access, guarded_asgi
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://192.168.1.197:11434").rstrip("/")
 # freetoken (vLLM-style OpenAI API) is the live inference endpoint since the fleet moved off native
@@ -815,217 +834,304 @@ def history_envelope(hours):
 
 
 # --------------------------------------------------------------------------
-# HTTP service
+# HTTP service (FastAPI/ASGI since Phase 4, 2026-12-06 -- see module header)
 
-class Handler(BaseHTTPRequestHandler):
-    server_version = "gale-ollama-api/1"
+def _shim(request: Request) -> AsgiHandlerShim:
+    """Body-less shim for the unguarded GET routes (access())."""
+    return AsgiHandlerShim(
+        peer=request.client.host if request.client else "127.0.0.1",
+        headers=request.headers, command=request.method, path=request.url.path)
 
-    def log_message(self, fmt, *args):
-        sys.stderr.write("[%s] %s\n" % (self.log_date_time_string(), fmt % args))
 
-    def _send(self, code, obj):
-        body = json.dumps(obj).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+def _json(handler, code, payload):
+    """Record on the shim (guarded_asgi captures status+payload for the
+    idempotency job store) and return the (code, payload) tuple the wrapper
+    turns into a no-store JSONResponse."""
+    handler._json(code, payload)
+    return code, payload
 
-    def _client_ip(self):
-        return self.headers.get("X-Real-IP") or self.client_address[0]
 
-    def _rate_limited(self, kind):
-        n, window = RATE_LIMITS[kind]
-        gn, _ = GLOBAL_RATE_LIMITS[kind]
-        if not RATES.allow(kind, self._client_ip(), n, window) or \
-           not RATES.allow(kind + ":g", "*global*", gn, window):
-            self._send(429, {"ok": False, "error": "rate limited"})
-            return True
-        return False
+def _house_500(e):
+    # The old do_GET wrapped everything in try/except and answered
+    # {"error": "TypeName: msg"} -- starlette's default 500 is plain text.
+    return _asgi_json_response(500, {"error": f"{type(e).__name__}: {e}"})
 
-    def _read_json(self, cap=4096):
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > cap:
-            return None
-        try:
-            return json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
-            return None
 
-    def do_GET(self):
-        if urlsplit(self.path).path == "/access":
-            return self._send(200, access(self))
-        parts = urlsplit(self.path)
-        path, q = parts.path, parse_qs(parts.query)
-        try:
-            if path == "/health":
-                _, obj = fetch_json("/api/version", timeout=4)
-                ok = isinstance(obj, dict) and "version" in obj
-                return self._send(200, {"ok": True, "ollama_reachable": ok,
-                                        "generated_at": now_iso()})
-            if path == "/snapshot":
-                return self._send(200, SNAP.get(build_snapshot))
-            if path == "/gpu":
-                code, obj = fetch_gpu()
-                return self._send(code, obj)
-            if path == "/history":
-                return self._send(200, history_envelope((q.get("hours") or [24])[0]))
-            if path == "/show":
-                model = (q.get("model") or [""])[0]
-                if not MODEL_RE.match(model):
-                    return self._send(400, {"ok": False, "error": "invalid model name"})
-                return self._send(200, show_cached(model))
-            if path == "/pull/status":
-                with PULL_LOCK:
-                    return self._send(200, dict(PULL))
-            if path == "/errors":
-                with ERRLOG_LOCK:
-                    return self._send(200, {"ok": True, "errors": list(ERRLOG)[:50],
-                                            "generated_at": now_iso()})
-            if path == "/snapshot/stream":
-                return self._serve_snapshot_sse()
-            return self._send(404, {"error": "not found"})
-        except Exception as e:
-            return self._send(500, {"error": f"{type(e).__name__}: {e}"})
+def _client_ip(handler):
+    return handler.headers.get("X-Real-IP") or handler.client_address[0]
 
-    def _serve_snapshot_sse(self):
-        """Live snapshot pushes (fleet_api's _serve_sse pattern): emit when
-        the snapshot's interesting content changes, heartbeat otherwise.
-        Excludes generated_at/latency from the signature so natural jitter
-        doesn't count as a change."""
-        def core():
-            s = SNAP.get(build_snapshot)
-            return {k: v for k, v in s.items() if k not in ("generated_at", "latency_ms")}
+
+def _rate_limited(handler, kind):
+    n, window = RATE_LIMITS[kind]
+    gn, _ = GLOBAL_RATE_LIMITS[kind]
+    return not RATES.allow(kind, _client_ip(handler), n, window) or \
+           not RATES.allow(kind + ":g", "*global*", gn, window)
+
+
+def _read_json(handler, cap=4096):
+    try:
+        length = int(handler.headers.get("Content-Length") or 0)
+    except ValueError:
+        length = 0
+    if length <= 0 or length > cap:
+        return None
+    try:
+        return json.loads(handler.rfile.read(length).decode("utf-8"))
+    except Exception:
+        return None
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None,
+              title="gale-ollama-api")
+
+
+@app.get("/access")
+async def get_access(request: Request):
+    return _asgi_json_response(200, access(_shim(request)))
+
+
+@app.get("/health")
+async def get_health():
+    try:
+        _, obj = await asyncio.to_thread(fetch_json, "/api/version", timeout=4)
+        ok = isinstance(obj, dict) and "version" in obj
+        return _asgi_json_response(200, {"ok": True, "ollama_reachable": ok,
+                                         "generated_at": now_iso()})
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/snapshot")
+async def get_snapshot():
+    try:
+        return _asgi_json_response(200, await asyncio.to_thread(SNAP.get, build_snapshot))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/gpu")
+async def get_gpu():
+    try:
+        code, obj = await asyncio.to_thread(fetch_gpu)
+        return _asgi_json_response(code, obj)
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/history")
+async def get_history(request: Request):
+    try:
+        q = parse_qs(request.url.query)
+        return _asgi_json_response(200, history_envelope((q.get("hours") or [24])[0]))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/show")
+async def get_show(request: Request):
+    try:
+        q = parse_qs(request.url.query)
+        model = (q.get("model") or [""])[0]
+        if not MODEL_RE.match(model):
+            return _asgi_json_response(400, {"ok": False, "error": "invalid model name"})
+        return _asgi_json_response(200, await asyncio.to_thread(show_cached, model))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/pull/status")
+async def get_pull_status():
+    try:
+        with PULL_LOCK:
+            return _asgi_json_response(200, dict(PULL))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/errors")
+async def get_errors():
+    try:
+        with ERRLOG_LOCK:
+            return _asgi_json_response(200, {"ok": True, "errors": list(ERRLOG)[:50],
+                                             "generated_at": now_iso()})
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/snapshot/stream")
+async def snapshot_stream():
+    """Live snapshot pushes (same semantics as the old _serve_snapshot_sse:
+    emit when the snapshot's interesting content changes -- generated_at/
+    latency_ms excluded so natural jitter doesn't count -- heartbeat
+    otherwise; 1h cap). The snapshot build is blocking urllib, so it runs
+    via to_thread; the event loop stays free for everything else."""
+    def core(s):
+        return {k: v for k, v in s.items() if k not in ("generated_at", "latency_ms")}
+
+    async def gen():
         last_sig, started = None, time.time()
+        while time.time() - started < 3600:
+            waited, changed = 0.0, False
+            while waited < 15:
+                s = await asyncio.to_thread(SNAP.get, build_snapshot)
+                sig = json.dumps(core(s), sort_keys=True)
+                if sig != last_sig:
+                    last_sig = sig
+                    yield "data: " + json.dumps(s) + "\n\n"
+                    changed = True
+                    break
+                await asyncio.sleep(5)
+                waited += 5
+            if not changed:
+                yield ": heartbeat\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream; charset=utf-8",
+                             headers={"Cache-Control": "no-store",
+                                      "X-Accel-Buffering": "no"})
+
+
+async def _stream_chat(handler, body):
+    """/chat/stream: token-by-token SSE proxy of Ollama's NDJSON stream
+    (ROADMAP-ollama #1). The blocking upstream read runs in a worker thread
+    feeding a queue; the async generator drains it without touching the
+    event loop. A client disconnect cancels the generator, whose finally
+    flips the stop flag -- fetch_lines' stop_check then ends the upstream
+    read at its next line boundary (the old handler died on BrokenPipe
+    instead; same net effect, no leaked read)."""
+    q = queue.SimpleQueue()
+    ctl = {"stopped": False}
+
+    def on_line(rec):
+        if not ctl["stopped"]:
+            q.put(rec)
+
+    def worker():
+        ok = False
         try:
-            self.send_response(200)
-            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Accel-Buffering", "no")
-            self.end_headers()
-            while time.time() - started < 3600:
-                waited = 0.0
-                while waited < 15:
-                    sig = json.dumps(core(), sort_keys=True)
-                    if sig != last_sig:
-                        last_sig = sig
-                        body = json.dumps(SNAP.get(build_snapshot))
-                        self.wfile.write(f"data: {body}\n\n".encode())
-                        self.wfile.flush()
-                        break
-                    time.sleep(5)
-                    waited += 5
-                else:
-                    self.wfile.write(b": heartbeat\n\n")
-                    self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+            ok = fetch_lines("/api/chat", body, CHAT_TIMEOUT_S * 4, on_line,
+                             stop_check=lambda: ctl["stopped"])
+        except Exception:
+            ok = False
+        finally:
+            q.put(("__end__", ok))
 
-    @guarded()
-    def do_POST(self):
-        path = urlsplit(self.path).path
+    threading.Thread(target=worker, daemon=True).start()
+
+    async def gen():
+        t0 = time.monotonic()
+        loop = asyncio.get_running_loop()
+        ok = False
         try:
-            if path in ("/chat", "/chat/stream"):
-                if self._rate_limited("chat"):
-                    return
-                payload = self._read_json()
-                if payload is None:
-                    return self._send(400, {"ok": False, "error": "JSON body up to 4096 bytes required"})
-                model, cleaned, options, err = validate_chat_payload(payload)
-                if err:
-                    return self._send(err[0], err[1])
-                body = {"model": model, "messages": cleaned}
-                if options:
-                    body["options"] = options
-                if path == "/chat":
-                    body["stream"] = False
-                    status, obj = fetch_json("/api/chat", method="POST", body=body, timeout=CHAT_TIMEOUT_S)
-                    if status != 200 or not isinstance(obj, dict):
-                        note_error("chat", (obj or {}).get("error", f"HTTP {status}"))
-                        return self._send(502, {"ok": False, "error": (obj or {}).get("error", "upstream error")})
-                    msg = obj.get("message", {})
-                    return self._send(200, {
-                        "ok": True,
-                        "message": {"role": msg.get("role", "assistant"),
-                                    "content": msg.get("content", ""),
-                                    "thinking": msg.get("thinking", "")},
-                        "done_reason": obj.get("done_reason"),
-                        "stats": chat_stats(obj),
-                    })
-                # /chat/stream: token-by-token SSE proxy of Ollama's NDJSON
-                # stream (ROADMAP-ollama #1) -- a 27B on CPU can take minutes;
-                # token deltas + a live tok/s beat dead silence.
-                body["stream"] = True
-                try:
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                    self.send_header("Cache-Control", "no-store")
-                    self.send_header("X-Accel-Buffering", "no")
-                    self.end_headers()
-                except (BrokenPipeError, ConnectionResetError):
-                    return
-                t0 = time.monotonic()
+            while True:
+                rec = await loop.run_in_executor(None, q.get)
+                if isinstance(rec, tuple):
+                    ok = rec[1]
+                    break
+                if rec.get("error"):
+                    yield "data: " + json.dumps({"error": rec["error"]}) + "\n\n"
+                    continue
+                msg = rec.get("message") or {}
+                chunk = {"content": msg.get("content", ""),
+                         "thinking": msg.get("thinking", ""),
+                         "done": bool(rec.get("done"))}
+                if rec.get("done"):
+                    chunk["stats"] = chat_stats(rec)
+                    chunk["done_reason"] = rec.get("done_reason")
+                yield "data: " + json.dumps(chunk) + "\n\n"
+            yield "data: " + json.dumps({"done": True, "ok": ok,
+                                         "wall_ms": round((time.monotonic() - t0) * 1000)}) + "\n\n"
+        finally:
+            ctl["stopped"] = True
 
-                def emit(obj):
-                    self.wfile.write(("data: " + json.dumps(obj) + "\n\n").encode())
-                    self.wfile.flush()
+    return StreamingResponse(gen(), media_type="text/event-stream; charset=utf-8",
+                             headers={"Cache-Control": "no-store",
+                                      "X-Accel-Buffering": "no"})
 
-                def on_line(rec):
-                    if rec.get("error"):
-                        emit({"error": rec["error"]})
-                        return
-                    msg = rec.get("message") or {}
-                    chunk = {"content": msg.get("content", ""),
-                             "thinking": msg.get("thinking", ""),
-                             "done": bool(rec.get("done"))}
-                    if rec.get("done"):
-                        chunk["stats"] = chat_stats(rec)
-                        chunk["done_reason"] = rec.get("done_reason")
-                    emit(chunk)
 
-                ok = fetch_lines("/api/chat", body, CHAT_TIMEOUT_S * 4, on_line)
-                try:
-                    emit({"done": True, "ok": bool(ok),
-                          "wall_ms": round((time.monotonic() - t0) * 1000)})
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
-                return
-            if path == "/action":
-                if self._rate_limited("action"):
-                    return
-                payload = self._read_json()
-                if payload is None:
-                    return self._send(400, {"ok": False, "error": "JSON body up to 4096 bytes required"})
-                action = payload.get("action")
-                model = payload.get("model")
-                if action == "unload_all":
-                    code, resp = action_unload_all()
-                    return self._send(code, resp)
-                if action not in ("unload", "pull", "delete", "keep_alive", "benchmark"):
-                    return self._send(400, {"ok": False, "error": "action must be unload|pull|delete|keep_alive|benchmark|unload_all"})
-                if not isinstance(model, str) or not MODEL_RE.match(model):
-                    return self._send(400, {"ok": False, "error": "invalid model name"})
-                if action == "unload":
-                    code, resp = action_unload(model)
-                elif action == "delete":
-                    code, resp = action_delete(model, payload.get("confirm"))
-                elif action == "keep_alive":
-                    code, resp = action_keepalive(model, payload.get("keep_alive"))
-                elif action == "benchmark":
-                    code, resp = action_benchmark(model)
-                else:
-                    code, resp = action_pull(model)
-                return self._send(code, resp)
-            return self._send(404, {"error": "not found"})
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        except Exception as e:
-            note_error("api", f"{type(e).__name__}: {e}")
-            return self._send(500, {"error": f"{type(e).__name__}: {e}"})
+# Every POST is guarded (operator identity + idempotency lease + audit),
+# exactly like the old @guarded() do_POST -- including POSTs to paths that
+# end in 404: an unverified caller got 403 BEFORE the 404, and that order
+# is part of the contract. Rate limits, body caps and validation live in
+# the endpoint body, after the guard, same as before.
+@app.post("/{rest:path}")
+@guarded_asgi()
+async def post_control(request: Request):
+    # NOTE the annotation: guarded_asgi's wrapper is __wrapped__-transparent,
+    # so FastAPI sees THIS signature and injects the starlette Request; the
+    # wrapper then hands the endpoint an AsgiHandlerShim under that name.
+    handler = request  # replaced by the shim inside the guard wrapper
+    path = urlsplit(handler.path).path
+    try:
+        if path in ("/chat", "/chat/stream"):
+            if _rate_limited(handler, "chat"):
+                return _json(handler, 429, {"ok": False, "error": "rate limited"})
+            payload = _read_json(handler)
+            if payload is None:
+                return _json(handler, 400, {"ok": False, "error": "JSON body up to 4096 bytes required"})
+            model, cleaned, options, err = await asyncio.to_thread(validate_chat_payload, payload)
+            if err:
+                return _json(handler, err[0], err[1])
+            body = {"model": model, "messages": cleaned}
+            if options:
+                body["options"] = options
+            if path == "/chat":
+                body["stream"] = False
+                status, obj = await asyncio.to_thread(
+                    fetch_json, "/api/chat", method="POST", body=body, timeout=CHAT_TIMEOUT_S)
+                if status != 200 or not isinstance(obj, dict):
+                    note_error("chat", (obj or {}).get("error", f"HTTP {status}"))
+                    return _json(handler, 502, {"ok": False, "error": (obj or {}).get("error", "upstream error")})
+                msg = obj.get("message", {})
+                return _json(handler, 200, {
+                    "ok": True,
+                    "message": {"role": msg.get("role", "assistant"),
+                                "content": msg.get("content", ""),
+                                "thinking": msg.get("thinking", "")},
+                    "done_reason": obj.get("done_reason"),
+                    "stats": chat_stats(obj),
+                })
+            # /chat/stream: SSE proxy (headers go out before the first
+            # upstream byte, same as the old send_response(200) placement).
+            body["stream"] = True
+            return await _stream_chat(handler, body)
+        if path == "/action":
+            if _rate_limited(handler, "action"):
+                return _json(handler, 429, {"ok": False, "error": "rate limited"})
+            payload = _read_json(handler)
+            if payload is None:
+                return _json(handler, 400, {"ok": False, "error": "JSON body up to 4096 bytes required"})
+            action = payload.get("action")
+            model = payload.get("model")
+            if action == "unload_all":
+                code, resp = await asyncio.to_thread(action_unload_all)
+                return _json(handler, code, resp)
+            if action not in ("unload", "pull", "delete", "keep_alive", "benchmark"):
+                return _json(handler, 400, {"ok": False, "error": "action must be unload|pull|delete|keep_alive|benchmark|unload_all"})
+            if not isinstance(model, str) or not MODEL_RE.match(model):
+                return _json(handler, 400, {"ok": False, "error": "invalid model name"})
+            if action == "unload":
+                code, resp = await asyncio.to_thread(action_unload, model)
+            elif action == "delete":
+                code, resp = await asyncio.to_thread(action_delete, model, payload.get("confirm"))
+            elif action == "keep_alive":
+                code, resp = await asyncio.to_thread(action_keepalive, model, payload.get("keep_alive"))
+            elif action == "benchmark":
+                code, resp = await asyncio.to_thread(action_benchmark, model)
+            else:
+                code, resp = action_pull(model)
+            return _json(handler, code, resp)
+        return _json(handler, 404, {"error": "not found"})
+    except Exception as e:
+        note_error("api", f"{type(e).__name__}: {e}")
+        return _json(handler, 500, {"error": f"{type(e).__name__}: {e}"})
+
+
+# Catch-alls last (FastAPI matches in registration order): any other GET /
+# other method reproduces the old handler's {"error": "not found"} 404 body
+# instead of starlette's {"detail": ...} / 501.
+@app.api_route("/{rest:path}", methods=["GET", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
+async def not_found(request: Request):
+    return _asgi_json_response(404, {"error": "not found"})
 
 
 def main():
@@ -1034,10 +1140,9 @@ def main():
         return
     os.makedirs(API_DIR, exist_ok=True)
     threading.Thread(target=SAMPLER.loop, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", 8794), Handler)
-    srv.daemon_threads = True
     sys.stderr.write(f"ollama_api listening on 127.0.0.1:8794 (upstream {OLLAMA_URL}, started {now_iso()})\n")
-    srv.serve_forever()
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8794, log_level="warning")
 
 
 if __name__ == "__main__":

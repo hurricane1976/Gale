@@ -1,0 +1,44 @@
+# gale-firewalla.service -- Firewalla control backend (FastAPI/uvicorn since
+# Phase 4, 2026-12-06; rollback = restore ExecStart to /usr/bin/python3 +
+# git revert firewalla_control.py).
+#
+# 2026-12-06 unit fix: ReadWritePaths pointed at the PRE-C1 /var/www/gale-api
+# while control_access writes its audit + idempotency state to /var/lib/gale
+#-api (GALE_API_DIR default). Under ProtectSystem=strict every guarded POST
+# died on EROFS in append_audit -- found live during the Phase 4 migration.
+# Sibling units (gale-fleet-api, gale-ollama-api) already had /var/lib/gale-api.
+
+[Unit]
+Description=Gale ops dashboard Firewalla control service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/home/agent/agent/website
+ExecStart=/opt/gale-api-venv314/bin/python3 /home/agent/agent/website/firewalla_control.py
+Restart=on-failure
+RestartSec=5
+
+# Binds 127.0.0.1 only (see firewalla_control.py header) -- nginx's
+# /api/firewalla/ location is what actually makes it tailnet-reachable, so
+# ProtectSystem=strict/NoNewPrivileges are safe here (unlike gale-sysmon,
+# this process never shells out to sudo -- it only speaks HTTPS to the
+# Firewalla MSP API and reads keys/firewalla.env).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gale-api
+ReadOnlyPaths=/home/agent/agent
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+UMask=0022
+TasksMax=256
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -55,7 +55,10 @@ async function csp() {
     page.on("console", (m) => {
       const t = m.text();
       if (/content security policy/i.test(t)) problems.push(`CSP: ${  t.replace(/Note that.*/, "").slice(0, 140)}`);
-      else if (m.type() === "error" && !/Failed to load resource.*(401|404)/.test(t)) problems.push(`console.error: ${  t.slice(0, 140)}`);
+      // 401/404/429 resource errors are expected conditions, not code defects:
+      // 429 = fleet_api's per-IP limiter (improvement #96) tripping on a
+      // single-IP sweep's own request volume -- the pages degrade gracefully.
+      else if (m.type() === "error" && !/Failed to load resource.*(401|404|429)/.test(t)) problems.push(`console.error: ${  t.slice(0, 140)}`);
     });
     page.on("pageerror", (e) => problems.push(`pageerror: ${  String(e.message).slice(0, 140)}`));
     await page.goto(`${BASE}/${p}.html`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch((e) => problems.push(`nav: ${  e.message}`));
@@ -66,6 +69,15 @@ async function csp() {
   }
 }
 
+/* Budget origin: loopback, NOT the public BASE. Measured 2026-12-06 (nginx
+   probe): this box's snap-chromium advertises only "gzip, deflate" to
+   non-loopback origins but the full "gzip, deflate, br, zstd" to 127.0.0.0/8
+   -- so budgeting the public origin here would compare gzip wire bytes that
+   no real user receives (every real browser gets brotli from this nginx;
+   verified with curl against the public origin). 127.0.0.1:8090 serves the
+   same docroot/vhost and is a secure context, so the SW still registers. */
+const BUDGET_BASE = process.env.GALE_BUDGET_BASE || "http://127.0.0.1:8090";
+
 async function budget() {
   for (const p of PAGES) {
     const page = await browser.newPage();
@@ -73,13 +85,23 @@ async function budget() {
     await cdp.send("Network.enable");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
     await cdp.send("Network.setBypassServiceWorker", { bypass: true });  // measure the wire, not the SW cache
-    const reqs = new Map(); let js = 0, css = 0, total = 0;
-    cdp.on("Network.responseReceived", (e) => reqs.set(e.requestId, e.type));
-    cdp.on("Network.loadingFinished", (e) => {
-      const t = reqs.get(e.requestId); total += e.encodedDataLength;
-      if (t === "Script") js += e.encodedDataLength; else if (t === "Stylesheet") css += e.encodedDataLength;
+    await page.goto(`${BUDGET_BASE}/${p}.html`, { waitUntil: "networkidle2", timeout: 40000 }).catch(() => {});
+    // Resource Timing encodedBodySize = compressed payload bytes, headers
+    // excluded. (This chromium's CDP encodedDataLength counts response
+    // headers too -- ~5.7K of CSP on every response here -- which inflated
+    // every number by a constant overhead unrelated to page payload.)
+    const { js, css, total } = await page.evaluate(() => {
+      let js = 0, css = 0, total = 0;
+      const add = (e) => {
+        if (!e || e.name.startsWith("data:") || e.name.startsWith("blob:")) return;
+        total += e.encodedBodySize;
+        if (/\.m?js(\?|$)/.test(e.name)) js += e.encodedBodySize;
+        else if (/\.css(\?|$)/.test(e.name)) css += e.encodedBodySize;
+      };
+      performance.getEntriesByType("resource").forEach(add);
+      add(performance.getEntriesByType("navigation")[0]);
+      return { js, css, total };
     });
-    await page.goto(`${BASE}/${p}.html`, { waitUntil: "networkidle2", timeout: 40000 }).catch(() => {});
     const k = (n) => `${(n / 1024).toFixed(0)  }K`;
     const ok = js <= BUDGET.js && css <= BUDGET.css && total <= BUDGET.total;
     say(ok, `${p}.html js ${k(js)}/${k(BUDGET.js)} css ${k(css)}/${k(BUDGET.css)} total ${k(total)}/${k(BUDGET.total)}`);

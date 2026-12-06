@@ -37,8 +37,31 @@ feeds, the way Beacon's fleet page and Tidal's observability page do:
                        automatic report deliveries (metadata only, size-capped,
                        same-origin only, 30-day / 1024-row bounded JSONL).
 
-Run mode: loop forever (systemd gale-fleet-api.service). `--once` prints the
-telemetry envelope and exits (manual checks).
+Run mode: loop forever (systemd gale-fleet-api.service, ExecStart =
+/opt/gale-api-venv314). `--once` prints the telemetry envelope and exits
+(manual checks).
+
+2026-12-06 (review Phase 4, final route-group migration): ported from
+http.server's ThreadingHTTPServer to FastAPI + uvicorn, same loopback port
+(127.0.0.1:8793 or $GALE_FLEET_API_PORT), same wire contract -- house 404
+bodies, per-IP GET rate limit (60/min, Retry-After + X-RateLimit-* headers
+on the 429), X-Request-ID + Alt-Svc on GET JSON responses, traceparent
+spanning, guarded() audit/idempotency on the control POSTs and the agora
+prune DELETE via control_access.guarded_asgi. Three deliberate changes,
+all review-mandated or dead-code removal, logged in review §6e:
+  * B9: the generic 500 no longer echoes f"{type(e).__name__}: {e}" --
+    full text goes to stderr (journald), the client gets
+    {"error": "internal error"}. The old do_POST had no catch at all (an
+    exception killed the connection mid-write); it now answers the same
+    generic 500.
+  * The dead SSEHandler class (improvement #94's first attempt, superseded
+    by Handler._serve_sse and never referenced) is removed.
+  * SSE GETs no longer emit hour-long "spans" -- the old do_GET finally
+    fired one when a stream ended, contradicting its own comment ("SSE
+    streams are excluded"). Spans now cover short GETs only, as intended.
+Blocking envelope builders run via asyncio.to_thread; the module's thread-
+safe caches, rate limiter and file stores are unchanged. Rollback = git
+revert this file + restore the unit's ExecStart.
 
 Data-source honesty (mirrors the site's ground-truth principle):
   * Local runs come from parsing each agent's logs/*.json (both the legacy
@@ -58,6 +81,7 @@ The agora POST endpoint is an unauthenticated write surface by design
 length caps, control-char stripping, URL-scheme allowlist, per-IP and
 global rate limits, duplicate suppression, response-only-what-was-asked.
 """
+import asyncio
 import fcntl
 import hashlib
 import json
@@ -75,15 +99,17 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 
 import fleet_monitor as monitor
 import weather_data
 import weather_proxy
 from atomic_write import write_atomic
-from control_access import access, guarded
+from control_access import AsgiHandlerShim, _asgi_json_response, access, guarded_asgi
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # /home/agent/agent
 WEBSITE = os.path.join(ROOT, "website")
@@ -2802,371 +2828,470 @@ def net_envelope():
 
 
 # --------------------------------------------------------------------------
-# SSE streaming handler (improvement #94)
+# HTTP service (FastAPI/ASGI since Phase 4, 2026-12-06 -- see module header)
 # --------------------------------------------------------------------------
 
-class SSEHandler(BaseHTTPRequestHandler):
-    """Server-Sent Events handler for real-time telemetry streaming (improvement #94)."""
+def _shim(request: Request) -> AsgiHandlerShim:
+    """Body-less shim for the unguarded reads (access())."""
+    return AsgiHandlerShim(
+        peer=request.client.host if request.client else "127.0.0.1",
+        headers=request.headers, command=request.method, path=request.url.path)
 
-    clients = set()
 
-    def do_GET(self):
-        if not self.path.startswith("/api/fleet/stream"):
-            self.send_response(404)
-            self.end_headers()
-            return
+def _client_ip(handler):
+    return handler.headers.get("X-Real-IP") or handler.client_address[0]
 
-        # SSE setup
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-cache")
-        self.send_header("Connection", "keep-alive")
-        self.send_header("X-Accel-Buffering", "no")
-        self.end_headers()
-        self.clients.add(self)
 
+def _json(handler, code, payload):
+    """Record on the shim (guarded_asgi captures status+payload for the
+    idempotency job store) and return the (code, payload) tuple the wrapper
+    turns into a no-store JSONResponse."""
+    handler._json(code, payload)
+    return code, payload
+
+
+def _house_500(e):
+    """B9 fix (review 2026-12-06): the old generic handler answered
+    {"error": f"{type(e).__name__}: {e}"} -- internal paths/values leaked
+    into the response body. Full text now goes to stderr (journald); the
+    client gets a generic body. Wire shape unchanged."""
+    sys.stderr.write(f"[fleet_api] internal error: {type(e).__name__}: {e}\n")
+    return _asgi_json_response(500, {"error": "internal error"})
+
+
+def _send_json(request, code, obj):
+    """The old _send: no-store JSON + the HTTP/3 advertisement (improvement
+    #93). X-Request-ID (improvement #98) is added by the middleware for GETs
+    -- the old handlers only ever set _req_id there."""
+    resp = _asgi_json_response(code, obj)
+    resp.headers["Alt-Svc"] = 'h3=":443"; ma=86400'
+    return resp
+
+
+# ---- improvement #96: per-IP rate limiter (GETs only, as before) ----
+_RATE_LIMIT = 60   # requests per minute
+_RATE_WINDOW = 60  # seconds
+
+
+def check_rate_limit(ip):
+    now = time.time()
+    queue = _REQUEST_RATES[ip]
+    while queue and now - queue[0] > _RATE_WINDOW:
+        queue.popleft()
+    if len(queue) >= _RATE_LIMIT:
+        return False
+    queue.append(now)
+    return True
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None,
+              title="gale-fleet-api")
+
+
+@app.middleware("http")
+async def request_pipeline(request, call_next):
+    """The old do_GET preamble, in the old order: rate limit FIRST (the 429
+    goes out before any tracing), then traceparent/span bookkeeping. Spans
+    cover GETs only (the old do_POST/do_DELETE never traced); SSE responses
+    keep their bare hand-written headers -- no X-Request-ID, no Alt-Svc, no
+    hour-long span (the old code's finally fired one when a stream ended,
+    contradicting its own "SSE streams are excluded" comment; see header)."""
+    if request.method != "GET":
+        return await call_next(request)
+    started = time.time()
+    rid = secrets.token_hex(16)
+    ip = request.headers.get("X-Real-IP") or (request.client.host if request.client else "")
+    if not check_rate_limit(ip):
+        resp = JSONResponse({"error": "rate limit exceeded"}, status_code=429)
+        resp.headers.update({"Retry-After": "60", "X-RateLimit-Limit": str(_RATE_LIMIT),
+                             "X-RateLimit-Remaining": "0", "X-Request-ID": rid,
+                             "Alt-Svc": 'h3=":443"; ma=86400'})
+        return resp
+    trace_id, parent_id = parse_traceparent(request.headers.get("traceparent"))
+    if not trace_id:
+        trace_id, parent_id = secrets.token_hex(16), None
+    span_id = new_span_id()
+    response = await call_next(request)
+    if not response.headers.get("content-type", "").startswith("text/event-stream"):
+        emit_span(trace_id, span_id, parent_id, "GET " + request.url.path,
+                  (time.time() - started) * 1000,
+                  {"http.status_code": response.status_code})
+        response.headers["X-Request-ID"] = rid
+        response.headers["Alt-Svc"] = 'h3=":443"; ma=86400'
+    return response
+
+
+def _sse(core_fn, envelope_fn, poll_s=5, heartbeat_s=15, max_lifetime_s=3600):
+    """Generic SSE (improvement #94 / old _serve_sse): pushes envelope_fn()'s
+    JSON whenever core_fn()'s value changes (core_fn must exclude anything
+    always-fresh, like generated_at, or every poll would look "changed").
+    Comment heartbeat on unchanged polls. Event ids are monotonic per
+    connection for observability only -- this is a STATE-snapshot stream, so
+    replaying missed ids on Last-Event-ID would push stale snapshots over
+    newer state; reconnect freshness is covered by the immediate first push
+    (last_sig starts None) and the client keeps its poll fallback."""
+    async def gen():
+        yield "retry: 3000\n\n"
+        last_sig, started, event_id = None, time.time(), 0
+        while time.time() - started < max_lifetime_s:
+            waited = 0.0
+            while waited < heartbeat_s:
+                sig = json.dumps(await asyncio.to_thread(core_fn), sort_keys=True)
+                if sig != last_sig:
+                    last_sig = sig
+                    event_id += 1
+                    body = json.dumps(await asyncio.to_thread(envelope_fn))
+                    yield f"id: {event_id}\ndata: {body}\n\n"
+                    break
+                await asyncio.sleep(poll_s)
+                waited += poll_s
+            else:
+                yield ": heartbeat\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream; charset=utf-8",
+                             headers={"Cache-Control": "no-store",
+                                      "X-Accel-Buffering": "no"})
+
+
+@app.get("/weather/airnow")
+async def weather_airnow(request: Request):
+    try:
+        query = parse_qs(request.url.query)
         try:
-            while True:
-                # Send heartbeat to keep connection alive
-                self.wfile.write(b": heartbeat\n\n")
-                self.wfile.flush()
-                time.sleep(15)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        finally:
-            self.clients.discard(self)
-
-    @classmethod
-    def broadcast(cls, data):
-        """Broadcast a data event to all connected SSE clients."""
-        payload = f"data: {json.dumps(data)}\n\n"
-        dead = set()
-        for client in cls.clients:
-            try:
-                client.wfile.write(payload.encode())
-                client.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError):
-                dead.add(client)
-        cls.clients -= dead
+            lat = float(query.get("lat", [""])[0])
+            lon = float(query.get("lon", [""])[0])
+        except (ValueError, IndexError):
+            return _send_json(request, 400, {"error": "Valid lat/lon required"})
+        return _send_json(request, 200, await asyncio.to_thread(weather_data.airnow, lat, lon))
+    except Exception as e:
+        return _house_500(e)
 
 
-# --------------------------------------------------------------------------
-# HTTP service
-# --------------------------------------------------------------------------
+async def _weather_proxy_route(request, kind):
+    # cached open-meteo proxy: one upstream fetch serves every visitor;
+    # stale-on-error keeps the board alive through upstream outages.
+    try:
+        query = {k: v[0] for k, v in parse_qs(request.url.query).items() if v}
+        status, obj, stale_s = await asyncio.to_thread(weather_proxy.fetch, kind, query)
+        if status == 200 and isinstance(obj, dict) and stale_s:
+            obj = {**obj, "_gale": {"stale_age_s": stale_s}}
+        return _send_json(request, status, obj)
+    except Exception as e:
+        return _house_500(e)
 
-class Handler(BaseHTTPRequestHandler):
-    server_version = "gale-fleet-api/1"
-    protocol_version = "HTTP/1.1"  # keep-alive by default; required for the
-                                    # SSE stream to hold its connection open
 
-    def log_message(self, fmt, *args):
-        sys.stderr.write("[%s] %s\n" % (self.log_date_time_string(), fmt % args))
+@app.get("/weather/forecast")
+async def weather_forecast(request: Request):
+    return await _weather_proxy_route(request, "forecast")
 
-    def _send(self, code, obj):
-        self._last_code = code
-        body = json.dumps(obj).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        # improvement #98: request tracing
-        if hasattr(self, "_req_id"):
-            self.send_header("X-Request-ID", self._req_id)
-        # improvement #93: HTTP/3 advertisement
-        self.set_http3_headers()
-        # The ETag mechanism (improvement #95) was removed 2026-12-06
-        # (review B1/B2): responses are no-store by design and payloads embed
-        # generated_at, so a 304 could never legitimately fire — and when one
-        # did, check_etag emitted a SECOND status line after Content-Length
-        # (malformed HTTP, a 502 behind nginx). If the data ever becomes
-        # cacheable, re-add a correct implementation with a stable payload.
-        self.end_headers()
-        self.wfile.write(body)
 
-    def _client_ip(self):
-        return self.headers.get("X-Real-IP") or self.client_address[0]
+@app.get("/weather/airquality")
+async def weather_airquality(request: Request):
+    return await _weather_proxy_route(request, "airquality")
 
-    # ---- improvement #96: per-IP rate limiter ----
-    _RATE_LIMIT = 60  # requests per minute
-    _RATE_WINDOW = 60  # seconds
 
-    def check_rate_limit(self, client_ip):
-        """Check per-IP rate limit (improvement #96)."""
-        now = time.time()
-        queue = _REQUEST_RATES[client_ip]
-        while queue and now - queue[0] > self._RATE_WINDOW:
-            queue.popleft()
-        if len(queue) >= self._RATE_LIMIT:
-            return False
-        queue.append(now)
-        return True
+@app.get("/weather/geocode")
+async def weather_geocode(request: Request):
+    return await _weather_proxy_route(request, "geocode")
 
-    # ---- improvement #93: HTTP/3 headers ----
-    def set_http3_headers(self):
-        """Add HTTP/3 advertisement header (improvement #93). The
-        "Early-Hints: true" companion was removed 2026-12-06 (review B2):
-        it is not a real header (early hints are 103 responses), just noise
-        on every response."""
-        self.send_header("Alt-Svc", 'h3=":443"; ma=86400')
 
-    # ---- improvement #98: request tracing ----
-    def generate_request_id(self):
-        """Generate unique request ID for tracing (improvement #98)."""
-        return secrets.token_hex(16)
+@app.get("/access")
+async def get_access(request: Request):
+    return _send_json(request, 200, access(_shim(request)))
 
-    # ---- improvement #100: API versioning ----
-    def check_api_version(self):
-        """Check Accept header for API version (improvement #100)."""
-        accept = self.headers.get("Accept", "")
-        if "application/vnd.gale.v2+json" in accept:
-            return "v2"
-        return "v1"  # default
 
-    def _serve_sse(self, core_fn, envelope_fn, poll_s=5, heartbeat_s=15, max_lifetime_s=3600):
-        """Generic SSE loop: pushes envelope_fn()'s JSON whenever core_fn()'s
-        value changes (core_fn must exclude anything that's always-fresh,
-        like a generated_at timestamp, or every poll would look "changed").
-        Sends a comment heartbeat on unchanged polls so intermediary proxies
-        (and dead-client detection) don't time the connection out. Exits
-        cleanly the moment a write fails (client gone) -- including a
-        disconnect during the handshake itself, e.g. a tab closed before
-        the response headers even went out."""
-        last_sig, started = None, time.time()
-        event_id = 0
+@app.get("/incidents")
+async def incidents(request: Request):
+    try:
+        shim = _shim(request)
+
+        def build():
+            return {**alerts_envelope(),
+                    "acknowledgements": acks_read()["acks"],
+                    "lifecycle": lifecycle_read()["lifecycle"],
+                    "watchdog": watchdog_state(),
+                    "access": access(shim)}
+
+        return _send_json(request, 200, await asyncio.to_thread(build))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/reports/summary")
+async def reports_summary(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(report_summary))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/tasks")
+async def tasks(request: Request):
+    try:
+        events = await asyncio.to_thread(monitor.task_events, API_DIR)
+        return _send_json(request, 200, {"events": events, "generated_at": now_iso()})
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/registry")
+async def registry(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(monitor.registry))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/reliability")
+async def reliability(request: Request):
+    try:
+        def build():
+            _local, rows, _remote = merged_runs()
+            return monitor.reliability(rows, fleet_status(), source_states(), API_DIR)
+
+        return _send_json(request, 200, await asyncio.to_thread(build))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/runs/detail")
+async def runs_detail(request: Request):
+    try:
+        ident = (parse_qs(request.url.query).get("id") or [""])[0]
+
+        def build():
+            _local, rows, _remote = merged_runs()
+            row = next((r for r in rows if r["run_id"] == ident), None)
+            return 200 if row else 404, {"run": row,
+                                         "events": monitor.task_events(API_DIR, ident),
+                                         "runbook": "runbooks.html"}
+
+        code, obj = await asyncio.to_thread(build)
+        return _send_json(request, code, obj)
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/health")
+async def health(request: Request):
+    return _send_json(request, 200, {"ok": True, "generated_at": now_iso()})
+
+
+@app.get("/telemetry")
+async def telemetry(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(telemetry_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/wakes")
+async def wakes(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(wakes_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/asks")
+async def asks(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(asks_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/activity/stream")
+async def activity_stream():
+    return _sse(activity_events,
+                lambda: {"schema": "fleet-activity/v1", "events": activity_events(),
+                         "generated_at": now_iso()})
+
+
+@app.get("/activity")
+async def activity(request: Request):
+    try:
+        events = await asyncio.to_thread(activity_events)
+        return _send_json(request, 200, {"schema": "fleet-activity/v1", "events": events,
+                                         "generated_at": now_iso()})
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/metrics")
+async def metrics(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(metrics_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/metrics/stream")
+async def metrics_stream():
+    return _sse(lambda: {k: v for k, v in metrics_envelope().items() if k != "generated_at"},
+                metrics_envelope, poll_s=20, heartbeat_s=15)
+
+
+@app.get("/alerts")
+async def alerts(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(alerts_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/alerts/history")
+async def alerts_history(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(alert_history_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/alerts/acks")
+async def alerts_acks(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(acks_read))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/alerts/stream")
+async def alerts_stream():
+    return _sse(lambda: {k: v for k, v in alerts_envelope().items() if k != "generated_at"},
+                alerts_envelope, poll_s=20, heartbeat_s=15)
+
+
+@app.get("/observability")
+async def observability(request: Request):
+    try:
         try:
-            self.send_response(200)
-            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Accel-Buffering", "no")  # belt-and-suspenders vs nginx buffering
-            self.end_headers()
-            # Tell EventSource to wait 3s (not the ~default jittered reconnect)
-            # before reconnecting after a drop. Event ids are monotonically
-            # increasing per connection for observability only: this is a
-            # STATE-snapshot stream, so replaying missed ids on Last-Event-ID
-            # would push stale snapshots over newer state. Reconnect freshness
-            # is covered by the immediate push below (last_sig starts None),
-            # and the client keeps its poll fallback.
-            self.wfile.write(b"retry: 3000\n\n")
-            self.wfile.flush()
-            while time.time() - started < max_lifetime_s:
-                waited = 0.0
-                while waited < heartbeat_s:
-                    sig = json.dumps(core_fn(), sort_keys=True)
-                    if sig != last_sig:
-                        last_sig = sig
-                        event_id += 1
-                        body = json.dumps(envelope_fn())
-                        self.wfile.write(f"id: {event_id}\ndata: {body}\n\n".encode())
-                        self.wfile.flush()
-                        break
-                    time.sleep(poll_s)
-                    waited += poll_s
-                else:
-                    self.wfile.write(b": heartbeat\n\n")
-                    self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+            lim = int((parse_qs(request.url.query).get("runs") or ["0"])[0])
+        except ValueError:
+            lim = 0
+        return _send_json(request, 200,
+                          await asyncio.to_thread(observability_slice, max(0, min(lim, 5000))))
+    except Exception as e:
+        return _house_500(e)
 
-    # Per-request span: one trace per HTTP request, parented by the
-    # frontend's traceparent when it sends one (ROADMAP #7). SSE streams
-    # are excluded -- they're long-lived; a "span" that lasts an hour is a
-    # log line, not a span.
-    def do_GET(self):
-        started = time.time()
-        # improvement #98: request tracing
-        request_id = self.generate_request_id()
-        self._req_id = request_id
-        # improvement #96: rate limiting (check first, before any response)
-        if not self.check_rate_limit(self._client_ip()):
-            self.send_response(429)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            body = json.dumps({"error": "rate limit exceeded"}).encode()
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Retry-After", "60")
-            self.send_header("X-RateLimit-Limit", str(self._RATE_LIMIT))
-            self.send_header("X-RateLimit-Remaining", "0")
-            self.send_header("X-Request-ID", request_id)
-            self.set_http3_headers()
-            self.end_headers()
-            self.wfile.write(body)
-            return
-        # improvement #100: API versioning
-        self._api_version = self.check_api_version()
-        trace_id, parent_id = parse_traceparent(self.headers.get("traceparent"))
-        if not trace_id:
-            trace_id = secrets.token_hex(16)
-            parent_id = None
-        span_id = new_span_id()
-        path = urlsplit(self.path).path
-        try:
-            if path == "/weather/airnow":
-                query = parse_qs(urlsplit(self.path).query)
-                try:
-                    result = weather_data.airnow(float(query.get("lat", [""])[0]), float(query.get("lon", [""])[0]))
-                except (ValueError, IndexError):
-                    return self._send(400, {"error": "Valid lat/lon required"})
-                return self._send(200, result)
-            if path in ("/weather/forecast", "/weather/airquality", "/weather/geocode"):
-                # cached open-meteo proxy: one upstream fetch serves every
-                # visitor; stale-on-error keeps the board alive through
-                # upstream outages (see weather_proxy.py).
-                kind = path.rsplit("/", 1)[1]
-                query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items() if v}
-                status, obj, stale_s = weather_proxy.fetch(kind, query)
-                if status == 200 and isinstance(obj, dict) and stale_s:
-                    obj = {**obj, "_gale": {"stale_age_s": stale_s}}
-                return self._send(status, obj)
-            if path == "/access":
-                return self._send(200, access(self))
-            if path == "/incidents":
-                incidents = alerts_envelope()
-                acknowledgements = acks_read()["acks"]
-                lifecycle = lifecycle_read()["lifecycle"]
-                return self._send(200, {**incidents, "acknowledgements": acknowledgements, "lifecycle": lifecycle, "watchdog": watchdog_state(), "access": access(self)})
-            if path == "/reports/summary":
-                return self._send(200, report_summary())
-            if path == "/tasks":
-                return self._send(200, {"events": monitor.task_events(API_DIR), "generated_at": now_iso()})
-            if path == "/registry":
-                return self._send(200, monitor.registry())
-            if path == "/reliability":
-                _local, rows, _remote = merged_runs()
-                return self._send(200, monitor.reliability(rows, fleet_status(), source_states(), API_DIR))
-            if path == "/runs/detail":
-                ident = (parse_qs(urlsplit(self.path).query).get("id") or [""])[0]
-                _local, rows, _remote = merged_runs()
-                row = next((r for r in rows if r["run_id"] == ident), None)
-                return self._send(200 if row else 404, {"run": row, "events": monitor.task_events(API_DIR, ident), "runbook": "runbooks.html"})
-            if path in ("/health",):
-                return self._send(200, {"ok": True, "generated_at": now_iso()})
-            if path in ("/telemetry",):
-                return self._send(200, telemetry_envelope())
-            if path in ("/wakes",):
-                return self._send(200, wakes_envelope())
-            if path in ("/asks",):
-                return self._send(200, asks_envelope())
-            if path in ("/activity/stream",):
-                return self._serve_sse(
-                    activity_events,
-                    lambda: {"schema": "fleet-activity/v1", "events": activity_events(), "generated_at": now_iso()},
-                )
-            if path in ("/activity",):
-                return self._send(200, {"schema": "fleet-activity/v1", "events": activity_events(),
-                                        "generated_at": now_iso()})
-            if path in ("/metrics",):
-                return self._send(200, metrics_envelope())
-            if path in ("/metrics/stream",):
-                return self._serve_sse(
-                    lambda: {k: v for k, v in metrics_envelope().items() if k != "generated_at"},
-                    metrics_envelope,
-                    poll_s=20, heartbeat_s=15,
-                )
-            if path in ("/alerts",):
-                return self._send(200, alerts_envelope())
-            if path in ("/alerts/history",):
-                return self._send(200, alert_history_envelope())
-            if path in ("/alerts/acks",):
-                return self._send(200, acks_read())
-            if path in ("/alerts/stream",):
-                return self._serve_sse(
-                    lambda: {k: v for k, v in alerts_envelope().items() if k != "generated_at"},
-                    alerts_envelope,
-                    poll_s=20, heartbeat_s=15,
-                )
-            if path in ("/observability",):
-                try:
-                    lim = int((parse_qs(urlsplit(self.path).query).get("runs") or ["0"])[0])
-                except ValueError:
-                    lim = 0
-                return self._send(200, observability_slice(max(0, min(lim, 5000))))
-            if path in ("/observability/stream",):
-                return self._serve_sse(
-                    lambda: {k: v for k, v in observability_envelope().items() if k != "generated_at"},
-                    observability_envelope,
-                    poll_s=20, heartbeat_s=15,
-                )
-            if path in ("/net",):
-                return self._send(200, net_envelope())
-            if path in ("/agora/posts", "/agora"):
-                return self._send(200, agora_read())
-            return self._send(404, {"error": "not found"})
-        except (BrokenPipeError, ConnectionResetError):
-            pass  # client gone -- nothing to report an error to
-        except Exception as e:
-            try:
-                self._send(500, {"error": f"{type(e).__name__}: {e}"})
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-        finally:
-            emit_span(trace_id, span_id, parent_id, "GET " + path,
-                      (time.time() - started) * 1000,
-                      {"http.status_code": getattr(self, "_last_code", 0) or 200})
 
-    @guarded({"/wake", "/alerts/acks", "/alerts/lifecycle", "/alerts/silences"})
-    def do_POST(self):
-        path = urlsplit(self.path).path
-        if path not in ("/agora/posts", "/alerts/acks", "/wake", "/alerts/lifecycle", "/alerts/silences", "/report"):
-            return self._send(404, {"error": "not found"})
+@app.get("/observability/stream")
+async def observability_stream():
+    return _sse(lambda: {k: v for k, v in observability_envelope().items() if k != "generated_at"},
+                observability_envelope, poll_s=20, heartbeat_s=15)
+
+
+@app.get("/net")
+async def net(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(net_envelope))
+    except Exception as e:
+        return _house_500(e)
+
+
+@app.get("/agora/posts")
+@app.get("/agora")
+async def agora(request: Request):
+    try:
+        return _send_json(request, 200, await asyncio.to_thread(agora_read))
+    except Exception as e:
+        return _house_500(e)
+
+
+# Every POST except /report and /agora/posts is guarded (operator identity +
+# idempotency lease + audit) -- the same paths set as the old @guarded().
+# The /report collector stays open-by-design (browser report-to deliveries
+# carry no operator credentials; same-origin check + size caps are its
+# defenses) and /agora/posts is the site's one open write surface, as
+# documented at the top of this file.
+@app.post("/{rest:path}")
+@guarded_asgi({"/wake", "/alerts/acks", "/alerts/lifecycle", "/alerts/silences"},
+               extra_headers={"Alt-Svc": 'h3=":443"; ma=86400'})
+async def post_control(request: Request):
+    # NOTE the annotation: guarded_asgi's wrapper is __wrapped__-transparent,
+    # so FastAPI sees THIS signature and injects the starlette Request; the
+    # wrapper then hands the endpoint an AsgiHandlerShim under that name.
+    handler = request  # replaced by the shim inside the guard wrapper
+    path = urlsplit(handler.path).path
+    try:
+        if path not in ("/agora/posts", "/alerts/acks", "/wake", "/alerts/lifecycle",
+                        "/alerts/silences", "/report"):
+            return _json(handler, 404, {"error": "not found"})
         if path == "/report":
             # Browser-generated reports arrive without operator credentials;
             # same-origin only (the tailnet boundary + nginx rate limit apply).
-            site = self.headers.get("Sec-Fetch-Site")
+            site = handler.headers.get("Sec-Fetch-Site")
             if site and site != "same-origin":
-                return self._send(403, {"error": "cross-site reports rejected"})
+                return _json(handler, 403, {"error": "cross-site reports rejected"})
             try:
-                length = int(self.headers.get("Content-Length") or 0)
+                length = int(handler.headers.get("Content-Length") or 0)
             except ValueError:
                 length = 0
             if length <= 0 or length > 16384:
-                return self._send(400, {"error": "report body too large"})
+                return _json(handler, 400, {"error": "report body too large"})
             try:
-                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                payload = json.loads(handler.rfile.read(length).decode("utf-8"))
             except Exception:
-                return self._send(400, {"error": "invalid JSON"})
-            code, resp = report_post(payload)
-            return self._send(code, resp)
+                return _json(handler, 400, {"error": "invalid JSON"})
+            code, resp = await asyncio.to_thread(report_post, payload)
+            return _json(handler, code, resp)
         try:
-            length = int(self.headers.get("Content-Length") or 0)
+            length = int(handler.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
         if length <= 0 or length > 4096:
-            return self._send(400, {"error": "body must be JSON, max 4096 bytes"})
+            return _json(handler, 400, {"error": "body must be JSON, max 4096 bytes"})
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = json.loads(handler.rfile.read(length).decode("utf-8"))
         except Exception:
-            return self._send(400, {"error": "invalid JSON"})
+            return _json(handler, 400, {"error": "invalid JSON"})
         if path in ("/alerts/acks", "/alerts/lifecycle", "/alerts/silences"):
-            payload["actor"] = getattr(self, "_control_actor", "unknown")
+            payload["actor"] = getattr(handler, "_control_actor", "unknown")
         if path == "/alerts/acks":
-            code, resp = acks_post(payload)
+            code, resp = await asyncio.to_thread(acks_post, payload)
         elif path == "/alerts/silences":
-            code, resp = silences_post(payload)
+            code, resp = await asyncio.to_thread(silences_post, payload)
         elif path == "/alerts/lifecycle":
-            code, resp = lifecycle_post(payload)
+            code, resp = await asyncio.to_thread(lifecycle_post, payload)
         elif path == "/wake":
-            code, resp = wake_post(payload)
+            code, resp = await asyncio.to_thread(wake_post, payload)
         else:
-            code, resp = agora_post(payload, self._client_ip())
-        return self._send(code, resp)
+            code, resp = await asyncio.to_thread(agora_post, payload, _client_ip(handler))
+        return _json(handler, code, resp)
+    except Exception as e:
+        # B9: the old do_POST had no catch here at all -- an exception killed
+        # the connection mid-write. Generic body, full text to journald.
+        return _house_500(e)
 
-    @guarded({"/agora/posts"})
-    def do_DELETE(self):
-        # Admin prune only; everything else 404s (same closed surface).
-        path = urlsplit(self.path).path
-        if path not in ("/agora/posts",):
-            return self._send(404, {"error": "not found"})
+
+@app.delete("/agora/posts")
+@guarded_asgi({"/agora/posts"}, extra_headers={"Alt-Svc": 'h3=":443"; ma=86400'})
+async def delete_agora(request: Request):
+    """Admin prune only (same closed surface as the old do_DELETE)."""
+    handler = request
+    try:
         try:
-            length = int(self.headers.get("Content-Length") or 0)
+            length = int(handler.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
         if length <= 0 or length > 4096:
-            return self._send(400, {"error": "body must be JSON, max 4096 bytes"})
+            return _json(handler, 400, {"error": "body must be JSON, max 4096 bytes"})
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = json.loads(handler.rfile.read(length).decode("utf-8"))
         except Exception:
-            return self._send(400, {"error": "invalid JSON"})
-        code, resp = agora_prune(payload, self._client_ip())
-        return self._send(code, resp)
+            return _json(handler, 400, {"error": "invalid JSON"})
+        code, resp = await asyncio.to_thread(agora_prune, payload, _client_ip(handler))
+        return _json(handler, code, resp)
+    except Exception as e:
+        return _house_500(e)
+
+
+# Catch-all last (FastAPI matches in registration order): unknown GET/DELETE
+# paths reproduce the old handlers' {"error": "not found"} 404 body instead
+# of starlette's {"detail": ...}; other methods were 501s under http.server.
+@app.api_route("/{rest:path}", methods=["GET", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
+async def not_found(request: Request):
+    return _send_json(request, 404, {"error": "not found"})
 
 
 def main():
@@ -3177,10 +3302,10 @@ def main():
     # keep it world-readable even under the unit's hardened UMask (0027).
     os.umask(0o022)
     os.makedirs(API_DIR, exist_ok=True)
-    srv = ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("GALE_FLEET_API_PORT", "8793"))), Handler)
-    srv.daemon_threads = True
-    sys.stderr.write(f"fleet_api listening on 127.0.0.1:8793 (started {now_iso()})\n")
-    srv.serve_forever()
+    port = int(os.environ.get("GALE_FLEET_API_PORT", "8793"))
+    sys.stderr.write(f"fleet_api listening on 127.0.0.1:{port} (started {now_iso()})\n")
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,6 @@
+# gale-ollama-api.service -- Ollama admin backend (FastAPI/uvicorn since
+# Phase 4, 2026-12-06; rollback = restore ExecStart to /usr/bin/python3 +
+# git revert ollama_api.py).
 [Unit]
 Description=Gale Ollama admin service (monitor + admin actions for the LAN inference server)
 After=network-online.target
@@ -8,7 +11,7 @@ Type=simple
 User=agent
 Group=agent
 WorkingDirectory=/home/agent/agent/website
-ExecStart=/usr/bin/python3 /home/agent/agent/website/ollama_api.py
+ExecStart=/opt/gale-api-venv314/bin/python3 /home/agent/agent/website/ollama_api.py
 Restart=on-failure
 RestartSec=5
 
