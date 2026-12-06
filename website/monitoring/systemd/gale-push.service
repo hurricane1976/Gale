@@ -1,0 +1,19 @@
+[Unit]
+Description=Gale web push bridge (VAPID crit alerts -> PWA)
+After=network.target gale-fleet-api.service
+
+[Service]
+# FastAPI/uvicorn pilot (review 2026-12-06 Track 4): purpose-built venv with
+# fastapi/uvicorn/pywebpush on the current system python (3.14). The old
+# /opt/gale-push-venv was minted for python3.12 and only worked via a
+# site-packages path hack.
+ExecStart=/opt/gale-push-venv314/bin/python3 /home/agent/agent/website/gale_push.py
+Restart=on-failure
+RestartSec=5
+User=agent
+Group=agent
+Environment=GALE_VAPID=/etc/gale-push/vapid.json
+Environment=GALE_PUSH_SUBS=/etc/gale-push/subscriptions.json
+
+[Install]
+WantedBy=multi-user.target

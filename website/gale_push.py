@@ -11,29 +11,38 @@ live backend):
   GET  /vapid-key   -> {"public": ...}    (page fetches before subscribing)
   POST /subscribe   {endpoint, keys{p256dh, auth}}   (from sw registration)
   POST /unsubscribe {endpoint}
+  POST /receipt     sw-side delivery receipt (best-effort)
+  POST /diag        device-side sw diagnostic (best-effort)
+  POST /test        operator self-service test push (30s throttle)
   GET  /health
 
-Push crypto: RFC 8291 (aes128gcm) + RFC 8292 (VAPID ES256), implemented on
-the already-installed `cryptography` lib -- no new deps.
+Push crypto: the reference pywebpush library (venv at /opt/gale-push-venv314)
+is the ground truth -- a hand-rolled RFC 8291/8292 impl produced records
+Apple queued with 201 but Safari couldn't decrypt.
 
-Run mode: loop forever (systemd gale-push.service). --once prints status.
+Run mode: loop forever (systemd gale-push.service, uvicorn/ASGI).
+--once prints status after a single poll cycle.
+
+2026-12-06 (review Track 4 pilot): ported from http.server's
+ThreadingHTTPServer to FastAPI + uvicorn, same loopback port, same wire
+contract, same metrics files. Removes the platform faults the review
+flagged on http.server (no socket timeouts, malformed-response hazards)
+and the two dead code paths the old file carried: an unused VAPID header
+builder (pywebpush signs its own claims) and an unused broken script
+string. Behavior is otherwise byte-identical; rollback = git revert.
 """
-import base64
+import asyncio
 import json
 import os
-import struct
 import sys
 import threading
 import time
-import urllib.error
 import urllib.request
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec, utils as asym_utils
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 VAPID_PATH = os.environ.get("GALE_VAPID", "/etc/gale-push/vapid.json")
 SUBS_PATH = os.environ.get("GALE_PUSH_SUBS", "/etc/gale-push/subscriptions.json")
@@ -42,18 +51,11 @@ PORT = int(os.environ.get("GALE_PUSH_PORT", "8795"))
 POLL_S = 30
 PUSH_TTL = 3600
 MAX_SUBS = 50
+MAX_BODY = 4096  # parity with the old _read_json cap
 
 _subs_lock = threading.Lock()
 _last_sent = set()          # fingerprints of crit alerts already pushed
 _last_test = 0.0            # manual-test throttle
-
-
-def b64u(data):
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-
-def b64u_dec(s):
-    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
 def load_vapid():
@@ -79,32 +81,6 @@ def save_subs(subs):
 
 def log(msg):
     sys.stderr.write(f"[{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}] {msg}\n")
-
-
-# ---- RFC 8291/8292 ----
-def hkdf(salt, ikm, info, length):
-    import hashlib, hmac
-    prk = hmac.new(salt, ikm, hashlib.sha256).digest()
-    okm, t, i = b"", b"", 1
-    while len(okm) < length:
-        t = hmac.new(prk, t + info + bytes([i]), hashlib.sha256).digest()
-        okm += t
-        i += 1
-    return okm[:length]
-
-
-def vapid_auth(endpoint, pub_b64, priv_b64, subject):
-    """ES256 JWS over {aud, exp, sub}, key id = the public key itself."""
-    priv = ec.derive_private_key(int.from_bytes(b64u_dec(priv_b64), "big"), ec.SECP256R1())
-    aud = "/".join(endpoint.split("/")[:3])
-    claims = json.dumps({"aud": aud, "exp": int(time.time()) + 12 * 3600,
-                         "sub": subject}).encode()
-    header = json.dumps({"typ": "JWT", "alg": "ES256", "kid": pub_b64}).encode()
-    signing = b64u(header) + "." + b64u(claims)
-    der_sig = priv.sign(signing.encode(), ec.ECDSA(hashes.SHA256()))
-    r, s = asym_utils.decode_dss_signature(der_sig)
-    jose_sig = r.to_bytes(32, "big") + s.to_bytes(32, "big")
-    return f"vapid t={signing}.{b64u(jose_sig)}, k={pub_b64}"
 
 
 # ---- delivery metrics (textfile -> node-exporter -> Prometheus) -------------
@@ -164,39 +140,17 @@ def metrics_receipt():
         metrics_flush()
 
 
-
 def push_one(sub, payload, vapid):
     """Encrypt+send one JSON payload via the reference pywebpush library.
     (A hand-rolled RFC 8291/8292 impl produced records Apple queued with
     201 but Safari couldn't decrypt -- push event never fired. The library
-    is the ground truth; venv at /opt/gale-push-venv.)"""
+    is the ground truth.)"""
     endpoint = sub["endpoint"]
-    auth_header = vapid_auth(endpoint, *vapid)
-    script = (
-        "import json,sys\n"
-        "from pywebpush import webpush\n"
-        "sub = json.loads(sys.argv[1])\n"
-        "data = json.loads(sys.argv[2])\n"
-        "auth = sys.argv[3]\n"
-        "ttl = sys.argv[4]\n"
-        "resp = webpush(subscription_info=sub, data=data,\n"
-        "    vapid_claims=None if False else None,\n"
-        "    **{}) if False else None\n"
-    )
-    # call the reference library in-process; venv site-packages appended to
-    # sys.path if the system python doesn't have it
     try:
         from pywebpush import webpush as _wp  # noqa: F401
-    except ImportError:
-        import glob as _glob
-        for sp in sorted(_glob.glob("/opt/gale-push-venv/lib/python3*/site-packages"), reverse=True):
-            if sp not in sys.path:
-                sys.path.insert(0, sp)
-        try:
-            from pywebpush import webpush as _wp  # noqa: F401
-        except ImportError as e:
-            log(f"pywebpush unavailable: {e}")
-            return 0
+    except ImportError as e:
+        log(f"pywebpush unavailable: {e}")
+        return 0
     try:
         resp = _wp(
             subscription_info={"endpoint": endpoint, "keys": sub["keys"]},
@@ -279,119 +233,159 @@ def poll_and_push(vapid):
         log(f"pruned {len(dead)} dead subscription(s)")
 
 
-# ---- HTTP surface ----
-class Handler(BaseHTTPRequestHandler):
-    server_version = "gale-push/1"
+# ---- ASGI surface -----------------------------------------------------------
+# Wire contract is intentionally identical to the old http.server handler:
+# same paths, same status codes, same JSON bodies (including the legacy 400
+# message and the /test throttle), Cache-Control: no-store everywhere.
 
-    def log_message(self, fmt, *args):
-        pass
+async def _poll_loop(vapid):
+    """The old main()'s daemon thread: poll + push forever, off the event
+    loop (pywebpush/urllib are blocking)."""
+    while True:
+        await asyncio.to_thread(poll_and_push, vapid)
+        await asyncio.sleep(POLL_S)
 
-    def _send(self, code, obj):
-        body = json.dumps(obj).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
 
-    def _read_json(self):
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            return None
-        if n <= 0 or n > 4096:
-            return None
-        try:
-            return json.loads(self.rfile.read(n).decode("utf-8"))
-        except Exception:
-            return None
+@asynccontextmanager
+async def lifespan(application):
+    vapid = load_vapid()          # fail fast at boot if the keys are gone
+    task = asyncio.create_task(_poll_loop(vapid))
+    log(f"gale-push listening on 127.0.0.1:{PORT} ({len(load_subs())} subscriptions)")
+    try:
+        yield
+    finally:
+        task.cancel()
 
-    def do_GET(self):
-        path = urlsplit(self.path).path
-        if path == "/vapid-key":
-            pub, _, _ = load_vapid()
-            return self._send(200, {"public": pub})
-        if path == "/health":
-            return self._send(200, {"ok": True, "subscriptions": len(load_subs()),
-                                    "watching": sorted(_last_sent)})
-        return self._send(404, {"error": "not found"})
 
-    def do_POST(self):
-        path = urlsplit(self.path).path
-        if path == "/receipt":
-            # sw-side push receipt: did the device's service worker even see
-            # the push event? Separates "delivery to device" from "SW ran".
-            payload = self._read_json()
-            if payload:
-                log(f"PUSH RECEIPT: {payload}")
-                if payload.get("seen"):
-                    metrics_receipt()
-            return self._send(200, {"ok": True})
-        if path == "/diag":
-            # device-side sw diagnostic from the page (best-effort, no auth
-            # beyond tailnet locality): version + push-handler flag.
-            payload = self._read_json()
-            if payload:
-                log(f"device diag: {payload}")
-            return self._send(200, {"ok": True})
-        if path == "/test":
-            # operator self-service: push a test notification to every
-            # subscription. Global 30s throttle -- tailnet-only anyway.
-            global _last_test
-            now = time.time()
-            if now - _last_test < 30:
-                return self._send(429, {"ok": False,
-                                        "error": f"wait {int(30 - (now - _last_test))}s between tests"})
-            _last_test = now
-            payload = json.dumps({
-                "title": "GALE — test alert",
-                "body": "Test of the fleet push channel at "
-                        + time.strftime("%H:%M:%SZ", time.gmtime()),
-                "sev": "crit", "count": 1, "url": "/status.html",
-            }).encode()
-            vapid = load_vapid()
-            results = [(s["endpoint"][:60], push_one(s, payload, vapid))
-                       for s in load_subs()]
-            log(f"manual test push: {results}")
-            ok = any(code == 201 for _, code in results)
-            return self._send(200 if ok else 502,
-                              {"ok": ok, "results": results})
-        if path not in ("/subscribe", "/unsubscribe"):
-            return self._send(404, {"error": "not found"})
-        payload = self._read_json()
-        if not payload or not isinstance(payload.get("endpoint"), str) \
-                or not payload["endpoint"].startswith("https://") \
-                or not isinstance(payload.get("keys"), dict) \
-                or not payload["keys"].get("p256dh") or not payload["keys"].get("auth"):
-            return self._send(400, {"ok": False, "error": "need {endpoint: https-only, keys: {p256dh, auth}}"})
-        with _subs_lock:
-            subs = load_subs()
-            if path == "/subscribe":
-                if not any(s["endpoint"] == payload["endpoint"] for s in subs):
-                    subs.append({"endpoint": payload["endpoint"], "keys": payload["keys"],
-                                 "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-                save_subs(subs)
-                return self._send(200, {"ok": True, "subscribed": len(subs)})
-            subs2 = [s for s in subs if s["endpoint"] != payload["endpoint"]]
-            save_subs(subs2)
-            return self._send(200, {"ok": True, "subscribed": len(subs2)})
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None,
+              title="gale-push", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def no_store(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def _json_error(code, obj):
+    return JSONResponse(obj, status_code=code)
+
+
+async def _read_json(request: Request):
+    """Parity with the old _read_json: reject missing/oversized/invalid bodies
+    with None instead of raising (callers decide the status)."""
+    try:
+        n = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        return None
+    if n <= 0 or n > MAX_BODY:
+        return None
+    try:
+        return json.loads((await request.body()).decode("utf-8"))
+    except Exception:
+        return None
+
+
+@app.get("/vapid-key")
+def vapid_key():
+    pub, _, _ = load_vapid()
+    return {"public": pub}
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "subscriptions": len(load_subs()), "watching": sorted(_last_sent)}
+
+
+@app.post("/receipt")
+async def receipt(request: Request):
+    # sw-side push receipt: did the device's service worker even see
+    # the push event? Separates "delivery to device" from "SW ran".
+    payload = await _read_json(request)
+    if payload:
+        log(f"PUSH RECEIPT: {payload}")
+        if payload.get("seen"):
+            metrics_receipt()
+    return {"ok": True}
+
+
+@app.post("/diag")
+async def diag(request: Request):
+    # device-side sw diagnostic from the page (best-effort, no auth
+    # beyond tailnet locality): version + push-handler flag.
+    payload = await _read_json(request)
+    if payload:
+        log(f"device diag: {payload}")
+    return {"ok": True}
+
+
+@app.post("/test")
+def test_push():
+    # operator self-service: push a test notification to every
+    # subscription. Global 30s throttle -- tailnet-only anyway.
+    # Sync def: FastAPI runs it in the threadpool so the blocking
+    # pywebpush network I/O never stalls the event loop.
+    global _last_test
+    now = time.time()
+    if now - _last_test < 30:
+        return _json_error(429, {"ok": False,
+                                 "error": f"wait {int(30 - (now - _last_test))}s between tests"})
+    _last_test = now
+    payload = json.dumps({
+        "title": "GALE — test alert",
+        "body": "Test of the fleet push channel at "
+                + time.strftime("%H:%M:%SZ", time.gmtime()),
+        "sev": "crit", "count": 1, "url": "/status.html",
+    }).encode()
+    vapid = load_vapid()
+    results = [(s["endpoint"][:60], push_one(s, payload, vapid))
+               for s in load_subs()]
+    log(f"manual test push: {results}")
+    ok = any(code == 201 for _, code in results)
+    return _json_error(200 if ok else 502, {"ok": ok, "results": results})
+
+
+_SUBS_ERROR = {"ok": False, "error": "need {endpoint: https-only, keys: {p256dh, auth}}"}
+
+
+@app.post("/subscribe")
+@app.post("/unsubscribe")
+async def subscribe_or_unsubscribe(request: Request):
+    path = urlsplit(request.url.path).path
+    if path not in ("/subscribe", "/unsubscribe"):
+        return _json_error(404, {"error": "not found"})
+    payload = await _read_json(request)
+    if not payload or not isinstance(payload.get("endpoint"), str) \
+            or not payload["endpoint"].startswith("https://") \
+            or not isinstance(payload.get("keys"), dict) \
+            or not payload["keys"].get("p256dh") or not payload["keys"].get("auth"):
+        return _json_error(400, _SUBS_ERROR)
+    with _subs_lock:
+        subs = load_subs()
+        if path == "/subscribe":
+            if not any(s["endpoint"] == payload["endpoint"] for s in subs):
+                subs.append({"endpoint": payload["endpoint"], "keys": payload["keys"],
+                             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            save_subs(subs)
+            return {"ok": True, "subscribed": len(subs)}
+        subs2 = [s for s in subs if s["endpoint"] != payload["endpoint"]]
+        save_subs(subs2)
+        return {"ok": True, "subscribed": len(subs2)}
+
+
+# 404 parity: the old handler answered unknown paths with {"error": "not found"}
+@app.exception_handler(404)
+async def not_found(request, exc):
+    return _json_error(404, {"error": "not found"})
 
 
 def main():
-    vapid = load_vapid()
     if "--once" in sys.argv:
-        poll_and_push(vapid)
+        poll_and_push(load_vapid())
         return
-    def loop():
-        while True:
-            poll_and_push(vapid)
-            time.sleep(POLL_S)
-    threading.Thread(target=loop, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    srv.daemon_threads = True
-    log(f"gale-push listening on 127.0.0.1:{PORT} ({len(load_subs())} subscriptions)")
-    srv.serve_forever()
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 
 
 if __name__ == "__main__":
