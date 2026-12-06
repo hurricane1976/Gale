@@ -4,6 +4,7 @@
    Navigation uses the MPA view transitions already in place, so slides
    cross-fade/morph for free. Esc leaves. Hidden from chrome via
    fullscreen; pauses when the tab is hidden or the battery is low. */
+import { visibleAlerts } from "./alert-filter.js"; // AF-1: one display policy, not an inlined copy
 
 const KIOSK_PAGES = ["status.html", "fleet.html", "metrics.html", "observability.html"];
 const DEFAULT_DWELL_S = 20;
@@ -94,7 +95,7 @@ async function bigBoardData() {
   } catch { /* keep dashes */ }
   try {
     const a = await fetch("/api/fleet/alerts", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
-    const crits = ((a && a.alerts) || []).filter((x) => x.sev === "crit" && !/roster[\s_-]*drift/i.test(String(x.text || ""))).length;
+    const crits = visibleAlerts(a && a.alerts).filter((x) => x.sev === "crit").length; // AF-1: shared display policy, not a re-inlined regex
     out.crit = String(crits);
     out.critLvl = crits ? "crit" : "ok";
   } catch { /* keep zero */ }

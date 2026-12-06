@@ -1,5 +1,5 @@
 /* GALE — home: wake-cycle scrub, live pulse feed, spend & quota. */
-import { boot, clamp, esc, raf, REDUCED, refreshEffects, whenPageActive, formatAgo } from "./shared.js";
+import { boot, clamp, esc, raf, REDUCED, refreshEffects, whenPageActive, formatAgo, tracedFetch } from "./shared.js";
 import { initCinematic } from "./cinematic.js";
 import { initStormScene } from "./storm-scene.js";
 import { lazyHeartbeat } from "./heartbeat.js";
@@ -170,23 +170,32 @@ let lastPulseSig = "";
 export async function renderLivePulse(preloaded) {
   const feed = document.getElementById("pulse-feed");
   if (!feed) return;
+  // IDX-2 (review 2026-12-06): aria-busy="true" is set in the HTML and was
+  // never cleared by anything -- a perpetual busy region makes NVDA/JAWS
+  // suppress content changes for the life of the page. Clear it at the first
+  // terminal render (success OR failure; both are "done" for AT purposes).
+  const busyDone = () => feed.removeAttribute("aria-busy");
   let d = preloaded;
   if (!d) {
     try {
-      const r = await fetch("/api/fleet/activity", { cache: "no-store" });
+      // IDX-1: tracedFetch (timeout + traceparent + pagehide abort + RUM),
+      // same hygiene operations.js already had.
+      const r = await tracedFetch("/api/fleet/activity", { cache: "no-store" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       d = await r.json();
     } catch {
       feed.innerHTML = `<li class="pulse-row muted">feed unreachable — mesh offline or 8090 down</li>`;
+      busyDone();
       return;
     }
   }
   const events = (d.events || []).slice(-8).reverse();
   const sig = JSON.stringify(events);
-  if (sig === lastPulseSig) return; // SSE pushes repeat payloads; don't re-render (or re-animate) them
+  if (sig === lastPulseSig) { busyDone(); return; } // SSE pushes repeat payloads; don't re-render (or re-animate) them
   lastPulseSig = sig;
   if (!events.length) {
     feed.innerHTML = `<li class="pulse-row muted">mesh quiet — no recent wakes</li>`;
+    busyDone();
     return;
   }
   feed.innerHTML = events.map((ev) => `
@@ -196,6 +205,7 @@ export async function renderLivePulse(preloaded) {
       <span class="pulse-text">${esc(ev.text || "")}</span>
       <span class="pulse-ago">${esc(fmtAgo(ev.ts))}</span>
     </li>`).join("");
+  busyDone();
   renderHistory(d);
   renderWakeDots(d.events || []);
 }
@@ -260,7 +270,7 @@ export async function renderRosterFacts() {
   const chips = document.querySelector(".chips[aria-label='Model composition']");
   if (chips) {
     try {
-      const r = await fetch("/api/fleet/registry", { cache: "no-store" });
+      const r = await tracedFetch("/api/fleet/registry", { cache: "no-store" }); // IDX-1
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const agents = (await r.json()).agents || [];
       const counts = new Map();
@@ -279,7 +289,7 @@ export async function renderRosterFacts() {
   const askBar = document.querySelector("#ask .redact-bar");
   if (askBar) {
     try {
-      const r = await fetch("/api/fleet/asks", { cache: "no-store" });
+      const r = await tracedFetch("/api/fleet/asks", { cache: "no-store" }); // IDX-1
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const agents = (await r.json()).agents || [];
       const open = agents.reduce((sum, a) => sum + (Number(a.open_asks) || 0), 0);
@@ -327,7 +337,12 @@ export function renderWakeDots(events) {
     const lvl = c === 0 ? "" : c >= max && max > 2 ? "hot" : "on";
     const hr = new Date((nowH - (23 - i)) * 3600e3).getHours();
     return `<i class="wake-dot${lvl ? ` ${lvl}` : ""}" title="${hr}:00 — ${c} event${c === 1 ? "" : "s"}" aria-label="${hr}:00, ${c} event${c === 1 ? "" : "s"}"></i>`;
-  }).join("")  }<span class="wake-dots-label">24h wake activity · ${events.length} events · busiest ${busyH}:00 with ${counts[busyH]}</span>`;
+  }).join("")  }<span class="wake-dots-label">24h wake activity · ${events.length} events · busiest ${busyHr}:00 with ${counts[busyH]}</span>`;
+  // IDX-3: role="img" prunes the subtree from the a11y tree, so the per-dot
+  // labels and the visible summary above were never announced (#67's fix was
+  // silently neutralized). Keep role="img" (the dots are decorative graphics)
+  // but carry the computed summary in the parent's aria-label instead.
+  box.setAttribute("aria-label", `wake activity, last 24 hours by hour: ${events.length} events, busiest ${busyHr}:00 with ${counts[busyH]}`);
 }
 
 /* ---- §12 spend & quota: cost by host + busiest agents, last 24h ---- */
@@ -361,7 +376,7 @@ export async function renderSpend() {
   const agents = document.getElementById("spend-agents");
   if (!bars || !agents) return;
   try {
-    const r = await fetch("/api/fleet/metrics", { cache: "no-store" });
+    const r = await tracedFetch("/api/fleet/metrics", { cache: "no-store" }); // IDX-1
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
 

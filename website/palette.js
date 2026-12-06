@@ -2,6 +2,7 @@
    pages, the current page's sections (any [id] on a heading/section), and
    fleet agents when the roster is in the DOM (topo nodes / agent cards).
    Built on <dialog>: native focus trap + Esc. House tokens only. */
+import { visibleAlerts } from "./alert-filter.js"; // AF-1: one display policy, not an inlined copy
 
 const PAGES = [
   ["Dashboard", "index.html", "home · hero · record of work"],
@@ -99,7 +100,7 @@ async function opsItems(items) {
     const r = await fetch("/api/fleet/alerts", { cache: "no-store" });
     if (!r.ok) return;
     const d = await r.json();
-    for (const a of (d.alerts || []).filter((x) => (x.sev === "crit" || x.sev === "warn") && !/roster[\s_-]*drift/i.test(String(x.text || ""))).slice(0, 8)) {
+    for (const a of visibleAlerts(d.alerts).filter((x) => x.sev === "crit" || x.sev === "warn").slice(0, 8)) { // AF-1: was a re-inlined copy of the roster-drift regex -- import the single display policy instead
       const key = `${a.kind}:${a.text}`;
       items.push({
         icon: a.sev === "crit" ? "🟥" : "🟨",

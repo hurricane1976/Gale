@@ -44,6 +44,8 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from atomic_write import write_atomic
+
 VAPID_PATH = os.environ.get("GALE_VAPID", "/etc/gale-push/vapid.json")
 SUBS_PATH = os.environ.get("GALE_PUSH_SUBS", "/etc/gale-push/subscriptions.json")
 FLEET_API = os.environ.get("GALE_FLEET_API", "http://127.0.0.1:8793")
@@ -73,14 +75,24 @@ def load_subs():
 
 
 def save_subs(subs):
-    tmp = SUBS_PATH + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(subs[:MAX_SUBS], f, indent=1)
-    os.replace(tmp, SUBS_PATH)
+    # B8 (review 2026-12-06): fixed-name ".tmp" race -- the Phase 1 B5 sweep
+    # predated the FastAPI port; this site kept the old pattern. Shared helper.
+    write_atomic(SUBS_PATH, lambda f: json.dump(subs[:MAX_SUBS], f, indent=1))
 
 
 def log(msg):
     sys.stderr.write(f"[{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}] {msg}\n")
+
+
+def safe_payload(payload):
+    """B8 (review 2026-12-06): caller-controlled dicts used to go straight
+    into journald -- embedded newlines forge log lines and huge values flood
+    the journal. One-line, length-capped, JSON-rendered."""
+    try:
+        s = json.dumps(payload, ensure_ascii=False)
+    except (TypeError, ValueError):
+        s = repr(payload)
+    return s.replace("\n", " ").replace("\r", " ")[:400]
 
 
 # ---- delivery metrics (textfile -> node-exporter -> Prometheus) -------------
@@ -304,7 +316,7 @@ async def receipt(request: Request):
     # the push event? Separates "delivery to device" from "SW ran".
     payload = await _read_json(request)
     if payload:
-        log(f"PUSH RECEIPT: {payload}")
+        log(f"PUSH RECEIPT: {safe_payload(payload)}")
         if payload.get("seen"):
             metrics_receipt()
     return {"ok": True}
@@ -316,7 +328,7 @@ async def diag(request: Request):
     # beyond tailnet locality): version + push-handler flag.
     payload = await _read_json(request)
     if payload:
-        log(f"device diag: {payload}")
+        log(f"device diag: {safe_payload(payload)}")
     return {"ok": True}
 
 

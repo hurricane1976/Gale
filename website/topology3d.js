@@ -342,9 +342,15 @@ export function initTopology3D(opts = {}) {
   if (canvas.parentElement) canvas.parentElement.appendChild(labelBox);
 
   let raf = 0, frameN = 0, backingDpr = 1, sceneVisible = true;
+  const timers = []; // 3D2: every interval, so destroy() can stop them
   const q = REDUCED3D ? null : new Quality();
   const hud = createGraphicsHud(canvas, "topology", q);
   let lastFrame = 0, lastRumSample = 0;
+  // 3D1 (review 2026-12-06): GL location handles are invariant after link;
+  // resolving them per-frame made the hot loop do driver hash lookups
+  // (getAttribLocation x6 + getUniformLocation x7 every frame). Resolve once
+  // on the first frame, reuse forever.
+  let LOC = null;
   const draw = () => {
     if (canvas.hidden || document.hidden || !sceneVisible) { raf = 0; return; }
     // reduced motion (#38): no continuous loop — render only the frames
@@ -402,51 +408,75 @@ export function initTopology3D(opts = {}) {
       const dimmed = !kind && isDown(a);
       const alpha = dimmed ? col[3] * 0.3 : pend && !REDUCED3D ? col[3] * (0.55 + 0.45 * Math.sin(performance.now() / 380)) : col[3];
       const phase = edgePhase[ei++];
-      for (const [v, off] of [[a, 0], [b, 1]]) {
-        lineData.set([pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2], col[0], col[1], col[2], alpha, phase + off], k);
-        k += 8;
-      }
+      // 3D1: unrolled, direct indexed writes. The old code allocated three
+      // short-lived arrays per edge per frame (the [[a,0],[b,1]] literal plus
+      // the lineData.set([...]) argument) -- hundreds of GC saw-tooth objects
+      // on phones. Same floats, same order, zero allocation.
+      lineData[k] = pos[a * 3]; lineData[k + 1] = pos[a * 3 + 1]; lineData[k + 2] = pos[a * 3 + 2];
+      lineData[k + 3] = col[0]; lineData[k + 4] = col[1]; lineData[k + 5] = col[2];
+      lineData[k + 6] = alpha; lineData[k + 7] = phase;
+      k += 8;
+      lineData[k] = pos[b * 3]; lineData[k + 1] = pos[b * 3 + 1]; lineData[k + 2] = pos[b * 3 + 2];
+      lineData[k + 3] = col[0]; lineData[k + 4] = col[1]; lineData[k + 5] = col[2];
+      lineData[k + 6] = alpha; lineData[k + 7] = phase + 1;
+      k += 8;
     }
     gl.useProgram(lineProg);
     gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
     gl.bufferData(gl.ARRAY_BUFFER, lineData, gl.DYNAMIC_DRAW);
     const lp = lineProg;
-    const la = gl.getAttribLocation(lp, "a_pos");
-    const la2 = gl.getAttribLocation(lp, "a_color");
-    const la3 = gl.getAttribLocation(lp, "a_flow");
+    if (!LOC) {
+      LOC = {
+        la: gl.getAttribLocation(lp, "a_pos"),
+        la2: gl.getAttribLocation(lp, "a_color"),
+        la3: gl.getAttribLocation(lp, "a_flow"),
+        uMvp: gl.getUniformLocation(lp, "u_mvp"),
+        uTime: gl.getUniformLocation(lp, "u_time"),
+        uFlow: gl.getUniformLocation(lp, "u_flowAmp"),
+        na: gl.getAttribLocation(nodeProg, "a_pos"),
+        na2: gl.getAttribLocation(nodeProg, "a_color"),
+        ns: gl.getAttribLocation(nodeProg, "a_scale"),
+        uMvpN: gl.getUniformLocation(nodeProg, "u_mvp"),
+        uCamDist: gl.getUniformLocation(nodeProg, "u_camDist"),
+        uMode: gl.getUniformLocation(nodeProg, "u_mode"),
+        uSize: gl.getUniformLocation(nodeProg, "u_size"),
+      };
+    }
+    const { la, la2, la3 } = LOC;
     gl.enableVertexAttribArray(la);
     gl.enableVertexAttribArray(la2);
     gl.enableVertexAttribArray(la3);
     gl.vertexAttribPointer(la, 3, gl.FLOAT, false, 32, 0);
     gl.vertexAttribPointer(la2, 4, gl.FLOAT, false, 32, 12);
     gl.vertexAttribPointer(la3, 1, gl.FLOAT, false, 32, 28);
-    gl.uniformMatrix4fv(gl.getUniformLocation(lp, "u_mvp"), false, m);
-    gl.uniform1f(gl.getUniformLocation(lp, "u_time"), nowMs / 1000);
-    gl.uniform1f(gl.getUniformLocation(lp, "u_flowAmp"), REDUCED3D ? 0 : 1);
+    gl.uniformMatrix4fv(LOC.uMvp, false, m);
+    gl.uniform1f(LOC.uTime, nowMs / 1000);
+    gl.uniform1f(LOC.uFlow, REDUCED3D ? 0 : 1);
     gl.drawArrays(gl.LINES, 0, edges.length * 2);
 
     // nodes
     gl.useProgram(nodeProg);
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(0);
+    // 3D1: the hardcoded enableVertexAttribArray(0) was removed -- it assumed
+    // a_pos lives at location 0; na below is resolved from the shader and
+    // enabled explicitly (all three node attributes are, so nothing relies
+    // on the blind enable).
     gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
     gl.bufferData(gl.ARRAY_BUFFER, nodeColors, gl.STATIC_DRAW);
-    const np = nodeProg;
-    const na = gl.getAttribLocation(np, "a_pos");
-    const na2 = gl.getAttribLocation(np, "a_color");
+    const na = LOC.na, na2 = LOC.na2;
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
     gl.enableVertexAttribArray(na);
     gl.vertexAttribPointer(na, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
     gl.enableVertexAttribArray(na2);
     gl.vertexAttribPointer(na2, 3, gl.FLOAT, false, 0, 0);
-    gl.uniformMatrix4fv(gl.getUniformLocation(np, "u_mvp"), false, m);
-    gl.uniform1f(gl.getUniformLocation(np, "u_camDist"), dist); // DOF reference (#28)
+    gl.uniformMatrix4fv(LOC.uMvpN, false, m);
+    gl.uniform1f(LOC.uCamDist, dist); // DOF reference (#28)
     const dpr3 = backingDpr; // point sizes follow the ACTUAL backing scale
-    const uMode = gl.getUniformLocation(np, "u_mode");
-    const uSize = gl.getUniformLocation(np, "u_size");
-    const ns = gl.getAttribLocation(np, "a_scale");
+    const uMode = LOC.uMode;
+    const uSize = LOC.uSize;
+    const ns = LOC.ns;
     gl.bindBuffer(gl.ARRAY_BUFFER, scaleBuf);
     gl.bufferData(gl.ARRAY_BUFFER, nodeScale, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(ns);
@@ -811,7 +841,7 @@ export function initTopology3D(opts = {}) {
       else applyHeat();
     } else if (heatBar) heatBar.style.display = "none";
   });
-  setInterval(() => { if (!canvas.hidden) loadHeat(); }, 60000);
+  timers.push(setInterval(() => { if (!canvas.hidden) loadHeat(); }, 60000));
 
   // tooltip: agent + its heat numbers on hover
   const tip = document.createElement("div");
@@ -966,7 +996,9 @@ export function initTopology3D(opts = {}) {
     } catch { /* decoration only */ }
   }
   loadAlerts();
-  setInterval(loadAlerts, 60000);
+  // 3D2 (review 2026-12-06): was unguarded -- polled /api/fleet/alerts every
+  // 60 s forever even with the 3D view closed. Same guard the heat poll uses.
+  timers.push(setInterval(() => { if (!canvas.hidden) loadAlerts(); }, 60000));
 
   /* live activity: poll the activity feed; every event newer than the last one seen ripples from its agent
      (commit = cyan, waking = green, backup = blue, flag = red). Skipped when no node matches (e.g. the LAN map). */
@@ -1005,7 +1037,7 @@ export function initTopology3D(opts = {}) {
       } catch { /* decoration only */ }
     };
     poll();
-    setInterval(poll, 15000);
+    timers.push(setInterval(poll, 15000));
   }
 
   /* touch: vertical swipes keep scrolling the page (pan-y), horizontal drags orbit, two fingers pinch-zoom */
@@ -1042,5 +1074,15 @@ export function initTopology3D(opts = {}) {
   if (want && !REDUCED3D && document.documentElement.dataset.saver !== "1" && !params.has("svg") && canvas.hidden) {
     requestAnimationFrame(() => toggle.click());
   }
-  return true;
+  // 3D2 (review 2026-12-06): return a teardown handle instead of a bare
+  // `true`. Callers truthiness-check the return (hostmap/netmap3d/lost), so
+  // the object flows through unchanged; a re-init on the same page would
+  // otherwise leak the intervals and the rAF loop (contrast bars3d.js).
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      for (const t of timers) clearInterval(t);
+      timers.length = 0;
+    },
+  };
 }

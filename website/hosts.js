@@ -1,6 +1,6 @@
 /* GALE — per-host fleet boards: polls /api/fleet/metrics, renders one
    board per host (14-day sparkline, 24h stats, agent roster). */
-import { boot, esc, refreshEffects, tracedFetch } from "./shared.js";
+import { boot, esc, refreshEffects, tracedFetch, activeInterval } from "./shared.js";
 import { visibleAlerts } from "./alert-filter.js";
 
 boot();
@@ -169,5 +169,6 @@ async function tick() {
 
 if (grid) {
   tick();
-  setInterval(tick, POLL_MS);
+  // HS-3 (review 2026-12-06): pause the 30 s fetch + render loop in hidden tabs
+  activeInterval(tick, POLL_MS);
 }

@@ -15,5 +15,12 @@ Group=agent
 Environment=GALE_VAPID=/etc/gale-push/vapid.json
 Environment=GALE_PUSH_SUBS=/etc/gale-push/subscriptions.json
 
+# B8 hardening (review 2026-12-06): sandbox like the sibling units. Strict
+# read-only FS; the three write targets are subscriptions, the metrics state
+# file next to the script, and the node-exporter textfile.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/gale-push /home/agent/agent/website /var/snap/node-exporter/common
+
 [Install]
 WantedBy=multi-user.target

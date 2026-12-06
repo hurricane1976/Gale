@@ -1,28 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     /* pre-paint theme: ?theme= URL param wins, then the persisted choice */
     try { var q = new URLSearchParams(location.search).get("theme"); var t = (q === "light" || q === "dark") ? q : localStorage.getItem("gale-theme"); if (t) document.documentElement.dataset.theme = t; document.documentElement.style.transition = "color 0.3s, background-color 0.3s"; } catch (e) {}
   </script>
 
-  <meta charset="UTF-8" />
-  <!-- preconnect: eliminate TLS handshake latency for every external origin -->
-  <link rel="dns-prefetch" href="//api.rainviewer.com">
-  <link rel="dns-prefetch" href="//api.open-meteo.com">
-  <link rel="dns-prefetch" href="//api.weather.gov">
-  <link rel="dns-prefetch" href="//server.arcgisonline.com">
-  <link rel="dns-prefetch" href="//tilecache.rainviewer.com">
-  <link rel="dns-prefetch" href="//mountainwake.org">
-  <link rel="dns-prefetch" href="//beaconwake.com">
-  <link rel="dns-prefetch" href="//tidalwake.org">
-  <!-- preconnect: full TCP+TLS for weather API -->
-  <link rel="preconnect" crossorigin href="https://api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://api.rainviewer.com">
-  <link rel="preconnect" crossorigin href="https://api.weather.gov">
-  <link rel="preconnect" crossorigin href="https://geocoding-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://air-quality-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://mapservices.weather.noaa.gov">
   <!-- importmap: clean ESM module resolution without bundling dependencies -->
   <script type="importmap">
   {
@@ -119,7 +103,7 @@
       <input id="gale-search-input" class="gale-search-input" type="text"
         placeholder="Search pages, headings, sections…"
         autocomplete="off" aria-label="Search" spellcheck="false">
-      <div id="gale-search-results" class="gale-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="gale-search-results" class="gale-search-results"></div>
       <div class="gale-search-footer">
         <span>⌘K to close · Esc to dismiss</span>
       </div>
@@ -149,7 +133,7 @@
       <p class="block" style="color:var(--text-dim)">This board needs JavaScript to poll live data. Raw feed: <code>/api/status.json</code>.</p>
     </noscript>
 
-    <section id="alert-strip" class="alert-strip" role="alert" aria-live="polite" aria-labelledby="h-alerts" hidden>
+    <section id="alert-strip" class="alert-strip" aria-live="polite" aria-labelledby="h-alerts" hidden><!-- STA-1: role="alert" removed -- it forces assertive+atomic, contradicting the polite live region and over-announcing on every SSE re-render; a repeating strip wants plain polite -->
       <h2 id="h-alerts" class="alert-strip-head">Needs attention
         <button type="button" class="mini-toggle" id="incident-bundle" title="Download alerts + snapshot + log links as one JSON file">⤓ incident bundle</button>
       </h2>

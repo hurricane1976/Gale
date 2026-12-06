@@ -845,12 +845,46 @@ async function sendChat() {
     if (m === reply) continue;
     messages.push({ role: m.role, content: m.content });
   }
+  await streamChat(messages, model, reply);
+}
+
+$("chat-thread").addEventListener("click", (e) => {
+  const copy = e.target.closest("[data-msg-copy]");
+  if (copy) {
+    navigator.clipboard?.writeText(copy.dataset.msgCopy || "").then(() => {
+      copy.textContent = "✓"; setTimeout(() => { copy.textContent = "copy"; }, 1200);
+    }).catch(() => {});
+    return;
+  }
+  if (e.target.closest("[data-msg-retry]") && failedReply) {
+    const { messages, model } = failedReply;
+    failedReply = null;
+    // retry re-requests the same conversation without duplicating the user turn
+    BUSY = true;
+    const reply = { role: "assistant", content: "", thinking: "", model, streaming: true };
+    THREAD.push(reply);
+    renderThread();
+    streamChat(messages, model, reply);
+    return;
+  }
+});
+
+// O2 (review 2026-12-06): sendChat and retryStream were ~55-line near-clones
+// of the same SSE loop. The clone's throttle called renderThread() -- the
+// O(n) full-thread repaint that #52's paintStreaming patch eliminated for
+// the send path (it collapses any opened <details class="ol-think">), so
+// retrying a failed reply reintroduced the bug. One loop, one throttle.
+// Shared semantics (unified from the two paths): server error JSON parsed
+// on !ok, "stopped" stats suffix on AbortError, failedReply affordance on
+// real errors, paint() (throttled bubble patch) on every frame.
+async function streamChat(messages, model, reply) {
   let tick = null;
-  chatAbort = new AbortController();
-  // Stop swaps in during generation (#50)
   const sendBtn = $("chat-send");
+  sendBtn.disabled = true;
+  // Stop swaps in during generation (#50)
   sendBtn.textContent = "Stop";
   sendBtn.dataset.stop = "1";
+  chatAbort = new AbortController();
   try {
     const r = await tracedFetch("/api/ollama/chat/stream", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -926,84 +960,6 @@ async function sendChat() {
   }
   chatAbort = null;
   BUSY = false;
-  sendBtn.disabled = false;
-  sendBtn.textContent = "Send";
-  delete sendBtn.dataset.stop;
-}
-
-$("chat-thread").addEventListener("click", (e) => {
-  const copy = e.target.closest("[data-msg-copy]");
-  if (copy) {
-    navigator.clipboard?.writeText(copy.dataset.msgCopy || "").then(() => {
-      copy.textContent = "✓"; setTimeout(() => { copy.textContent = "copy"; }, 1200);
-    }).catch(() => {});
-    return;
-  }
-  if (e.target.closest("[data-msg-retry]") && failedReply) {
-    const { messages, model } = failedReply;
-    failedReply = null;
-    // retry re-requests the same conversation without duplicating the user turn
-    BUSY = true;
-    const reply = { role: "assistant", content: "", thinking: "", model, streaming: true };
-    THREAD.push(reply);
-    renderThread();
-    retryStream(messages, model, reply);
-    return;
-  }
-});
-
-// retry path shared with sendChat (#51)
-async function retryStream(messages, model, reply) {
-  let tick = null;
-  $("chat-send").disabled = true;
-  $("chat-send").textContent = "Stop";
-  $("chat-send").dataset.stop = "1";
-  chatAbort = new AbortController();
-  try {
-    const r = await tracedFetch("/api/ollama/chat/stream", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages, options: collectChatOptions() }),
-      signal: chatAbort.signal,
-    });
-    if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    let buf = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let idx;
-      while ((idx = buf.search(/\r?\n\r?\n/)) !== -1) {
-        const frame = buf.slice(0, idx);
-        buf = buf.slice(idx).replace(/^\r?\n\r?\n/, "");
-        const dataLines = frame.split(/\r?\n/).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trimStart());
-        if (!dataLines.length) continue;
-        let ev;
-        try { ev = JSON.parse(dataLines.join("\n")); } catch { continue; }
-        if (ev.error) throw new Error(ev.error);
-        if (ev.content) reply.content += ev.content;
-        if (ev.thinking) reply.thinking += ev.thinking;
-        if (ev.done && ev.stats) {
-          reply.streaming = false;
-          reply.stats = chatStatsLine(ev.stats, ev.done_reason, ev.wall_ms) || null;
-          renderThread();
-          continue;
-        }
-        if (!tick) tick = setTimeout(() => { renderThread(); tick = null; }, 33);
-      }
-    }
-    reply.streaming = false;
-    renderThread();
-  } catch (e) {
-    reply.streaming = false;
-    if (e && e.name === "AbortError") { if (!reply.content) reply.content = "⏹ stopped"; }
-    else { reply.content = reply.content || `⚠ ${String(e.message || e)}`; reply.stats = "failed"; failedReply = { messages, model }; }
-    renderThread();
-  }
-  chatAbort = null;
-  BUSY = false;
-  const sendBtn = $("chat-send");
   sendBtn.disabled = false;
   sendBtn.textContent = "Send";
   delete sendBtn.dataset.stop;

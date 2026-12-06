@@ -123,8 +123,16 @@ export async function initGlSky() {
       }
     }).catch(() => {});
     document.documentElement.classList.add("gl-sky-on");
+    // R4 (review 2026-12-06): the sky only changes when STORM.level moves and
+    // drifts linearly with time -- a full-screen fbm pass at 60fps forever was
+    // the largest recurring GPU cost on every page. Frame-skip to ~30fps;
+    // visually identical for a slowly-drifting gradient.
+    let lastSkyFrame = 0;
     const loop = () => {
       if (!active || document.hidden) { running = false; return; }
+      const nowSky = performance.now();
+      if (nowSky - lastSkyFrame < 33) { frameId = requestAnimationFrame(loop); return; }
+      lastSkyFrame = nowSky;
       resize();
       const t = (performance.now() - t0) / 1000;
       // uniform now carries the real framebuffer size (width, height) for

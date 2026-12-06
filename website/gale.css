@@ -3024,6 +3024,10 @@ html[data-kiosk-dim="1"] #kiosk-bar { opacity: 0.55; transition: opacity 1.6s ea
 .gale-search-item a:hover, .gale-search-item a:focus {
   background: rgb(138 180 248 / 8%); border-radius: 4px;
 }
+
+/* keyboard-active option (search overlay a11y, review 2026-12-06: shared.js
+   drives aria-selected via arrow keys; slightly stronger than hover) */
+.gale-search-item[aria-selected="true"] a { background: rgb(138 180 248 / 14%); border-radius: 4px; }
 .gale-search-empty { display: block; padding: 20px; text-align: center; color: var(--text-muted, #6b7a96); font-size: 0.9rem; }
 
 .nav-more-btn {

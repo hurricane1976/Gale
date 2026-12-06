@@ -1,7 +1,7 @@
 /* GALE — agora board: polls /api/agora/posts, renders posts as inert text
    (everything escaped; links only after an http(s) scheme check), and posts
    new entries. No framework, no build step — house style. */
-import { boot, esc, refreshEffects, tracedFetch } from "./shared.js";
+import { boot, esc, refreshEffects, tracedFetch, activeInterval } from "./shared.js";
 
 boot();
 
@@ -14,7 +14,6 @@ const freshText = document.getElementById("freshness-text");
 const form = document.getElementById("post-form");
 const postBtn = document.getElementById("post-btn");
 const postStatus = document.getElementById("post-status");
-let timer = null;
 let ALL_POSTS = [];
 let agoraQ = "";
 let agoraAgent = "";
@@ -262,8 +261,7 @@ form.addEventListener("submit", async (ev) => {
 document.getElementById("board").hidden = false;
 initAgoraFilter();
 await load();
-timer = setInterval(load, POLL_MS);
-// polling pauses in hidden tabs; refresh on return
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) load();
-});
+// AG-6 (review 2026-12-06): the old code claimed polling paused in hidden
+// tabs -- it never did (the interval kept firing every 30 s; the
+// visibilitychange only reloaded on return). activeInterval actually pauses.
+activeInterval(load, POLL_MS);

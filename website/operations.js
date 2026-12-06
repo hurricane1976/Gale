@@ -1,5 +1,5 @@
 import { visibleAlerts, isHiddenAlert } from "./alert-filter.js";
-import { boot, esc, setHTML, setText, setVitals, tracedFetch, TRACED_FETCH_TIMEOUT_MS } from "./shared.js";
+import { boot, esc, setHTML, setText, setVitals, tracedFetch, activeInterval, TRACED_FETCH_TIMEOUT_MS } from "./shared.js";
 boot();
 const $ = (id) => document.getElementById(id);
 let busy = false;
@@ -312,4 +312,4 @@ document.addEventListener("click",async e=>{
   }catch(e){setText($("ops-access"),`Acknowledgement failed: ${e.message}`);}finally{b.disabled=false;}
 });
 if ($("ops-agent-filter")) $("ops-agent-filter").addEventListener("change", (e) => { agentFilter = e.target.value; applyFilters(); });
-if ($("ops-summary") || $("home-ops-summary")) { refresh(); setInterval(refresh, 30000); setInterval(paintOpsFreshness, 1000); }
+if ($("ops-summary") || $("home-ops-summary")) { refresh(); /* OPS-3 (review 2026-12-06): both timers paused in hidden tabs -- the ops page is the one operators leave open for hours */ activeInterval(refresh, 30000); activeInterval(paintOpsFreshness, 1000); }

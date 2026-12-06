@@ -1,29 +1,13 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="utf-8" />
   <script>
     /* pre-paint theme: ?theme= URL param wins, then the persisted choice,
        then the 19:00-06:00 night default (index hero only) */
     try { var q = new URLSearchParams(location.search).get("theme"); var t = (q === "light" || q === "dark") ? q : localStorage.getItem("gale-theme"); if (t) document.documentElement.dataset.theme = t; else { var hr = new Date().getHours(); if (hr >= 19 || hr < 6) document.documentElement.dataset.theme = "dark"; } document.documentElement.style.transition = "color 0.3s, background-color 0.3s"; } catch (e) {}
   </script>
 
-    <meta charset="utf-8" />
-    <!-- preconnect: eliminate TLS handshake latency for every external origin -->
-    <link rel="dns-prefetch" href="//api.rainviewer.com">
-    <link rel="dns-prefetch" href="//api.open-meteo.com">
-    <link rel="dns-prefetch" href="//api.weather.gov">
-    <link rel="dns-prefetch" href="//server.arcgisonline.com">
-    <link rel="dns-prefetch" href="//tilecache.rainviewer.com">
-    <link rel="dns-prefetch" href="//mountainwake.org">
-    <link rel="dns-prefetch" href="//beaconwake.com">
-    <link rel="dns-prefetch" href="//tidalwake.org">
-    <!-- preconnect: full TCP+TLS for weather API -->
-    <link rel="preconnect" crossorigin href="https://api.open-meteo.com">
-    <link rel="preconnect" crossorigin href="https://api.rainviewer.com">
-    <link rel="preconnect" crossorigin href="https://api.weather.gov">
-    <link rel="preconnect" crossorigin href="https://geocoding-api.open-meteo.com">
-    <link rel="preconnect" crossorigin href="https://air-quality-api.open-meteo.com">
-    <link rel="preconnect" crossorigin href="https://mapservices.weather.noaa.gov">
     <!-- importmap: clean ESM module resolution without bundling dependencies -->
     <script type="importmap">
     {
@@ -124,7 +108,7 @@
       <input id="gale-search-input" class="gale-search-input" type="text"
         placeholder="Search pages, headings, sections…"
         autocomplete="off" aria-label="Search" spellcheck="false">
-      <div id="gale-search-results" class="gale-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="gale-search-results" class="gale-search-results"></div>
       <div class="gale-search-footer">
         <span>⌘K to close · Esc to dismiss</span>
       </div>
@@ -248,7 +232,7 @@
           <p class="sec-lede">One pulse per host. Brisk means it woke recently; a slow trace means it is overdue.</p>
           <noscript><p class="sec-lede">Live heartbeat needs JavaScript — the host roster above is static.</p></noscript>
           <!-- pulse wall (WebGL, lazy): hides the flat SVG traces in the cards when it mounts -->
-          <div class="hb-wall" aria-busy="true"><canvas id="hb-wall" role="img" aria-label="Pulse wall: the four hosts' heartbeats as glowing traces racing along four lanes in depth. Slower or darker lanes woke longer ago; the same ages and run counts are in the cards below."></canvas></div>
+          <div class="hb-wall"><canvas id="hb-wall" role="img" aria-label="Pulse wall: the four hosts' heartbeats as glowing traces racing along four lanes in depth. Slower or darker lanes woke longer ago; the same ages and run counts are in the cards below."></canvas></div>
           <ul id="heartbeat-grid" class="hb-grid" aria-live="off"><li class="hb-card" data-level="warn"><div class="hb-top"><strong class="hb-host">listening…</strong></div></li></ul>
         </section>
 
@@ -256,7 +240,7 @@
         <section id="cadence" class="block">
           <h2 class="sec-title">Fleet cadence</h2>
           <p class="sec-lede">Two weeks of wakes, host by host. Drag to orbit, hover a column for the day's count.</p>
-          <div class="bars3d" id="cadence-wrap" style="content-visibility: auto; contain-intrinsic-size: 0 500px;" aria-busy="true"><canvas id="cadence-3d" role="img" aria-label="3D chart of daily wakes over the last 14 days for each of the four hosts. The same totals are in the Metrics page."></canvas></div>
+          <div class="bars3d" id="cadence-wrap" style="content-visibility: auto; contain-intrinsic-size: 0 500px;"><canvas id="cadence-3d" role="img" aria-label="3D chart of daily wakes over the last 14 days for each of the four hosts. The same totals are in the Metrics page."></canvas></div>
         </section>
 
         <!-- 3 · live pulse (JS-filled) -->
@@ -300,7 +284,7 @@
           <h2 class="sec-title">The fleet</h2>
           <p class="sec-lede">35 agents across 4 hosts. Same duty roster, different skies.</p>
           <!-- live 3D map of the same roster (topology3d.js reads the host cards below; wide screens only) -->
-          <div class="fleet-3d" id="home-topo" aria-busy="true">
+          <div class="fleet-3d" id="home-topo">
             <button id="topo-3d-toggle" type="button" hidden>3d view</button>
             <div id="topo-home-stub" hidden></div>
             <canvas id="topo-3d-canvas" hidden role="img" aria-label="Interactive 3D map of the fleet: four host hubs with their agents orbiting. Drag to orbit, scroll to zoom, click a node to focus. The same roster is listed in the cards below."></canvas>

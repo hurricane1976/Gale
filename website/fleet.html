@@ -1,28 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     /* pre-paint theme: ?theme= URL param wins, then the persisted choice */
     try { var q = new URLSearchParams(location.search).get("theme"); var t = (q === "light" || q === "dark") ? q : localStorage.getItem("gale-theme"); if (t) document.documentElement.dataset.theme = t; document.documentElement.style.transition = "color 0.3s, background-color 0.3s"; } catch (e) {}
   </script>
 
-  <meta charset="UTF-8" />
-  <!-- preconnect: eliminate TLS handshake latency for every external origin -->
-  <link rel="dns-prefetch" href="//api.rainviewer.com">
-  <link rel="dns-prefetch" href="//api.open-meteo.com">
-  <link rel="dns-prefetch" href="//api.weather.gov">
-  <link rel="dns-prefetch" href="//server.arcgisonline.com">
-  <link rel="dns-prefetch" href="//tilecache.rainviewer.com">
-  <link rel="dns-prefetch" href="//mountainwake.org">
-  <link rel="dns-prefetch" href="//beaconwake.com">
-  <link rel="dns-prefetch" href="//tidalwake.org">
-  <!-- preconnect: full TCP+TLS for weather API -->
-  <link rel="preconnect" crossorigin href="https://api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://api.rainviewer.com">
-  <link rel="preconnect" crossorigin href="https://api.weather.gov">
-  <link rel="preconnect" crossorigin href="https://geocoding-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://air-quality-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://mapservices.weather.noaa.gov">
   <!-- importmap: clean ESM module resolution without bundling dependencies -->
   <script type="importmap">
   {
@@ -129,7 +113,7 @@
       <input id="gale-search-input" class="gale-search-input" type="text"
         placeholder="Search pages, headings, sections…"
         autocomplete="off" aria-label="Search" spellcheck="false">
-      <div id="gale-search-results" class="gale-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="gale-search-results" class="gale-search-results"></div>
       <div class="gale-search-footer">
         <span>⌘K to close · Esc to dismiss</span>
       </div>
@@ -171,7 +155,7 @@
         <span id="topo-3d-alt" class="sr-only" aria-hidden="false">3D force-directed topology view: 35 agents across 4 host clusters, showing verified lead trunks and pairing state. Toggle 3D view for an orbitable scene.</span>
         <div id="topo-map-status" class="topo-map-status" role="status" aria-live="polite">35 agents · 4 host clusters</div>
         <button id="topo-3d-toggle" type="button" class="mini-toggle" aria-pressed="false" aria-label="Toggle 3D force-directed view" style="position:absolute;top:10px;right:14px;z-index:3">3d view</button>
-        <figure class="fleet-topo-wrap" aria-busy="true">
+        <figure class="fleet-topo-wrap">
         <button id="topo-svg-export" type="button" class="mini-toggle" style="position:absolute;top:48px;right:14px;z-index:3">Download SVG</button>
         <!-- #69: fallback grid behind 3D canvas (shows if WebGL fails) -->
         <svg class="topo-fallback" aria-hidden="true" style="position:absolute;inset:0;z-index:1;opacity:0.15" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="var(--text-faint)" stroke-width="0.3"/><g stroke="var(--text-faint)" stroke-width="0.2"><line x1="0" y1="10" x2="100" y2="10"/><line x1="0" y1="20" x2="100" y2="20"/><line x1="0" y1="30" x2="100" y2="30"/><line x1="0" y1="40" x2="100" y2="40"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="0" y1="60" x2="100" y2="60"/><line x1="0" y1="70" x2="100" y2="70"/><line x1="0" y1="80" x2="100" y2="80"/><line x1="0" y1="90" x2="100" y2="90"/><line x1="10" y1="0" x2="10" y2="100"/><line x1="20" y1="0" x2="20" y2="100"/><line x1="30" y1="0" x2="30" y2="100"/><line x1="40" y1="0" x2="40" y2="100"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="60" y1="0" x2="60" y2="100"/><line x1="70" y1="0" x2="70" y2="100"/><line x1="80" y1="0" x2="80" y2="100"/><line x1="90" y1="0" x2="90" y2="100"/></g></svg>

@@ -13,14 +13,78 @@ import { boot, REDUCED, isDataSaver } from "./shared.js";
 import { program, dprCap, motionPaused } from "./shared-gl.js";
 import { visibleAlerts } from "./alert-filter.js";
 
+// G3 (review 2026-12-06): this page renders an opaque fullscreen WebGL2
+// scene (alpha: false). Tell boot() before it runs so the WebGPU fbm sky
+// underneath is never started -- pure waste on the page that can least
+// afford it (64k particles + bloom passes).
+document.documentElement.dataset.opaqueScene = "1";
 boot();
 
-const HOSTS = [
+/* G2 (review 2026-12-06): the "live" galaxy roster was hardcoded in source --
+   renaming/retiring an agent left a phantom star forever, adding one made it
+   invisible. HOSTS is now built from /api/fleet/metrics (agents_by_host +
+   fleet_status, the same join hostmap.js does); the list below is the
+   no-data fallback. Colors stay per-host so a renamed agent keeps its arm's
+   hue; unknown hosts get a stable palette entry. */
+const FALLBACK_HOSTS = [
   { id: "tidal", name: "Tidal", col: [0.30, 0.80, 1.00], agents: ["Tidal", "River", "Creek", "Stream", "Meadow", "Brook", "Mist"] },
   { id: "beacon", name: "Beacon", col: [1.00, 0.78, 0.30], agents: ["Beacon", "Highbeam", "Lantern", "Lightning", "Radar", "Prism", "Pulsar"] },
   { id: "mountain", name: "Mountain", col: [0.72, 0.52, 1.00], agents: ["Mountain", "Canyon", "Ridge", "Harbor", "Delta", "Mesa", "Vista"] },
   { id: "gale", name: "Gale", col: [0.28, 0.62, 1.00], agents: ["Gale", "Zephyr", "Squall", "Tempest", "Vortex", "Chinook", "Cyclone", "Maistral", "Sirocco", "Bora", "Tramontane", "Ostro", "Poniente", "Levante"] },
 ];
+const HOST_COLORS = Object.fromEntries(FALLBACK_HOSTS.map((h) => [h.id, h.col]));
+const EXTRA_HOST_COLORS = [[0.55, 0.85, 0.55], [0.95, 0.55, 0.75], [0.50, 0.72, 0.95], [0.90, 0.85, 0.45]];
+let HOSTS = FALLBACK_HOSTS;
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+async function loadRoster() {
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5000);
+    let r;
+    try { r = await fetch("/api/fleet/metrics", { cache: "no-store", signal: ctl.signal }); }
+    finally { clearTimeout(to); }
+    if (!r.ok) return;
+    const d = await r.json();
+    const byHost = d.agents_by_host || {}, fs = d.fleet_status || {};
+    const hostOfName = new Map();
+    for (const [h, list] of Object.entries(byHost)) for (const a of list) hostOfName.set(String(a).toLowerCase(), h);
+    const ip = (st) => String((st && st.listener) || "").split(":")[0];
+    const ipHost = new Map();
+    for (const [name, st] of Object.entries(fs)) { const h = hostOfName.get(name.toLowerCase()); if (h) ipHost.set(ip(st), h); }
+    // join: every fleet_status agent placed by roster host or listener-IP host,
+    // plus byHost agents that have no status row yet (hostmap.js does the same).
+    // Case-insensitive dedupe: fleet_status keys are Title-Case ("Gale"), the
+    // roster lists lowercase ("gale") -- a case-sensitive set double-counts
+    // every agent. The status-row spelling wins (first add); it is the display
+    // name used everywhere else.
+    const perHost = new Map();
+    const seen = new Set();
+    const add = (h, name) => {
+      const key = String(name).toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (!perHost.has(h)) perHost.set(h, []);
+      perHost.get(h).push(String(name));
+    };
+    for (const name of Object.keys(fs)) {
+      const h = hostOfName.get(name.toLowerCase()) || ipHost.get(ip(fs[name]));
+      if (h) add(h, name);
+    }
+    for (const [h, list] of Object.entries(byHost)) for (const a of list) add(h, String(a));
+    const ids = [...perHost.keys()].filter((h) => perHost.get(h).length);
+    if (!ids.length) return; // nothing usable -- keep the fallback
+    const known = FALLBACK_HOSTS.map((h) => h.id);
+    ids.sort((a, b) => ((known.indexOf(a) < 0 ? 99 : known.indexOf(a)) - (known.indexOf(b) < 0 ? 99 : known.indexOf(b))) || a.localeCompare(b));
+    let extra = 0;
+    HOSTS = ids.map((id) => ({
+      id,
+      name: cap(id),
+      col: HOST_COLORS[id] || EXTRA_HOST_COLORS[extra++ % EXTRA_HOST_COLORS.length],
+      agents: perHost.get(id),
+    }));
+  } catch { /* fetch/parse failure: the fallback roster stays */ }
+}
 const WARN = [1.0, 0.72, 0.2], CRIT = [1.0, 0.24, 0.22];
 const WIND = 3.3; // total spiral winding in radians from core to rim
 
@@ -604,4 +668,6 @@ function init() {
   if (focus && byName.get(focus.toLowerCase())) select(byName.get(focus.toLowerCase()));
 }
 
-try { init(); } catch (e) { console.warn("galaxy init", e); }
+// G2: resolve the roster first (fallback list already in place), then build
+// the scene -- HOSTS is read synchronously throughout init().
+loadRoster().then(() => { try { init(); } catch (e) { console.warn("galaxy init", e); } });

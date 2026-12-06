@@ -3,7 +3,7 @@
    No framework, no build step — same house style as the rest of the site.
    This page's content is genuinely live-data-only (unlike index/fleet,
    which have a full static fallback); see the <noscript> notice. */
-import { boot, esc, clamp, refreshEffects, REDUCED, setHTML, setText, patchList, signal, effect, tracedFetch, tweenText, morph, skeleton, setAmbientHealth, setStormIntensity, stormLevelFromHost, whenPageActive, scheduleBackground, safeJSONParse } from "./shared.js";
+import { boot, esc, clamp, refreshEffects, REDUCED, setHTML, setText, patchList, signal, effect, tracedFetch, tweenText, morph, skeleton, setAmbientHealth, setStormIntensity, stormLevelFromHost, whenPageActive, scheduleBackground, safeJSONParse, activeInterval } from "./shared.js";
 import { statusPayload, metricsPayload, wakesPayload, asksPayload, validate } from "./payloads.js";
 import { visibleAlerts } from "./alert-filter.js";
 
@@ -1719,15 +1719,26 @@ document.addEventListener("click", (e) => {
   })();
 });
 
-// keep the "Ns ago" freshness line moving between polls
-setInterval(() => { if (lastGeneratedAt) updateFreshness(lastGeneratedAt); }, 1000);
+// keep the "Ns ago" freshness line moving between polls -- hidden tabs stop
+// painting (review 2026-12-06 STA-2)
+activeInterval(() => { if (lastGeneratedAt) updateFreshness(lastGeneratedAt); }, 1000);
 
 tick();
 loadAcks();
 pollTimer = setInterval(tick, pollMs);
 
+// STA-2: the visibility handler used to only *resume*; the interval kept
+// polling /api/status.json forever in background tabs. Now hidden clears it,
+// visible fires an immediate tick and restarts. pollTimer stays the handle
+// because line ~762 restarts it when pollMs changes.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") tick();
+  if (document.visibilityState === "visible") {
+    tick();
+    if (!pollTimer) pollTimer = setInterval(tick, pollMs);
+  } else if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
 });
 
 // Additive live-push layer: the 30s tick() above stays the safety net (a

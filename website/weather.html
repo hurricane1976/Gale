@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     /* pre-paint theme: ?theme= URL param wins, then the persisted choice */
     try { var q = new URLSearchParams(location.search).get("theme"); var t = (q === "light" || q === "dark") ? q : localStorage.getItem("gale-theme"); if (t) document.documentElement.dataset.theme = t; document.documentElement.style.transition = "color 0.3s, background-color 0.3s"; } catch (e) {}
   </script>
 
-  <meta charset="UTF-8" />
   <!-- importmap: clean ESM module resolution without bundling dependencies -->
   <script type="importmap">
   {
@@ -119,7 +119,7 @@
       <input id="gale-search-input" class="gale-search-input" type="text"
         placeholder="Search pages, headings, sections…"
         autocomplete="off" aria-label="Search" spellcheck="false">
-      <div id="gale-search-results" class="gale-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="gale-search-results" class="gale-search-results"></div>
       <div class="gale-search-footer">
         <span>⌘K to close · Esc to dismiss</span>
       </div>

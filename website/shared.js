@@ -57,6 +57,20 @@ export function whenPageActive() {
   } catch { /* no prerendering support */ }
   return Promise.resolve();
 }
+/* Visibility-gated interval (review 2026-12-06 Phase 2: STA-2/OPS-3/SHR-8/
+ * AG-6/HS-3 -- five pollers kept fetching in hidden tabs forever). Runs fn
+ * every ms while the page is visible; on hide the interval is cleared, on
+ * show it fires immediately then resumes. Returns a stop() for teardown. */
+export function activeInterval(fn, ms) {
+  let timer = null;
+  const run = () => { try { fn(); } catch { /* poller owns its errors */ } };
+  const start = () => { if (timer === null && !document.hidden) timer = setInterval(run, ms); };
+  const stop = () => { if (timer !== null) { clearInterval(timer); timer = null; } };
+  const onVis = () => { if (document.hidden) stop(); else { run(); start(); } };
+  document.addEventListener("visibilitychange", onVis);
+  start();
+  return () => { document.removeEventListener("visibilitychange", onVis); stop(); };
+}
 /* Priority-aware scheduling (review 2026-10-11): scheduler.postTask when the
    browser exposes it, requestIdleCallback next, setTimeout last. Data
    rendering stays user-visible; heavy deferred work passes "background". */
@@ -2550,7 +2564,7 @@ function initNavPulse() {
   }
   const paint = async () => {
     try {
-      const r = await fetch("/api/fleet/alerts", { cache: "no-store" });
+      const r = await tracedFetch("/api/fleet/alerts", { cache: "no-store" }); // SHR-8: fetch hygiene (timeout/trace/abort) like every other polled feed
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       const list = visibleAlerts(d.alerts);
@@ -2609,7 +2623,7 @@ function initNavPulse() {
       // recent open/close transitions (backend /alerts/history; absent on older backends -> block omitted)
       let histHTML = "";
       try {
-        const hr = await fetch("/api/fleet/alerts/history", { cache: "no-store" });
+        const hr = await tracedFetch("/api/fleet/alerts/history", { cache: "no-store" });
         if (hr.ok) {
           const hd = await hr.json();
           hd.events = (hd.events || []).filter((e) => !isHiddenAlert(e));
@@ -2672,7 +2686,10 @@ function initNavPulse() {
   // pass #5 #79: the pulse fetch + alert-history paint is pure ambience —
   // first paint defers off the main task queue so first render never waits on it.
   scheduleBackground(paint);
-  setInterval(paint, 60000);
+  // SHR-8 (review 2026-12-06): was a never-cleared 60 s interval on EVERY
+  // page -- hidden tabs kept polling two endpoints forever. activeInterval
+  // pauses on document.hidden and repaints immediately on return.
+  activeInterval(paint, 60000);
 }
 
 /* Reduce desktop navigation noise using native details/summary menus. The
@@ -2769,7 +2786,10 @@ export function boot() {
   // CSS blobs stay as the fallback when WebGPU is missing or fails.
   // Render loops wait for prerender activation (whenPageActive): a hidden
   // prerendered page must not burn GPU/CPU before it is shown.
-  if (typeof navigator !== "undefined" && navigator.gpu && !REDUCED && !isDataSaver()) {
+  // G3 (review 2026-12-06): pages whose scene is an opaque fullscreen canvas
+  // (galaxy) set dataset.opaqueScene -- the fbm sky underneath is pure waste.
+  if (typeof navigator !== "undefined" && navigator.gpu && !REDUCED && !isDataSaver()
+    && document.documentElement.dataset.opaqueScene !== "1") {
     whenPageActive().then(() => import("./glsky.js").then((m) => m.initGlSky()).catch(() => {}));
   }
   if (!isDataSaver()) whenPageActive().then(() => { runStep("storm-canvas", initStormCanvas); });
@@ -2885,10 +2905,21 @@ function initFooterExtras() {
 
 /* ═══ Site-wide search (cmd/ctrl+K) ═══
    Searches current-page headings + nav links. Renders a frosted overlay. */
+/* The element that opened the search overlay, so Escape can hand focus back
+   to it (review 2026-12-06 search a11y). Module scope: both the open
+   handler below and initSearch's closeSearch read it. */
+let searchOpener = null;
+
 function initSearch() {
   if (typeof document === "undefined") return;
   const input = document.getElementById("gale-search-input");
   if (!input) return; // not on first visit
+  // combobox semantics for the search input (results listbox is built in
+  // showResults; see the a11y note there)
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", "gale-search-results");
+  input.setAttribute("aria-expanded", "false");
 
   /* Build an index: {label, href, type (heading|link), el} */
   const index = [];
@@ -2911,21 +2942,46 @@ function initSearch() {
   } catch { /* index is best-effort */ }
 
   let timer = null;
+  // Search-overlay a11y (review 2026-12-06 core-pages rec #5): the results
+  // were li>a with no option semantics, no aria-activedescendant, no arrow
+  // keys. The ul is now the listbox (the static div's role was removed on
+  // every page -- an intermediate element broke listbox>option ownership),
+  // each li is role="option", and the input is a combobox driving
+  // aria-activedescendant.
+  let opts = [];
+  let activeOpt = -1;
+  function setActive(i) {
+    if (!opts.length) { activeOpt = -1; input.removeAttribute("aria-activedescendant"); return; }
+    activeOpt = ((i % opts.length) + opts.length) % opts.length;
+    opts.forEach((li, j) => li.setAttribute("aria-selected", String(j === activeOpt)));
+    input.setAttribute("aria-activedescendant", opts[activeOpt].id);
+    opts[activeOpt].scrollIntoView({ block: "nearest" });
+  }
   function showResults(q) {
     const results = document.getElementById("gale-search-results");
     if (!results) return;
     results.innerHTML = "";
-    if (!q) return;
+    opts = [];
+    activeOpt = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (!q) { input.setAttribute("aria-expanded", "false"); return; }
     const qLow = q.toLowerCase();
     const hits = index.filter(item => item.label.toLowerCase().includes(qLow)).slice(0, 40);
     if (!hits.length) {
-      results.innerHTML = `<span class="gale-search-empty">No results</span>`;
+      results.innerHTML = `<span class="gale-search-empty" role="status">No results</span>`;
+      input.setAttribute("aria-expanded", "false");
       return;
     }
+    input.setAttribute("aria-expanded", "true");
     const ul = document.createElement("ul");
-    for (const h of hits) {
+    ul.setAttribute("role", "listbox");
+    ul.setAttribute("aria-label", "Search results");
+    hits.forEach((h, i) => {
       const li = document.createElement("li");
       li.className = "gale-search-item";
+      li.setAttribute("role", "option");
+      li.id = `gale-search-opt-${i}`;
+      li.setAttribute("aria-selected", "false");
       const a = document.createElement("a");
       a.href = h.href || "#";
       a.textContent = h.label;
@@ -2934,12 +2990,13 @@ function initSearch() {
         a.addEventListener("click", e => {
           e.preventDefault();
           h.el?.scrollIntoView({ behavior: "smooth" });
-          closeSearch();
+          closeSearch(true);
         });
       }
       li.appendChild(a);
       ul.appendChild(li);
-    }
+      opts.push(li);
+    });
     results.appendChild(ul);
   }
 
@@ -2948,6 +3005,14 @@ function initSearch() {
     timer = setTimeout(() => showResults(input.value.trim()), 120);
   });
   input.addEventListener("focus", () => { showResults(input.value.trim()); });
+  // arrow-key navigation + Enter activation on the active option
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (opts.length) setActive(activeOpt < 0 ? 0 : activeOpt + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (opts.length) setActive(activeOpt < 0 ? opts.length - 1 : activeOpt - 1); }
+    else if (e.key === "Home" && opts.length) { e.preventDefault(); setActive(0); }
+    else if (e.key === "End" && opts.length) { e.preventDefault(); setActive(opts.length - 1); }
+    else if (e.key === "Enter" && activeOpt >= 0 && opts[activeOpt]) { e.preventDefault(); opts[activeOpt].querySelector("a")?.click(); }
+  });
 
   /* The overlay markup lives inside <nav> on every page; a fixed layer under a
      nav ancestor can be clipped/contained by it, so hoist it to <body>. */
@@ -2959,7 +3024,7 @@ function initSearch() {
     if (overlay && (e.target === overlay || !overlay.contains(e.target))) closeSearch();
   });
 
-  function closeSearch() {
+  function closeSearch(restore = false) {
     const overlay = document.getElementById("gale-search-overlay");
     if (overlay) {
       overlay.hidden = true;
@@ -2968,7 +3033,14 @@ function initSearch() {
     input.value = "";
     const results = document.getElementById("gale-search-results");
     if (results) results.innerHTML = "";
+    opts = [];
+    activeOpt = -1;
+    input.removeAttribute("aria-activedescendant");
+    input.setAttribute("aria-expanded", "false");
     input.blur();
+    // a11y: a programmatic close (heading jump, Escape) returns focus to
+    // whatever opened the overlay instead of dropping it on <body>
+    if (restore && searchOpener && searchOpener.isConnected) searchOpener.focus();
   }
 }
 
@@ -2980,6 +3052,7 @@ if (typeof document !== "undefined") {
       e.preventDefault();
       const overlay = document.getElementById("gale-search-overlay");
       if (overlay) {
+        searchOpener = document.activeElement;
         overlay.hidden = false;
         overlay.classList.add("gale-search-open");
         const input = overlay.querySelector("input");
@@ -2993,6 +3066,9 @@ if (typeof document !== "undefined") {
         if (input) input.blur();
         overlay.hidden = true;
         overlay.classList.remove("gale-search-open");
+        // a11y: Escape used to leave focus on <body>; hand it back to the
+        // opener (or the page itself if the opener is gone)
+        if (searchOpener && searchOpener.isConnected) searchOpener.focus();
       }
     }
   });
@@ -3000,7 +3076,15 @@ if (typeof document !== "undefined") {
 }
 if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
   let writable = false;
-  const selector = "[data-fw-pause],[data-fw-resume],[data-fw-block],[data-fw-unblock],.wake-chip,[data-act],#pull-btn,#chat-send,#unload-all";
+  // XC-2 (review 2026-12-06): was a short fail-open list -- any action
+  // button NOT matching it stayed enabled for readers. Now covers the whole
+  // house write-attribute convention (data-act/data-fw-*/data-ack-key/
+  // data-stage-btn), every submit button (#post-btn was an actual gap:
+  // readers could post to the agora board), and the explicit ids. New
+  // action surfaces should carry a data-* hook from this convention (or
+  // gate on canWrite at render time like operations.js does); the real
+  // write boundary is the API's tailnet trust model, this is UI hygiene.
+  const selector = "[data-fw-pause],[data-fw-resume],[data-fw-block],[data-fw-unblock],[data-act],[data-ack-key],[data-stage-btn],.wake-chip,#pull-btn,#chat-send,#unload-all,#post-btn,button[type=submit]";
   const applyAccess = () => {
     if (writable) return;
     for (const button of document.querySelectorAll(selector)) {
@@ -3008,7 +3092,16 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
       if (button.title !== "Read-only: use an authorized Tailscale user device") button.title = "Read-only: use an authorized Tailscale user device";
     }
   };
-  const observer = new MutationObserver(applyAccess);
+  // SHR-9 (review 2026-12-06): for read-only visitors (the common case on a
+  // shared display) this observer never disconnected -- every DOM mutation
+  // anywhere (15-30 s dashboard re-renders, nav pulse, clocks) triggered a
+  // full-document querySelectorAll sweep. Coalesce mutation bursts into one
+  // trailing sweep (250 ms): same coverage, a fraction of the cost.
+  let accessSweep = 0;
+  const observer = new MutationObserver(() => {
+    if (accessSweep) return;
+    accessSweep = setTimeout(() => { accessSweep = 0; applyAccess(); }, 250);
+  });
   observer.observe(document.documentElement, {childList:true,subtree:true});
   applyAccess();
   // capability cache (#24): the probe ran on every page load; a 5-minute

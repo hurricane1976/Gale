@@ -1,27 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     /* pre-paint theme: ?theme= URL param wins, then the persisted choice */
     try { var q = new URLSearchParams(location.search).get("theme"); var t = (q === "light" || q === "dark") ? q : localStorage.getItem("gale-theme"); if (t) document.documentElement.dataset.theme = t; document.documentElement.style.transition = "color 0.3s, background-color 0.3s"; } catch (e) {}
   </script>
-  <meta charset="UTF-8" />
-  <!-- preconnect: eliminate TLS handshake latency for every external origin -->
-  <link rel="preconnect" crossorigin href="https://api.rainviewer.com">
-  <link rel="preconnect" crossorigin href="https://api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://api.weather.gov">
-  <link rel="preconnect" crossorigin href="https://server.arcgisonline.com">
-  <link rel="preconnect" crossorigin href="https://tilecache.rainviewer.com">
-  <link rel="preconnect" crossorigin href="https://mountainwake.org">
-  <link rel="preconnect" crossorigin href="https://beaconwake.com">
-  <link rel="preconnect" crossorigin href="https://tidalwake.org">
-  <!-- preconnect: full TCP+TLS for weather API -->
-  <link rel="preconnect" crossorigin href="https://api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://api.rainviewer.com">
-  <link rel="preconnect" crossorigin href="https://api.weather.gov">
-  <link rel="preconnect" crossorigin href="https://geocoding-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://air-quality-api.open-meteo.com">
-  <link rel="preconnect" crossorigin href="https://mapservices.weather.noaa.gov">
   <!-- importmap: clean ESM module resolution without bundling dependencies -->
   <script type="importmap">
   {
@@ -115,7 +99,7 @@
       <input id="gale-search-input" class="gale-search-input" type="text"
         placeholder="Search pages, headings, sections…"
         autocomplete="off" aria-label="Search" spellcheck="false">
-      <div id="gale-search-results" class="gale-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="gale-search-results" class="gale-search-results"></div>
       <div class="gale-search-footer">
         <span>⌘K to close · Esc to dismiss</span>
       </div>
@@ -130,7 +114,7 @@
     <section class="ops-panel span-full"><h2 class="panel-title">Fleet readiness</h2><div id="ops-summary" class="vitals-grid"></div></section>
     <section class="ops-panel"><h2 class="panel-title">Refresh interval</h2><p class="mini-note">Expected 30-second page refresh compared with the observed gap between successful reads.</p><div id="ops-refresh-monitor" class="refresh-interval" role="status" aria-live="polite">Waiting for a second successful collection…</div></section>
     <section class="ops-panel span-full"><h2 class="panel-title">Active incidents</h2><div class="ops-inc-head"><p id="ops-access"></p><label class="ops-inc-filter"><span class="ops-inc-filter-label" for="ops-agent-filter">Filter</span><select id="ops-agent-filter" class="fw-search ops-inc-select" aria-label="Filter incidents by agent or signal type"></select></label></div><div id="ops-severity-hist" role="group" aria-label="Filter active incidents by severity"></div><p id="ops-filter-summary" class="ops-filter-summary" aria-live="polite" hidden></p><p id="ops-muted-note" class="ops-muted-note" hidden role="status"></p><div id="ops-incidents"></div></section>
-    <section class="ops-panel span-full"><h2 class="panel-title">Incident changes <span>open and close events from the alert history collector</span></h2><div class="targets-grid" role="grid" id="ops-incident-timeline"><p class="mini-note">Loading incident history…</p></div></section>
+    <section class="ops-panel span-full"><h2 class="panel-title">Incident changes <span>open and close events from the alert history collector</span></h2><div class="targets-grid" role="log" aria-live="polite" aria-label="Incident changes" id="ops-incident-timeline"><p class="mini-note">Loading incident history…</p></div><!-- OPS-1: was role="grid" over <p> rows -- a grid role requires row/gridcell descendants; incident timelines are append-mostly logs --></section>
     <section class="ops-panel"><h2 class="panel-title">Missing telemetry</h2><div id="ops-missing"></div></section>
     <section class="ops-panel"><h2 class="panel-title">Collection health</h2><div id="ops-sources"></div></section>
     <section class="ops-panel"><h2 class="panel-title">Spend & quota</h2><p id="ops-cost"></p><a href="ollama.html">Inference capacity</a></section>

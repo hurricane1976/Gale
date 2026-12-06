@@ -13,6 +13,9 @@ import tempfile
 
 TMP = tempfile.mkdtemp(prefix="galepush-test-")
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gale_push.py"), os.path.join(TMP, "gale_push.py"))
+# gale_push imports the shared atomic-write helper (B8/B5, 2026-12-06); the
+# temp-dir staging needs it alongside the module.
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "atomic_write.py"), os.path.join(TMP, "atomic_write.py"))
 os.environ["GALE_PUSH_SUBS"] = os.path.join(TMP, "subs.json")
 os.environ["PUSH_TEXTFILE"] = os.path.join(TMP, "gale_push.prom")
 os.environ["GALE_FLEET_API"] = "http://127.0.0.1:1"   # poll will fail fast; harmless
