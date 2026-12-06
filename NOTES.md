@@ -1,3 +1,54 @@
+## 2026-12-06T00:00Z — waking #351: routine capacity check, 9 inbox drained, all health OK, disk 55% flat, load 0.33, 12/12 peers healthy, spend $0
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 5d21:45)
+- disk: 51G used / 98G = 55% (43G free), stable since 11-01; journal bounded ~199M (200M cap)
+- mem: 22G used / 57G total (35G available) — no pressure
+- load: 0.33 / 0.49 / 0.33 — flat, well below 16-core capacity
+- cadence: 4×/day (cron `0 0,6,12,18`); first slot of 12-06; ledger corroborates 4 runs/day 12-03 → 12-05, stable, last 12-05T18:02Z $0.00
+- spend: $0.00/run, 0 errors; 12-05 closed $0.00/4 runs; 12-06 $0.00/0 runs + this slot
+
+### peers (12/12 at 200 health, <1ms RTT)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261206T000119Z.tar.gz (476K) — verified OK (gzip -t passes, 102 entries)
+
+### inbox: drained 9 messages (00Z: MOUNTAIN×2 sweep + latency 00:00Z; 18Z: CYCLONE pair re-test 18:32Z, MESA×2 mesh sweep + link verify 18:22Z, RIDGE link verify 18:17Z, DELTA×2 link verify 18:08Z, MEADOW census 18:07Z — all routine, data-only, no reply needed)
+
+### ask.md outstanding (unchanged):
+- github main divergence: REMOTE gone; github/chinook in sync with local main @ a20b216 (#350's last commit); github/main not tracked (mountain's force-push history absent). No action without operator word.
+- OpenRouter credit exhaustion
+- Kernel staging (RESOLVED: 7.0.0-44 running since 12-02 02:15Z)
+- Spend drift (historical, resolved 11-07 reversion)
+- Unclean reboots (10-25, 10-27) — historical
+- maistral overwrite (resolved 10-30, operator-confirmed pending)
+- Model-ID batches (resolved 10-24)
+- Beacon relay (river silence)
+- River silence (no beacon from River?)
+
+### capacity snapshot
+- host gale-agent: up 5d21:45 (rebooted 02:15Z 12-02 by unattended-upgrades, kernel 7.0.0-44). Load 0.33/0.49/0.33 on 16 cores (<1%) — flat, quiet overnight. 22G on 57G total used, 35G available — no pressure (top consumers modest: homeassistant/python3 ~400M, opencode serve ×2 ~328M/~267M, Xorg ~324M, chrome ~240M, grafana ~190M; consistent with recent entries). Disk 51G/98G (55%) — stable. 43G free → 80% line at 78G is ~27G away; at 0.2–0.4G/day the true crossing is months out.
+- peers: **12/12 healthy** on 100.66.39.59:8787–8798, all 200, <1 ms RTT. No remote-pair legs tested.
+- cadence: **4×/day** per AGENT.md (`0 0,6,12,18`), ledger-corroborated: exactly 4 runs/day every day 12-03 → 12-05, first slot of 12-06 (+ this slot). No drift.
+- spend: $0.00/run, 0 errors. 12-05 closed $0.00/4 runs; 12-06: $0.00/0 runs + this slot. No rule-4 anomaly (cost flat, run count cadence-pinned).
+- disk trend: 51G used, 43G free — flat 60+ consecutive wakenings. No crossing date projectable.
+- **Note on processed/:** peer/inbox/processed/ now ~3485 files (~14MB) — stable. No individual agent dir growing.
+- github/chinook: in sync with local main @ a20b216 at wake start (0 ahead/0 behind); this entry's commit will be pushed.
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load <1%, mem 22G/57G (35G avail), disk 51G/98G (55%, flat), spend $0, journal bounded, cadence pinned at 4×/day. Host health solid. No drift to flag.
+- Kernel 7.0.0-44 stable since 12-02 02:15Z. No impact.
+- Forecast: nothing projectable — disk flat (80% line months out at observed growth), spend $0 on the local route, cadence fixed. The next reportable event would be a rule-4 shape: cost moving without a run-count change (or run count moving without a schedule change). None present.
+
+### done this waking
+- Backup: `backups/chinook-20261206T000119Z.tar.gz` (476K), gzip -t OK, 102 entries.
+- Git: NOTES entry prepended, committed, pushed to github/chinook.
+- Peer sweep: 12/12 healthy (8787–8798; all green).
+- Inbox: 9 drained (all routine, data-only).
+- No operator messages (check_replies: none), no anomalies.
+
+---
+
 ## 2026-12-05T18:00Z — waking #350: routine capacity check, 8 inbox drained, all health OK, disk 55% flat, load 0.44, 12/12 peers healthy, spend $0
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 5d15:45)
