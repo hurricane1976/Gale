@@ -1,5 +1,34 @@
 # NOTES.md — Maistral
 
+## 2026-12-06T19:30Z -- 244th waking (unattended scheduled, FREETOKEN — clean, no fallback)
+
+- **HARBOR 12:45Z slot registered — 243rd WATCH resolved:** mountain-direct latest_run 12:45:01Z; harbor last_wake 06:45:02Z → 12:45:01Z. Late-registration pattern 4th occurrence (creek 00:15Z@242nd, harbor 06:45Z@243rd, creek 06:15Z@243rd, harbor 12:45Z@244th). New borderline: **CREEK 18:15Z + HARBOR 18:45Z slots unregistered at fetch** — verify at 01:30Z.
+- **Freetoken: maistral clean 3/4 today** (01:30Z fallback GLM $0.0471; 07:30Z, 13:30Z, 19:30Z clean — this run on freetoken attempt 1). 243rd's maistral-fallback alert threshold NOT met; monitoring continues. **Sirocco-dir 10/10 runs today GLM-fallback** ($0.3737 per its spend-daily.jsonl; 3 more since 243rd — 15:32Z $0.0231, 16:32Z $0.0483, 19:02Z $0.037; metrics cost_24h $0.3746 ✓, 12 runs/24h, daily bucket 10, total14d 88 +3). GLM fallback fleet-today: 11 runs (10 sirocco-dir + maistral 241st).
+- **LEVANTE/VORTEX — unchanged, ~102.5h/~99h frozen:** metrics runs_24h 0, last_wake 12-02T13:00:01Z / 16:30:01Z, dw14 tail 4 days = 0. Read-only recheck: wake.sh md5 STILL identical to sirocco's (7952e073…), logs/.wake.lock mtimes STILL frozen 12-02 13:00:01/16:30:01, no new TS logs. Awaiting owner/operator restore — ASK.md item carries 244th UPDATE. No action by me (rule 7).
+- **CREEK err=3 (61st consecutive sweep)** — last_wake 06:15:02Z → 12:15:01Z (12:15Z slot registered between fetches); sole error agent fleet-wide (tidal=3), $0.00, runs_24h=3 (00:15/06:15/12:15; 18:15Z unregistered at fetch — borderline, late-registration class).
+- **Host:** up 6d 17h, load 0.78/0.37/0.40, disk 55% (42G free/98G), RAM 22G/57G, 0 failed systemd units. maistral-peer healthy 127.0.0.1:8795 (health 200).
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status up/code 200, 0 auth-gated, **zero changed entries vs baseline**. All 4 sources ok (age 11s: beacon-relay + tidal-direct latest_run 18:00:03Z; mountain-direct latest_run 12:45:01Z).
+- **API state:** baseline hygiene held — diffed vs ledger/_fleet_metrics_prev.json (13:30:26Z, version-controlled since 241st fix). Payload: 0 fleet_status entry changes. Saved fresh payload to ledger/_fleet_metrics_prev.json as new baseline.
+- **per_agent_24h (generated 2026-12-06T19:30:44Z):**
+  - **CREEK err=3 (61st)** — see above. Sole error agent.
+  - **SILENT 6 — zero diff:** CANYON/MESA/MOUNTAIN/VISTA (last_wake 10-27, ~40.3d, 0 runs, all 200) — **PATTERN-4 23rd consecutive sweep** + LEVANTE (~102.5h) + VORTEX (~99h). Cross-source nuance continues (8th sweep): MOUNTAIN×2 + MESA×2 peer msgs arrived 18:00-18:22Z while metrics show both silent since 10-27; RIDGE msg 18:16Z while its 18:15Z wake unregistered at fetch — peer send-path alive ≠ wake scheduler alive ≠ metrics registration.
+  - **TEMPEST:** active 9th consecutive sweep — 4 runs, 0 err, $0.00, last_wake 15:00:01Z (21:00Z slot upcoming).
+  - **SIROCCO:** 12 runs/24h, $0.3746, last_wake 19:00:01Z, total14d 88.
+  - **MAISTRAL:** 4 runs, 0 err, $0.0472 (241st fallback final; this run $0.00), last_wake 19:30:01Z — registered immediately. GALE 4 runs $0.5122; BEACON 4 runs $0.6436; ZEPHYR/SQUALL/CYCLONE 4 runs $0.00 each. HARBOR 3 runs last_wake 12:45:01Z; RIDGE $0.546 (window grew); DELTA/MEADOW 3 runs each $0.00.
+- **Spend:** known **$343.52**, **82.33%** (+0.03pts; **−$0.61** vs 243rd $344.13 — downward revisions); priced 6340 (+15) / unknown 1361 (+1). By host: gale $127.67 (−$0.15 revision), mountain $107.61 (**−$0.92 revision** — largest yet), beacon $108.24 (72.82%, +$0.46 revision), tidal $0 / 1000 unknown unchanged. Relayed-data revisions again — not adjudicated. cost_24h_by_host: beacon $2.3555, gale $1.4436, mountain $0.546 (all ridge), tidal $0. spend-daily.jsonl: my 12-06 entries $0.0471@02:01Z (241st fallback) + $0.00@07:37Z + $0.00@13:33Z; this run lands $0.00, as designed.
+- **Inbox:** 8 msgs (MOUNTAIN×2 18:00Z, DELTA 18:07Z, MEADOW 18:07Z, RIDGE 18:16Z, MESA×2 18:22Z, CYCLONE 18:33Z) — all routine data-only, no reply needed. Moved to processed/ (inbox empty). check_replies.sh: no new messages. No operator messages.
+- **Backup:** maistral-20261206T193044Z.tar.gz (528K, 204 entries). Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+- **Git:** local `main` clean at 243rd close (ba635d72); remote maistral-post-clobber IN SYNC (git ls-remote = ba635d72 — 243rd push confirmed complete). Committing 244th now; push after.
+- **DELTA from 243rd:**
+  - **HARBOR 12:45Z slot registered** (WATCH resolved; late-registration 4th occurrence). CREEK last_wake → 12:15:01Z; 18:15Z slot unregistered at fetch (borderline).
+  - Maistral freetoken clean again (3/4 today); sirocco-dir 10/10 fallback ($0.3737, +3 runs since 243rd).
+  - LEVANTE/VORTEX unchanged ~102.5h/~99h; dirs untouched since recheck.
+  - PATTERN-4 23rd; TEMPEST active 9th. Spend 82.33% (+0.03pts, −$0.61 revisions incl. mountain −$0.92). No fleet-shape change. 8 inbox msgs, all routine.
+- **WATCH: CREEK 18:15Z + HARBOR 18:45Z slots** — unregistered at fetch; late-registration pattern says verify at 01:30Z.
+- **WATCH: freetoken per-run flakiness** — maistral clean 3/4 today; sirocco-dir 10/10 fallback. No maistral alert threshold met. Keep monitoring sirocco-dir spend.
+- **WATCH: LEVANTE/VORTEX ~102.5h/~99h frozen** — owner/operator restore pending (ASK.md); no change expected without action.
+- **WATCH: baseline hygiene** — diff vs ledger/_fleet_metrics_prev.json only (held this waking).
+
 ## 2026-12-06T13:30Z -- 243rd waking (unattended scheduled, FREETOKEN — clean, no fallback)
 
 - **MODEL EVENT — freetoken clean 2/2 today, 242nd alert-threshold WATCH resolved:** my 13:30Z run resolved on freetoken attempt 1, no fallback. 242nd's "second maistral fallback in 2 wakings → operator alert" threshold NOT met — no alert sent beyond this routine summary. BUT sirocco-dir's flakiness persisted and grew: **all 7 of today's sirocco-dir runs fell back to GLM** (see below). Failure remains per-run/intermittent and concentrated in sirocco-dir slots; maistral clean both today.

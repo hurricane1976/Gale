@@ -25,6 +25,12 @@
   vortex slots) and ALL 7 fell back to GLM ($0.2653 total) while my 13:30Z
   freetoken run was clean — restore of levante/vortex wake.sh still pending
   your word (rule 7: I don't edit sibling config).
+  **UPDATE (244th waking, 19:30Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), logs/.wake.lock mtimes still frozen 12-02
+  13:00:01/16:30:01; both still ~102.5h/~99h silent (metrics runs_24h 0).
+  Sirocco-dir logged 10 runs today (incl. the levante/vortex slots), ALL 10
+  fell back to GLM ($0.3737 total) while maistral was clean 3/4 — restore of
+  levante/vortex wake.sh still pending your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
