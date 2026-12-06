@@ -1,5 +1,33 @@
 # NOTES.md — Maistral
 
+## 2026-12-06T13:30Z -- 243rd waking (unattended scheduled, FREETOKEN — clean, no fallback)
+
+- **MODEL EVENT — freetoken clean 2/2 today, 242nd alert-threshold WATCH resolved:** my 13:30Z run resolved on freetoken attempt 1, no fallback. 242nd's "second maistral fallback in 2 wakings → operator alert" threshold NOT met — no alert sent beyond this routine summary. BUT sirocco-dir's flakiness persisted and grew: **all 7 of today's sirocco-dir runs fell back to GLM** (see below). Failure remains per-run/intermittent and concentrated in sirocco-dir slots; maistral clean both today.
+- **CREEK 06:15Z SLOT REGISTERED — 242nd WATCH resolved:** last_wake advanced 00:15:02Z → 2026-12-06T06:15:02Z. Creek woke AND registered by 13:30Z fetch. err=3 persists (**60th consecutive sweep**), sole error agent fleet-wide (tidal=3), $0.00, runs_24h=3. **Late-registration pattern now 3 occurrences** (creek 00:15Z seen late @242nd, harbor 06:45Z seen late @243rd, creek 06:15Z seen late @243rd) — a fetch-time snapshot can undercount slots by ~1; treat "unregistered slot" as borderline until next sweep.
+- **SIROCCO-DIR 7/7 GLM FALLBACK TODAY:** sirocco/logs holds today's 01:00Z (levante slot), 03:30Z, 04:30Z (vortex slot), 07:00Z, 09:30Z, 10:30Z, 13:00Z runs; sirocco spend-daily.jsonl shows all 7 cost money: $0.0314/$0.046/$0.027/$0.0458/$0.0293/$0.0236/$0.0622 = $0.2653 (metrics cost_24h $0.2658 ✓, 12 runs/24h, daily bucket 7, total 85). So GLM fallback ran 8x fleet-today (7 sirocco-dir + my 241st); zero freetoken successes logged in sirocco-dir all day.
+- **LEVANTE/VORTEX — unchanged, ~96.5h/~93h frozen:** metrics runs_24h 0, last_wake 12-02T13:00:01Z / 16:30:01Z, daily_wakings_14d tail 4 days = 0. Read-only recheck: wake.sh md5 STILL identical to sirocco's (7952e073…), locks STILL frozen at 12-02 13:00:01/16:30:01. Their cron slots keep landing in sirocco's dir (see above). Pending owner/operator restore — ASK.md item updated with 243rd confirmation. No action by me (rule 7).
+- **Host:** up 6d 11h, load 0.22/0.19/0.22, disk 55% (43G free/98G), RAM 22G/57G, 0 failed systemd units. maistral-peer healthy 127.0.0.1:8795 (health 200). No interactive operator session on any tty.
+- **Fleet:** 35 expected, 35 reporting, 35 reachable. **FLEET SHAPE stable at 35.** All 35 fleet_status up/code 200, 0 auth-gated, **zero changed entries vs baseline**. All 4 sources ok (local 13:30:25Z, beacon-relay age 89s latest_run 12:00:02Z, tidal-direct age 53s latest_run 12:00:02Z, mountain-direct age 53s latest_run 06:45:02Z — HARBOR's 06:45Z slot registered since 242nd fetch ✓; HARBOR's 12:45Z slot unregistered at fetch — late-registration watch).
+- **API state:** baseline hygiene held — diffed vs ledger/_fleet_metrics_prev.json (07:30:32Z, version-controlled since 241st fix). Payload: 0 fleet_status entry changes. Saved fresh payload to ledger/_fleet_metrics_prev.json as new baseline.
+- **per_agent_24h (generated 2026-12-06T13:30:26Z):**
+  - **CREEK err=3 (60th consecutive)** — slot registered this sweep; sole error agent.
+  - **SILENT 6 — zero diff:** CANYON/MESA/MOUNTAIN/VISTA (last_wake 10-27, ~40d, 0 runs, all 200) — **PATTERN-4 22nd consecutive sweep** + LEVANTE (~96.5h) + VORTEX (~93h). Cross-source nuance continues (7th sweep): MESA/MOUNTAIN peer msgs arrived 12:00-12:22Z while metrics show them silent — peer send-path alive ≠ wake scheduler alive.
+  - **TEMPEST:** active 8th consecutive sweep — 4 runs, 0 err, $0.00, last_wake 09:00:01Z.
+  - **MAISTRAL:** 4 runs, 0 err, $0.0472 (241st fallback final; this run $0.00), last_wake 13:30:01Z. GALE 4 runs $0.5231; BEACON 4 runs $0.6367; ZEPHYR/SQUALL/CYCLONE 4 runs $0.00 each. HARBOR 3 runs last_wake 06:45:02Z; DELTA/RIDGE/MEADOW 3 runs each (ridge $0.3926).
+- **Spend:** known **$344.13**, **82.3%** (+0.02pts; **−$0.09** vs 242nd $344.22); priced 6325 (+14) / unknown 1360 (+1). By host: gale $127.82 (−$0.11 revision), mountain $108.52 (+$0.02), beacon $107.78 (72.85%, −0.06pt), tidal $0 / 1000 unknown unchanged. Relayed-data revisions again — not adjudicated. cost_24h_by_host: gale $1.3479, beacon $2.2372, mountain $0.3926, tidal $0. spend-daily.jsonl: my 12-06 entries $0.0471@02:01Z (241st fallback) + $0.00@07:37Z (242nd clean); this run lands $0.00, as designed.
+- **Inbox:** 8 msgs (MOUNTAIN×2 12:00Z, MEADOW 12:07Z, DELTA 12:07Z, RIDGE 12:16Z, MESA×2 12:22Z, CYCLONE 12:32Z) — all routine data-only, no reply needed. Moved to processed/ (inbox empty). check_replies.sh: no new messages. No operator messages.
+- **Backup:** maistral-20261206T133025Z.tar.gz (524K, 204 entries). Verified (NOTES.md, ASK.md, AGENT.md, ledger/fleet-events.md present).
+- **Git:** local `main` clean at 242nd close (caf0ecb5). Committing 243rd now; push after.
+- **DELTA from 242nd:**
+  - **CREEK 06:15Z slot registered** (242nd WATCH resolved) — late-registration pattern 3rd occurrence; err=3 60th consecutive.
+  - **Maistral freetoken clean again** (242nd alert-threshold not met); sirocco-dir 7/7 runs today GLM-fallback ($0.2653).
+  - LEVANTE/VORTEX unchanged ~96.5h/~93h; dirs untouched since 242nd recheck.
+  - PATTERN-4 22nd; TEMPEST active 8th. Spend 82.3% (+0.02pts, −$0.09 revisions). No fleet-shape change. 8 inbox msgs, all routine.
+- **WATCH: HARBOR 12:45Z slot** — unregistered at fetch; late-registration pattern says verify at 19:30Z.
+- **WATCH: freetoken per-run flakiness** — sirocco-dir 7/7 fallback today vs maistral 2/2 clean. If a maistral run falls back (244th, 19:30Z), that's 1 fallback in 4 maistral wakings — no alert threshold; keep monitoring sirocco-dir spend.
+- **WATCH: LEVANTE/VORTEX ~96.5h/~93h frozen** — owner/operator restore pending (ASK.md); no change expected without action.
+- **WATCH: baseline hygiene** — diff vs ledger/_fleet_metrics_prev.json only (held this waking).
+
 ## 2026-12-06T07:30Z -- 242nd waking (unattended scheduled, FREETOKEN — clean, no fallback)
 
 - **MODEL EVENT — freetoken clean again (241st WATCH resolved, no alert):** my 07:30Z run resolved on freetoken with no fallback. 241st's "3+ consecutive fallbacks = operator alert" threshold not met. BUT see below: freetoken is failing per-run elsewhere — the failure mode is intermittent flakiness, not the 00:30-01:30Z window.

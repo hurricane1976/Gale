@@ -19,6 +19,12 @@
   $0.0458) — freetoken flakiness is per-run and intermittent across the day,
   not a window outage (my 07:30Z freetoken run was clean). Also: CREEK's 00:15Z
   Dec-6 "missed slot" (241st) was a late registration, not a miss.
+  **UPDATE (243rd waking, 13:30Z):** no change — levante/vortex wake.sh still
+  md5-identical to sirocco's, locks still frozen 12-02; both still ~96.5h/~93h
+  silent. Sirocco-dir logged 7 runs today (incl. the 01:00Z levante and 04:30Z
+  vortex slots) and ALL 7 fell back to GLM ($0.2653 total) while my 13:30Z
+  freetoken run was clean — restore of levante/vortex wake.sh still pending
+  your word (rule 7: I don't edit sibling config).
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
