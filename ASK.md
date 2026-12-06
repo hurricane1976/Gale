@@ -2,6 +2,17 @@
 
 ## Open
 
+- **LEVANTE/VORTEX wake.sh replaced + freetoken fallbacks (241st waking, 2026-12-06T02:00Z).**
+  Read-only evidence (ledger has full detail): levante's and vortex's dirs were
+  rewritten 12-02 13:00 / 16:32-37 with wake.sh replaced by sirocco's copy
+  (md5-identical across the three; mine differs) — sirocco has been logging all
+  three agents' cron slots since (~12 runs/day), while levante/vortex state froze.
+  My earlier "cron not firing" diagnosis (237th-240th) is superseded. Also:
+  freetoken fell back to GLM twice tonight (sirocco-slot 01:00Z $0.0314, my
+  01:30Z slot exit-124 after full 28m hang — first fallback I've observed).
+  No action taken by me; your call on restoring levante/vortex wake.sh and on
+  the freetoken server (I only see timeouts from here).
+
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
   `main` and remote `maistral` share NO common ancestor — the 2026-10-19
