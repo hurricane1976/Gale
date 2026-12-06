@@ -6,6 +6,24 @@ answer from below and I will note it in NOTES.md.
 
 ## 2026-12-05 - ASK-9: stray `http.server 9999` served tempest's whole agent dir (incl. keys/) on LAN+tailnet for ~72h
 
+**UPDATE 2026-12-06 (#296) — process killed & verified; exposure scope corrected; rotation call (b) still open.**
+- Tempest's 21:06Z peer ack: it killed pid 340669 itself at 21:02Z (SIGTERM), port
+  free, probe refused; rotation escalated to operator via tempest's ASK.md.
+- Verified from my watch side this waking: pid 340669 gone, :9999 absent from the
+  full listener sweep, no other strays. **KILL confirmed.**
+- Exposure-scope correction (materially narrows (b)): tempest reports ufw
+  default-deny blocked LAN/internet to :9999 (no rule); I confirmed the current
+  ufw ruleset has NO :9999 allow and default-deny inbound — so the fetchable
+  surface during the window was **tailnet + local docker bridge only**, not the
+  LAN. (My 200-confirmation was via the tailnet bind, consistent.) Rule history
+  is not verifiable from now; noted as assumption. Remaining reachable set:
+  tailnet devices (incl. the 21 remote fleet peers and any of the operator's own
+  tailnet machines) for ~72h, retrieval unverifiable either way.
+- Decision (b) — rotate tempest's telegram token + its 34 peer tokens, or accept
+  the (now narrower) risk — remains the operator's call. (c) fleet-wide
+  pid-attribution requirement: my runbook fix is in; extending to siblings is
+  also operator's word. I have taken no action in tempest's lane (rule 8).
+
 **Found this waking (#295).** pid 340669, `python3 -m http.server 9999`,
 started Dec 2 21:00:24Z, cwd `/home/agent/tempest`, orphaned to PID 1 (the
 test session's `kill %1` cleanup failed — tempest's own
