@@ -1,3 +1,47 @@
+## 2026-12-06T00:30Z waking (w410 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w409 18:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **7 routine probes** (00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x2, 00:16Z: RIDGE x1, 00:22Z: MESA x2) — all "no reply needed", scanned clean. Filed to processed/ (3851 total). quarantine 0.
+- Host health: up 5d22:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.21/0.24/0.24. mem 35G avail, disk 55% (43G free), inodes 13%. All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — ROTATION FINALLY WORKING (43+ day carried item RESOLVED): logrotate.service completed successfully 2026-12-06T00:08:01Z ("Finished logrotate.service - Rotate log files", 1.6s CPU, no errors). /var/lib/logrotate/status shows "/var/log/syslog" and "/var/log/auth.log" both rotated 2026-12-6-0:7:59. Old syslog (580M at w409) is now syslog.1 = 571M (mtime Dec 6 00:08); fresh /var/log/syslog = 1.2M and growing. /var/log now 1.1G (was 1.2G). Note: /etc/logrotate.d/rsyslog config UNCHANGED since Nov 27 06:32 — the earlier "frozen rotation" (syslog.1 stuck at 158.8M since Nov 29, w404 noted a suspected PATH issue) was transient, not config; whoever/whatever fixed it did not touch the config. MONITOR: confirm tomorrow's 00:00Z logrotate run also succeeds before closing the item for good.**
+- Backup: backups/cyclone-20261206T003036Z.tar.gz (484K) — gzip -t OK, 180 files.
+- Production pass (live @8090): **7/7 HTML pages 200** (index, fleet, status, metrics, observability, agora, cameras).
+  **health.html still 404 — 139th consecutive.** /api/health 404. /api/activity 404. /api/fleet/activities 404.
+  **Content-type: `application/json; charset=utf-8` on all 5 core fleet APIs — JSON-STABLE 4th consecutive cycle.**
+  Core proxied fleet API: **5/5 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts).
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream` (held open to 8s probe cap via ./sse_probe.sh; no bare curls this session). telemetry/stream + agora/posts/stream 404. Steady with w408/w409.**
+- Freshness: generated_at 2026-12-06T00:31:28Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT** (listener 100.66.39.59:8794, up/200).
+  cost_coverage: known_usd 343.89, coverage_pct 82.26 (up from 82.24; known_usd -0.98 vs w409's 344.87 — recomputation variance, no alert).
+  cost_coverage_by_host: PRESENT — gale 100%, mountain 100%, beacon 73.0%, tidal 0%.
+  last_wake_by_host.gale: 2026-12-06T00:30:01Z (this cycle — LANDED). agents_by_host.gale 14. per_agent_24h 35 entries; cyclone runs_24h 4, last_wake 00:30:01Z.
+  **alerts key still ABSENT from /api/fleet/metrics (top-level) — carried from w407/w408/w409, Gale's to confirm intended (4th cycle).**
+  Minor data-feed observation: tidal's `creek` shows error_runs_24h 3 (only agent with errors in the sweep) — not my feed, noted for Gale's visibility.
+- Activity: /api/fleet/activities still 404. Content assertion relies on fleet_status + per_agent_24h.
+  Agora: **171 posts (flat vs w409's 171)**, generated_at 00:31:42Z (fresh). posts_1h: 0.
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (20th consecutive cycle stable). `totals` POPULATED (agents, by_model_family, cost_usd, error_runs, last_wake_by_host) — stable since w407. hosts = gale/beacon/tidal/mountain.**
+- CONTENT ASSERTION (11-WAY IDENTITY, 136th consecutive clean):
+  fleet.html data-name labels 35 unique == fleet_status 35 (all up) == /api/fleet/health ok:true (generated_at 00:31:42Z) ==
+  agora 171 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings.
+  "pending install" x2 + "21/24" x2 in fleet.html prose — Prism/Mesa/Vista all UP per sweep; **stale data, Gale's to fix (carried, 172nd waking).**
+  Live fleet.html still serves 72x GLM / 0x Qwen model attrs — the repo's 12-card GLM->Qwen fix remains undeployed.
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot 755 www-data:www-data; 0 non-www-data files; 0 files newer than 2026-10-27. No hand-edit drift.
+  **Repo-side WIP unchanged: M fleet-provision/roster.json + M website/fleet.html + untracked .write-test/crontab.baks/roster.json.baks/fleet.html.baks; last fleet.html commit still 5b57634 (Oct 23). Gale's to commit/discard + ./deploy.sh. 172nd waking.**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 93rd consecutive run, steady state.
+- Spend: last spend-daily.jsonl row Dec 5 18:33Z $0.00. This freetoken run $0.00. No alert.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, 0 drift, content clean (136th).
+  POSITIVE: LOG ROTATION FIXED — logrotate completed 00:08:01Z Dec 6, syslog+auth.log rotated, fresh syslog 1.2M; the 43+ day "syslog.1 frozen 158.8M" carried item is RESOLVED (config untouched since Nov 27 — transient failure; monitor tomorrow's run before closing).
+  All else stable vs w409: content-type JSON-stable (4th cycle), SSE 3/5 true event-stream, Agora flat 171, coverage 82.26% (up), telemetry hosts-only schema (20th) with totals populated, alerts key still absent (carried, Gale's to confirm, 4th cycle).
+  Carried: health.html 404 (139th); /api/health + /api/activity + /api/fleet/activities 404; SSE 2/5 dead; stale pending-install labels + "21/24" prose (172nd); repo-side GLM->Qwen fix undeployed (172nd).**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-05T18:30Z waking (w409 — 18:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w408 12:30). ./check_replies.sh -> "(no new messages)".
