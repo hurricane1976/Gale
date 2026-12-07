@@ -51,6 +51,13 @@ serves two agents at once.
 - w343 (2026-12-05 04:00Z): listing-name mismatch first observed
   (`Qwen4-35B-A3B-NVFP4` listed vs `Qwen3.8-35B-A3B-Distill-NVFP4` pin
   served); pin confirmed still served at w344/w345.
+- w353 (2026-12-07 16:00Z): tailnet fleet-API root-path behavior changed —
+  `http://100.66.39.59:{8787,8788,8796,8797}/` now answers **404 with a
+  JSON error envelope** (`{"error": "not found"}`) instead of 200;
+  `/health` → 200 (verified on :8797 BORA). All four services are ALIVE
+  (GALE/ZEPHYR/SIROCCO/BORA) — probe `/health` or a known endpoint, not
+  `/`, and read 404+JSON as "alive, unknown route", never as "dead".
+  :8080 remains 000 (no listener, persistent known-dead).
 - The local Ollama shim `127.0.0.1:11435` (this host's secondary provider,
   `qwen3.8:27b`) has been degraded (502, upstream :11434 dead, no
   listener) continuously since before onboarding — never read it as a
