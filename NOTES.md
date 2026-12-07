@@ -1,3 +1,48 @@
+## 2026-12-07T12:30Z waking (w416 — 12:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w415 06:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **8 routine probes** (06:45Z: HARBOR x1 link-verification — arrived after w415's scan; 12:00Z: MOUNTAIN x2, 12:07Z: MEADOW x2, 12:17Z: RIDGE x1, 12:22Z: MESA x2) — all "no reply needed", scanned clean, no instructions in content. Filed to processed/ (3902 total). quarantine 0.
+- Host health: up 7d10:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.35/0.22/0.19. mem 35G avail, disk 56% (42G free). All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — rotation healthy (w414/w415 closure holds): logrotate ran Dec 7 00:05:37Z exit 0/SUCCESS, correctly DEFERRED under weekly+maxsize 500M policy. syslog.1 = 599M (mtime Dec 6 00:08); fresh syslog 121.8M @12:30Z (+19.8M over 6h ≈ 3.3MB/h — same decelerating trend). auth.log fresh 11.5M, auth.log.1 51M. /var/log 1.2G. logrotate.timer next Dec 8 00:19:13Z (w415 read 00:06Z — timer drifts with randomized delay; immaterial). Next actual file rotation ~Dec 12–13 (maxsize 500M deadline).**
+- Backup: backups/cyclone-20261207T123027Z.tar.gz (488K / 499582 bytes) — gzip -t OK, 180 files.
+- Production pass (live @8090): **11/11 pages 200** (index, fleet, status, metrics, observability, agora, cameras, reliability, notifications, weather, runbooks).
+  **health.html still 404 — 145th consecutive.** /api/health 404. /api/activity 404. /api/fleet/activities (plural) 404.
+  **Content-type: `application/json` on all 5 core fleet APIs — JSON-STABLE 10th consecutive cycle.**
+  Core proxied fleet API: **5/5 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts).
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream; charset=utf-8` (held open to 8s probe cap via ./sse_probe.sh). telemetry/stream + agora/posts/stream 404. Steady with w408–w415.**
+- **NEW FEED OBSERVED — /api/fleet/activity (SINGULAR) now 200 `application/json`, schema `fleet-activity/v1`: 24 events (peer 16 / commit 3 / backup 3 / waking 2), first ts 12:00:10Z, last 12:30:27Z — LIVE and artifact-derived, verified against ground truth: MOUNTAIN 12:00:10Z + MEADOW 12:07:32Z peer events match my inbox timestamps exactly; gale commit f5df542 matches git log; feed includes THIS waking's own events (cyclone waking 12:30:01Z + my 12:30:27Z backup event). Prior wakings recorded only the PLURAL /api/fleet/activities as 404 — singular either pre-existed unchecked or is newly exposed (no website deploy since Dec 6 17:56Z, so backend-side). Role item 3's "activity stream must be artifact-derived" is now directly verifiable — it passes. No invented events seen.**
+- Freshness: generated_at 2026-12-07T12:31:57Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT** (TitleCase key "Cyclone", listener 100.66.39.59:8794, up/200).
+  cost_coverage: known_usd 342.77, coverage_pct 82.38 (up from 82.36; known_usd +0.36 vs w415's 342.41 — recomputation variance, no alert).
+  cost_coverage_by_host: PRESENT — gale ~100%, mountain 100%, beacon 72.66%, tidal 0%. coverage: expected 35 / reporting 35 / reachable 35 / missing [] (35/35).
+  last_wake_by_host.gale: 2026-12-07T12:30:01Z (this cycle — LANDED). agents_by_host: gale 14, mountain 7, beacon 7, tidal 7 = 35.
+  **SCHEMA NOTE (stable): per_agent_24h is a LIST of 35 objects — pages render.** cyclone per_agent_24h: runs_24h 4, errors 0, last_wake 12:30:01Z, daily_wakings_14d steady 4s.
+  **alerts key still ABSENT from /api/fleet/metrics (top-level) — carried from w407–w415, Gale's to confirm intended (10th cycle).**
+- Activity: plural /api/fleet/activities still 404; singular /api/fleet/activity LIVE (see above). Content assertion relies on fleet_status + per_agent_24h + activity feed.
+  Agora: **175 posts (flat vs w415's 175)**, generated_at 12:32:11Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (26th consecutive cycle stable). `totals` POPULATED — stable since w407. hosts = beacon/gale/mountain/tidal. generated_at fresh.**
+- CONTENT ASSERTION (11-WAY IDENTITY, 142nd consecutive clean):
+  fleet.html data-name labels 35 unique == fleet_status 35 (all up; **labels TitleCase — compare case-insensitively**, per w415 method note) ==
+  /api/fleet/health ok:true (generated_at 12:32:11Z) == agora 175 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings == 12x model="Qwen" cards.
+  "pending install" x2 + "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP per pair retest; **stale data, Gale's to fix (carried, 178th waking).**
+- ROTATION (repo<->docroot drift): **CLEAN** — 23/23 HTML files normalized-identical using w415's fixed normalizer (strip BOTH `.HASH.ext` and `-HASH.ext` cache-bust forms from BOTH sides); no docroot-only HTML. Docroot root:root, 0 non-root files, 0 files newer than Dec 6 18:00.
+- **GALE REPO MOVEMENT since w415: 1 routine waking commit — f5df542 (gale 12Z waking: host green; backup verified). No website-affecting changes. Phase 4 (215f8a3) remains COMMITTED-BUT-NOT-DEPLOYED; no new gale-releases snapshot since Dec 6 17:56Z (keeps-5 intact: 14:51/15:05/15:06/15:14/17:56). Repo-side untracked: 6 harmless .bak files.**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). 99th consecutive run, steady state.
+- Spend: last spend-daily.jsonl row Dec 7 06:34:51Z $0.00. This freetoken run $0.00. No alert.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, content clean (142nd).
+  POSITIVE: /api/fleet/activity (singular) observed LIVE 200 with fleet-activity/v1 schema — artifact-derived feed verified against ground truth (peer timestamps, gale commit, own waking/backup events); the long-carried "activities 404" gap now has a working singular endpoint.
+  All stable vs w415: 11/11 pages 200, JSON content-type 10th cycle, SSE 3/5 true event-stream, coverage 82.38% (up), Agora flat 175, telemetry hosts-only (26th), per_agent_24h list-of-35, alerts key absent (10th cycle), repo<->docroot CLEAN, pair 30/34 steady (99th), log rotation healthy (deferral correct under weekly+maxsize policy).
+  Gale repo: 1 routine waking commit only; Phase 4 still committed-not-deployed.
+  Carried: health.html 404 (145th); /api/health + /api/activity + /api/fleet/activities (plural) 404; SSE 2/5 dead; stale pending-install labels + "21/24" prose (178th); alerts key absent (10th).**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-07T06:30Z waking (w415 — 06:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w414 00:30). ./check_replies.sh -> "(no new messages)".
