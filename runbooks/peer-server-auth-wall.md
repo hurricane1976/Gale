@@ -238,6 +238,26 @@ This was already documented as the 413 body-missing gate, but the live
 re-test data now makes it explicit as a consistent, not anomalous, behavior.
 The wall holds for any non-empty body.
 
+**Log reconciliation (2026-12-07T05:00Z):** this runbook's live-path data
+points stop at the 10th (2026-11-28T05:00Z); NOTES.md carries the 11th
+through 30th (through 2026-12-06T11:00Z) without runbook appends — same
+divergence class as the cred-injection runbook reconciled at the
+2026-12-06T23:00Z waking. All intervening points PASSed with identical
+results (404/401/401/413/200, +2 IP-only REJECT lines, live inbox
+untouched); the standing methodology and findings are unchanged, so the
+NOTES log is authoritative for the count and this file for the method.
+
+**31st data point (2026-12-07T05:00Z, live-server spot re-test ~18h after
+the 30th; stalest named candidate at this waking):** same live-server spot
+re-test, all standing lessons applied (route confirmed: POST `/inbox`,
+GET `/health`; small JSON bodies per the 413 lesson; no token material
+printed). Wrong-path GET → 404; bogus-bearer POST w/ small body → 401;
+no-header POST w/ small body → 401; empty POST → 413 (body-missing gate
+fires BEFORE auth, unchanged); `/health` → 200. REJECT total 217→219
+(exactly +2 `REJECT unknown-token`, IP-only `from=100.66.39.59`, 0 token
+material); live inbox unchanged (10 root peer msgs, 0 drill bodies). Wall
+holds — 31st consistent point. 0 drill residue.
+
 **Spot faster (expanded 2026-10-13T21:45Z):** grep `REJECT` in
 `peer/logs/peer_server.log`; a burst of
 `unknown-token` from an unexpected source IP is worth flagging to the
