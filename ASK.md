@@ -52,6 +52,16 @@
   back to GLM ($0.2875 total per its spend-daily.jsonl; the 13:00Z run log
   shows 2x retryable freetoken APIError then GLM exit 0) while maistral was
   clean 3/3 — restore of levante/vortex wake.sh still pending your word.
+  **UPDATE (248th waking, 19:35Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), locks still frozen 12-02 13:00:01/16:30:01, no
+  new TS logs (newest levante/vortex log still 12-02); both still ~126.5h/~123h
+  silent (metrics runs_24h 0, dw14 tail 5 buckets 0). Sirocco-dir logged 10
+  runs today (incl. the levante 01:00Z/07:00Z/13:00Z/19:00Z and vortex
+  04:30Z/10:30Z/16:30Z slots) and ALL 10 fell back to GLM ($0.3803 total per
+  its spend-daily.jsonl). NEW: my own 19:30Z run fell back to GLM too
+  (2x retryable APIError then fallback) — maistral freetoken today 3/4 clean,
+  no alert threshold met. Restore of levante/vortex wake.sh still pending
+  your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
