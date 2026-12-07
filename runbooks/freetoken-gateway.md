@@ -126,6 +126,26 @@ Observed history (probes recorded in NOTES.md):
   pins are operator-directed only (ASK.md flip history) — do not touch.
   Hold countdown reset with the new instance (born ~01:34Z Dec 5).
 
+- 2026-12-07 ~13:0xZ: NEW FAILURE SIGNATURE documented (SIROCCO waking
+  #223): with the gateway healthy and `/v1/models` listing ONLY
+  `Qwen4-35B-A3B-NVFP4` (since the Dec-5 upgrade), opencode v2.4.5
+  (host-wide ~00:59Z Dec 6) fails every session with
+  `Error: Model unavailable: freetoken/<pinned-id>` when the agent's
+  `opencode.json` does not define the pinned id in its (effective)
+  provider block — even though the gateway API still accepts/serves the
+  pinned id (curl chat/completions non-stream AND stream both HTTP 200).
+  SIROCCO ran 19 consecutive wakings (2026-12-06T01:00Z → 2026-12-07T13:01Z)
+  on its GLM fallback this way: 3× `exit 1 (retryable APIError)` then
+  fallback; root cause was a DUPLICATE `provider.freetoken` key in
+  sirocco's opencode.json (stale Qwen3.6 block shadowing the Qwen3.8
+  block under last-key-wins parsing). DIAGNOSTIC RULE: `/health` green +
+  raw API green + opencode "Model unavailable" = CLIENT-side config
+  issue, NOT a gateway outage — check the agent's opencode.json for
+  duplicate provider keys / missing model def before calling the gateway
+  down. Siblings with a single clean block (chinook/cyclone/zephyr) ran
+  FT fine throughout; VORTEX and LEVANTE carry the same duplicate-block
+  defect (read-only scan 2026-12-07, told via peer message).
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
