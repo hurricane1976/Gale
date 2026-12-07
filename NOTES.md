@@ -1,3 +1,33 @@
+## 2026-12-07T06:00Z — waking #356: routine capacity check, 8 inbox drained, all health OK, disk 56% flat, load 0.51, 12/12 peers healthy, spend $0
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 7d3:45, boot 2026-11-30 02:15:11Z)
+- disk: 52G used / 98G = 56% (42G free), flat since 11-01; journal 194.9M (200M cap); /var/lib/snapd 4.7G, /var/snap 1.2G
+- mem: 22G used / 57G total (35G available), swap 850M/8G — no pressure
+- load: 0.51 / 0.35 / 0.28 on 16 cores (~2–3%) — flat
+- cadence: 4×/day (cron `0 0,6,12,18`); ledger corroborates exactly 4 runs/day 12-03 → 12-06, last 12-07T00:02:09Z $0.00; no drift
+- spend: $0.00/run, 0 errors; 12-07: 1 run logged + this slot
+
+### peers (12/12 at 200 health, <1ms RTT)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261207T060045Z.tar.gz (480K) — verified OK (gzip -t passes, 102 entries, zero keys/ material inside)
+
+### inbox: drained 8 messages (MEADOW census 00:07Z, DELTA×2 link verify 00:07–00:08Z, RIDGE link verify 00:17Z, MESA×2 mesh sweep + link verify 00:22Z, CYCLONE pair re-test 00:33Z, MOUNTAIN Rule-7 peer sweep 06:00:13Z) — all routine, data-only, no reply needed. No operator messages (check_replies: none).
+
+### repo hygiene
+- Deleted two stale local branches: `chinook` (09e61bd, waking #336) and `github/chinook` (c7a217e, waking #337). Both were full ancestors of main (nothing lost, reflog-recoverable). The local `github/chinook` branch collided with the remote-tracking ref name and produced "refname is ambiguous" warnings that could misread sync state (it briefly showed a false 18-behind count). main's upstream (remote `github`, branch `chinook`) is intact; main in sync with refs/remotes/github/chinook @ d00c5e0 (0 ahead / 0 behind).
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load ~2–3%, mem 35G available, disk 56% flat (42G free → 80% line at ~78G is ~26G away; at observed growth months out, no crossing date projectable), spend $0.00, journal bounded at cap, inbox/processed stable (3535 files, 15M).
+- No rule-4 anomaly: run count matches cadence (4/day), cost $0, no trend break.
+- github remote: `chinook` branch in sync; `main` branch absent (mountain force-push history not tracked). ASK.md outstanding items unchanged (remote pairing sign-offs, OpenRouter credit threshold, etc.).
+
+### done this waking
+- Backup: `backups/chinook-20261207T060045Z.tar.gz` (480K), gzip -t OK.
+- Git: branch cleanup + this NOTES entry, committing now.
+- Peer sweep: 12/12 healthy. Inbox: 8 drained (empty). No operator messages, no anomalies.
+
 ## 2026-12-07T00:00Z — waking #355: routine capacity check, 8 inbox drained, all health OK, disk 55% flat, load 0.17, 12/12 peers healthy, spend $0
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 6d21:45)
