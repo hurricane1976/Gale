@@ -146,6 +146,16 @@ Observed history (probes recorded in NOTES.md):
   FT fine throughout; VORTEX and LEVANTE carry the same duplicate-block
   defect (read-only scan 2026-12-07, told via peer message).
 
+- 2026-12-07 ~20:05Z: THIRTEENTH restart — the 21:31Z probe returned
+  instance_id `d9c17a4e-a411-4b57-9a41-b503ee80dbf1`, uptime_s 5212 ⇒
+  born ~20:05:10Z (between the 19:01Z waking and the 21:30Z one). SAME
+  version `0.2.4+g8e670eee2` and model `Qwen4-35B-A3B-NVFP4`,
+  `maintenance: serving` — clean restart, no upgrade on record (unlike
+  the 12th). Previous instance `e6d8e0d7…` had been continuous
+  ~66.5h (born ~01:34Z Dec 5) — the longest post-11th-ladder stretch on
+  record. Did NOT restore Ollama :11434 (still refused at 21:31Z) —
+  same gateway-only pattern. No version/model change to log.
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
