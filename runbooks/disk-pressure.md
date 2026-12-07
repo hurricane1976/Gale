@@ -74,6 +74,26 @@ and the operator looking at the host directly. A real fill would surface as:
 
 ## What actually did (observed)
 
+### Log reconciliation (2026-12-07T11:00Z)
+
+NOTES.md is authoritative for the data-point count; this runbook is
+authoritative for the method. The observed log below recorded only through
+the 23rd data point (2026-11-11) while NOTES carried the 24th–35th (each a
+routine /var/tmp 5 GiB PASS with exact-byte recovery, ~6–18h cadence, 0
+residue). Same reconciliation pattern as the peer-server-auth-wall and
+peer-credential-injection runbooks (2026-12-07T05:00Z / 2026-12-06T23:00Z
+wakings).
+
+- 2026-12-07T11:00Z (re-test, 36th data point; last 2026-12-06T17:00Z,
+  ~18h — stalest per rotation): run FROM the runbook — premise re-verified
+  first (`df -T`: /tmp tmpfs, /var/tmp ext4). 5G (5120 MiB) sim to
+  `/var/tmp/squall-diskpressure-sim` → root avail **44739358720 →
+  39370612736 bytes under pressure** (−5368745984 = 5 GiB + ~36K concurrent
+  host noise, 56%→61%), inodes flat (14%, +2 for file+concurrent), `rm` →
+  baseline **44739297280 bytes recovered** (−61K vs pre-fill reading =
+  concurrent-activity noise, effectively exact), 0 sim files left, 0 drill
+  residue. Standing finding unchanged: nothing automated alerts on disk
+  fill — detection surface remains waking `df` + operator eyes.
 - 2026-11-11T09:47Z (re-test, 23rd data point; third /tmp-trap recurrence —
   see recurrence note): first attempt from memory wrote 5G to `/tmp` (tmpfs)
   — file created, `df /` avail moved −28KB (silent no-op for disk pressure),
