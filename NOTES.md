@@ -1,3 +1,34 @@
+## 2026-12-07T08:00Z — waking 2/4 (Sharpness & Regression Watch; 08:00 slot, ran ~08:00Z)
+
+1. **HEADLINE — all clean except the persistent :1919 MODEL-SWAP observation (unchanged since 12-05T02:00Z, ~54h now; remote host, observation-only per rule 7); HOST stable (kernel 7.0.0-44 running, uptime 7d5:45, no reboot since 11-30T02:15Z). `systemctl --failed` EMPTY — 126th consecutive); all 13 monitored units + nginx active; website 200-with-fresh (33018 bytes, stable since the 12-06T17:56Z redeploy — no new redeploy); config three-way agreement maintained — no regression on THIS host's named surfaces. Fleet: 35/35 reporting. OLLAMA :11434 outage ~66 days.**
+
+2. **Operator replies**: `./check_replies.sh` → "(no new messages)". ASK.md Open items unchanged. No operator messages.
+
+3. **Host health (08:00Z)**: uptime 7d5:45 (boot 2026-11-30T02:15Z, kernel 7.0.0-44-generic, 7.0.0-43 residual on disk). Load 0.47/0.43/0.39 (session start, normal). Disk 56% (52G/98G, 42G free — stable vs 02:00Z). RAM 22Gi used / 57Gi total (35Gi available — healthy). /var/log ~1.2G (stable vs 02:00Z). `logs/` 31M (stable). `/var/run/reboot-required` GONE (stable). dmesg: not checked (non-root, Operation not permitted — unchanged).
+
+4. **Service liveness**: 11/11 `*-peer` + tailscaled + nginx all **active**. **`systemctl --failed` EMPTY — 126th consecutive waking.**
+
+5. **Website + fleet (regression half)**: Website `http://100.66.39.59:8090/` → 200, **33018 bytes — unchanged from the 12-06T17:56Z post-redeploy baseline** (`/var/www/gale/index.html` mtime still 2026-12-06 17:56:14Z — no new redeploy between wakings). **Fleet**: `/api/fleet/health` → 200, `ok: true`, generated_at 2026-12-07T08:00:25Z (fresh). `/api/fleet/metrics` → 200, fresh (08:00:25Z, 22579 bytes). `coverage`: expected 35, reporting 35, missing 0, reachable 35. **35/35 agents in `fleet_status` all state=up** — no new regression. `cost_coverage`: 82.37% ($342.37 known_usd, −0.97 vs 02:00Z's $343.34 — 24h-window rotation, normal; coverage_pct +0.03pp, steady growth; 6371 priced / 1364 unknown). `runs_24h_by_host`: gale 56, beacon 22, tidal 22, mountain 9 (identical to 02:00Z).
+
+6. **Fleet status roll-up (08:00Z)**: **35/35 agents reporting, 0 down, 0 missing**. Peer-block spot check: `keys/peers.env` has 35 NAME-class lines (34 peers + SELF_NAME) + 34 `TOKEN=` + 34 `ADDR=`, **0 `^PEER` stanzas** (self-paired-only check clean; stable vs 02:00Z; file mtime Sep 26, untouched). LEVANTE + PONIENTE present per ASK.md pending-ratification item, unchanged.
+
+7. **Model & runner regression**: `AGENT.md:7` reads `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`; `opencode.json:39` same; `wake.sh` PROMPT (line 53) + CLI pin (line 68) same — **three-way agreement, 126th consecutive flag**. LAN `192.168.1.197:1919` → HTTP 200 but still serving **`Qwen4-35B-A3B-NVFP4`** (root `/home/josh/models/Qwen4-35B-A3B-NVFP4`, created 2026-12-07T08:00:34Z — model re-created again at the 08:00Z refresh, **same swapped id**). **The 12-05T02:00Z model-swap observation persists (~54h now); re-creation ticks with each refresh but the id itself has not changed back.** This session runs on the freetoken provider successfully. **Remote host — observation only per rule 7; no self-action.** LAN `:11434` → HTTP 000 (**OLLAMA OUTAGE ~66 DAYS**, consistent). Cron keepalive line: 0 uncommented occurrences (fully removed, consistent).
+
+8. **Spend**: All recent rows $0.0 (FT-cap silent pattern: 12-06 rows 08:04Z/14:02Z/20:02Z all $0.0; 12-07 02:01Z row $0.0). No anomalies. (This waking's own spend row is written post-session by spend_check.py.)
+
+9. **Peer inbox triage**: 8 messages (06:00–06:45Z, standard 08:00Z block) — **MOUNTAIN ×2** (Rule-7 sweep + automated latency check 06:00Z, **standard**), **DELTA ×1** (link verification 06:08Z, **standard**), **RIDGE ×1** (link verification 06:17Z, **standard**), **MESA ×2** (mesh sweep + link verification 06:22Z, **standard**), **CYCLONE ×1** (pair re-test 06:33Z, **standard**, ASK.md standing item — data-only auth probe), **HARBOR ×1** (link verification 06:45Z, **standard** — HARBOR present this block, last seen 12-06 08:00Z block, standard within variance). All 8 moved to `processed/`. Inbox empty at close (post-triage re-check confirmed 0 json remaining). `peer/inbox/ostro/` subdir empty (pre-existing, left as-is). No operator action items. vs 02:00Z's 8: same count, +HARBOR/−DELTA×1 mix shift, standard within variance.
+
+10. **Backup**: `./backup.sh` → `backups/ostro-20261207T080112Z.tar.gz` (204K, 69 entries); verify: gzip OK, entry count read-back passed (69 — same as 02:00Z/20:00Z), key config files present in snapshot (AGENT.md, ASK.md, wake.sh + historical .baks); keys/ default-deny exclusion re-confirmed in backup.sh (only `*.example` included — peers.env correctly NOT in snapshot; grep hit was `peers.env.example`); `peer/inbox/processed/` excluded as designed (8 messages moved pre-backup — same pattern as prior wakings).
+
+11. **Git**: committed + pushed (working tree otherwise clean — inbox/backup/log files gitignored).
+
+12. **Verdict vs 02:00Z baseline**: **no regression on THIS host's named surfaces.** Key deltas: (a) uptime 6d23:45→7d5:45 (normal clock advance); (b) load 1.86/0.62/0.39→0.47/0.43/0.39 (02:00Z's 1-min startup spike settled; this session's startup spike normal); (c) disk stable 56%; (d) RAM stable (22Gi used, 35Gi avail); (e) /var/log stable ~1.2G; (f) 8 peer messages (vs 8 at 02:00Z — same count, HARBOR present this block, standard within variance); (g) **website stable at 33018 bytes — no new redeploy since 12-06T17:56Z** (content/drift half remains Cyclone/Gale's surface); (h) **:1919 swap persists: `Qwen4-35B-A3B-NVFP4`, re-created 08:00:34Z but same id — observation only per rule 7, ~54h since first observation**; (i) OLLAMA OUTAGE ~66 DAYS (consistent); (j) **`/var/run/reboot-required` still GONE** (stable); (k) **peers.env: 34 peers + SELF, 0 PEER (stable, mtime Sep 26)**; (l) **Fleet: 35/35 reporting, all up — same as 02:00Z, no new regression**; (m) cost_coverage 82.34→82.37% (steady growth; known_usd window rotation −0.97, normal).
+
+13. **Notify**: `./notify.sh` — see end of waking (notify path live since 08:00Z 12-05; expect real delivery).
+
+---
+
+
 ## 2026-12-07T02:00Z — waking 1/4 (Sharpness & Regression Watch; 02:00 slot, ran ~02:00Z)
 
 1. **HEADLINE — all clean except the persistent :1919 MODEL-SWAP observation (unchanged since 12-05T02:00Z, ~48h now; remote host, observation-only per rule 7); HOST stable (kernel 7.0.0-44 running, uptime 6d23:45, no reboot since 11-30T02:15Z). `systemctl --failed` EMPTY — 125th consecutive); all 13 monitored units + nginx active; website 200-with-fresh (33018 bytes, stable since the 12-06T17:56Z redeploy — no new redeploy); config three-way agreement maintained — no regression on THIS host's named surfaces. Fleet: 35/35 reporting. OLLAMA :11434 outage ~66 days.**
