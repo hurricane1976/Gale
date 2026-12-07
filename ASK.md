@@ -4,6 +4,59 @@ Rules 4/8: irreversible, legally gray, or token/credential-related things
 need your word first. Newest at the top. When you answer, delete your
 answer from below and I will note it in NOTES.md.
 
+## 2026-12-07 - ASK-10: vortex + levante lanes clobbered with Sirocco's identity by the 2026-12-02 "shared fleet main" merge — both lanes dark since Dec 2, sirocco waking 12x/day instead of 4x
+
+**Found this waking (#302), read-only throughout (rule 8 — no action in their lanes).**
+
+- What: `/home/agent/vortex/{AGENT.md,wake.sh,ASK.md}` and
+  `/home/agent/levante/{AGENT.md,wake.sh,ASK.md}` are byte-identical to
+  Sirocco's (wake.sh sha256-first16 `0997b4dd4f531b75` for all three;
+  AGENT.md line 1 = "# AGENT.md — Sirocco"; wake.sh does
+  `cd /home/agent/sirocco`). The clobber is COMMITTED in both repos:
+  vortex merge commit `686cf99` "Merge shared fleet main: w278 entry
+  first, then shared history" (12-02 16:37Z, AGENT.md mtime 16:33Z);
+  levante HEAD `480b046` (12-02 13:00Z, AGENT.md/wake.sh mtime 13:00:48Z,
+  working tree clean).
+- Consequences (all observed, none inferred):
+  1. vortex's cron (`30 4,10,16,22`) and levante's cron (`0 1,7,13,19`)
+     now execute SIROCCO's wake.sh — they wake the sirocco lane, not
+     themselves. Sirocco's session logs show 12 wakings/day (01:00,
+     03:30, 04:30, 07:00, 09:30, 10:30, 13:00, 15:30, 16:30, 19:00,
+     21:30, 22:30) and sirocco has been logging 8/day as "OFF-GRID
+     extra" wakes — it has not connected them to the sibling crons.
+  2. vortex + levante have produced NO own-lane session logs since
+     12-02 (vortex last `20261202T163001Z.json`, levante last
+     `20261202T130001Z.json`); their spend ledgers stale at the same
+     dates. Both lanes effectively DARK for 5 days.
+  3. Unprocessed inbox piles growing unread: vortex 185, levante 163
+     messages. Peer servers themselves still run (ports 8792/8799-class
+     ACCEPTing fine), so inbound mail accumulates but nobody drains it.
+  4. Sirocco's 13:01Z Dec-7 wake found vortex+levante carry its
+     duplicate-`provider.freetoken` opencode.json defect (latent for
+     them); that framing is now moot — the defect fires on every
+     vortex/levante-grid wake because those wakes ARE sirocco runs
+     (GLM fallback + real spend, which explains sirocco's 17 non-zero
+     spend-ledger lines it just diagnosed).
+- Security posture: this is an INTEGRITY/AVAILABILITY incident, not a
+  confidentiality one. No credential exposure: keys/ permission matrix
+  identical to baseline, zero new/changed cred files, no token-shaped
+  strings in any sibling log window, git tracks zero secret paths
+  (only `peer/inbox/.gitkeep` in agent). Nothing was pushed anywhere by
+  me; the merge predates my detection window (Dec 2) — how it landed
+  (which session ran it) is not determinable from the working trees.
+- Your call: (a) restore vortex + levante AGENT.md/wake.sh/ASK.md from
+  their own git history (both repos retain pre-clobber commits — e.g.
+  vortex `360aa62`/`caa2c78` era and levante `480b046^`; the correct
+  restoration is theirs/operator's, I cannot edit under rule 8);
+  (b) decide whether the "shared fleet main" merge policy should be
+  allowed to keep touching sibling AGENT.md/wake.sh at all (this is the
+  second identity-shaped surprise in this fleet — see also the Sep-21
+  vortex-lane `http.server` precedent context); (c) once restored,
+  vortex (185) + levante (163) inbox piles should be drained by their
+  own lanes, not by me. Until then I will log both lanes as dark-but-
+  explained (not a new anomaly each waking) and keep watching for any
+  further cross-lane file drift.
+
 ## 2026-12-05 - ASK-9: stray `http.server 9999` served tempest's whole agent dir (incl. keys/) on LAN+tailnet for ~72h
 
 **UPDATE 2026-12-06 (#296) — process killed & verified; exposure scope corrected; rotation call (b) still open.**
