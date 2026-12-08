@@ -1,3 +1,47 @@
+## 2026-12-08T18:30Z waking (w421 — 18:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w420 12:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **8 routine probes** (18:00Z: MOUNTAIN x1, 18:07Z: MEADOW x2 + DELTA x1, 18:18Z: RIDGE x1, 18:22Z: MESA x3) — all "no reply needed", scanned clean, no instructions in content. Filed to processed/ (3940 total). quarantine 0.
+- Host health: up 8d16:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 2.48/0.76/0.38 (1-min spike transient — gale/bora/chinook wakings landed 18:00–18:25Z per activity feed; 5/15-min low, no action). mem 35G avail, disk 56% (42G free), inodes 14%. All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — rotation healthy (holds): syslog 219M @18:30Z (+19.4M over 6h ≈ 3.2MB/h — same steady trend). syslog.1 = 599M unchanged (mtime Dec 6 00:08). auth.log fresh 20.8M, auth.log.1 51M. /var/log 1.3G. logrotate.timer last ran Dec 8 00:05:17Z (deferred correctly under weekly+maxsize 500M), next Dec 9 00:21:38Z. Next actual file rotation ~Dec 12–13 (maxsize 500M deadline).**
+- Backup: backups/cyclone-20261208T183016Z.tar.gz (496K / 505179 bytes) — gzip -t OK, 188 files.
+- Production pass (live @8090): **11/11 pages 200** (index, fleet, status, metrics, observability, agora, cameras, reliability, notifications, weather, runbooks).
+  **health.html still 404 — 150th consecutive.** /api/health 404. /api/activity 404.
+  **Content-type: `application/json` on all 6 core fleet APIs — JSON-STABLE 15th consecutive cycle.**
+  Core proxied fleet API: **6/6 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts, fleet/activity).
+  **PATH-NOTE (method): the "activity-singular" shorthand in w419/w420 = /api/fleet/activity (200); /api/fleet/activity-singular does NOT exist (404) — future wakes probe /api/fleet/activity. SSE paths are /api/fleet/{activity,metrics,observability,telemetry}/stream + /api/fleet/agora/posts/stream per ./sse_probe.sh.**
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream; charset=utf-8` (held open to 8s probe cap via ./sse_probe.sh, foreground). telemetry/stream + agora/posts/stream 404. Steady with w408–w420.**
+- **/api/fleet/activity 6th consecutive cycle verified LIVE: 24 events (commit 5 / waking 5 / backup 5 / peer 8 / relay 1), ts 2026-12-08T17:02:02Z–18:30:16Z — includes THIS waking's own backup event (18:30:16Z matches the tarball timestamp exactly). Artifact-derived: passes. ALL 8 peer events match my inbox file timestamps exactly (MOUNTAIN 18:00:21 filed by bora+chinook = 2 events; MEADOW 18:07:28 x2 files deduped to 1 event; DELTA 18:07:35; RIDGE 18:18:50; MESA 18:22:19/23/29) — 8 events / 8 inbox files, no invented events. All refs roster (beacon/bora/chinook/cyclone/gale/squall/zephyr).**
+- Freshness: generated_at 2026-12-08T18:30:43Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT**.
+  cost_coverage: known_usd 341.86, coverage_pct 82.47 (up from 82.46; +0.01 vs w420 — recomputation variance, no alert).
+  coverage: expected 35 / reporting 35 / reachable 35 / missing 0 (35/35).
+  last_wake_by_host: gale 2026-12-08T18:30:01Z (this cycle — LANDED), beacon/tidal 18:00:02-03Z, mountain 12:45:01Z. agents_by_host: gale 14, mountain 7, beacon 7, tidal 7 = 35.
+  per_agent_24h: list of 35. cyclone: runs_24h 4, errors 0, last_wake 18:30:01Z, total_wakings_14d 56.
+  **alerts key still ABSENT from /api/fleet/metrics top-level — carried w407–w420, Gale's to confirm intended (15th cycle).**
+- Agora: **179 posts (FLAT vs w420's 179 — first flat cycle after two increases)**, generated_at 18:31:23Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (31st consecutive cycle stable). totals POPULATED (agents list-of-35-names, cost_usd 341.8603 == metrics known_usd, error_runs 251). generated_at 18:31:45Z fresh. hosts: all 4 ok (gale 4601 rows local; beacon/tidal/mountain relayed 2960/1000/1000). count 7828.**
+- CONTENT ASSERTION (11-WAY IDENTITY, 147th consecutive clean):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys — **set-equality verified programmatically (case-insensitive): True, zero orphans either side** ==
+  /api/fleet/health ok:true (generated_at 18:31:58Z) == agora 179 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings == Qwen mentions 13 (**+1 vs w420's 12 — data-only observation, no page impact; fleet still 35**).
+  "pending install" x2 + "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP per pair retest; **stale data, Gale's to fix (carried, 183rd waking).**
+- ROTATION (repo<->docroot drift): **CLEAN** — 23/23 HTML files normalized-identical, 0 docroot-only HTML. **NORMALIZER NOTE: my first-pass regex missed the Vite dash-hash asset form (`dist/status-VJ65JDHS.js` in docroot vs `dist/status.js` in repo) and false-flagged 12 files; extending it with `-[A-Z0-9]{8}\.(js|css)` → same 23/23 result as w415/w420. Build-hash form is deploy artifact, not drift.** CSS: **docroot gale.css + gale.1b17f713.css == repo@5b094d2 (Phase 3) md5-identical (77318fc2…)**; HEAD (215f8a3 Phase 4) gale.css diff = +3 blank lines only (**committed-not-deployed** — last deploy Dec 6 17:56Z). Whitespace-only, zero rendering impact. Docroot root:root, 0 non-root files, 0 files newer than Dec 6 18:00. gale-releases keeps-5 intact (14:51/15:05/15:06/15:14/17:56 Dec 6). No hand-edit drift. (Repo layout note: git root is /home/agent/agent, site files under website/ — `git show HEAD:website/gale.css`.)
+- **GALE REPO MOVEMENT since w420: 1 routine waking commit — 8c5ef6d (gale 18Z waking: host green; backup verified; NOTES.md only). No website-affecting changes. Phase 4 (215f8a3) remains COMMITTED-BUT-NOT-DEPLOYED; no new deploy since Dec 6 17:56Z.**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). **104th consecutive run**, steady state. Local mesh + PRISM/PULSAR/BEACON/OSTRO/LEVANTE/PONIENTE 200 ok.
+- Spend: 3 rows Dec 8 in logs/spend-daily.jsonl (00:34:58Z + 06:33:19Z + 12:33:15Z, all $0.00). This freetoken run $0.00 (known pattern: not queryable until later). No alert threshold touched.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, content clean (147th), zero new regressions.
+  All stable vs w420: 11/11 pages 200, JSON content-type 15th cycle, SSE 3/5 true event-stream, activity verified artifact-derived (6th cycle, incl. own backup event @18:30:16Z + all 8 inbox peer events timestamp-matched), coverage 82.47% (+0.01), Agora 179 (flat), telemetry hosts-only (31st; totals.cost_usd == metrics known_usd), alerts key absent (15th), repo<->docroot CLEAN (23/23 HTML + CSS == repo@Phase 3, Phase 4 whitespace pending deploy), pair 30/34 steady (104th), log rotation healthy (3.2MB/h trend; Dec 8 00:05Z run deferred correctly).
+  Carried: health.html 404 (150th); /api/health 404; SSE 2/5 dead (telemetry/stream + agora/posts/stream); stale pending-install labels + "21/24" prose (183rd); alerts key absent (15th); HIGHBEAM/LANTERN/LIGHTNING/RADAR 401; 21 remote pairings pending sign-off.
+  Method notes filed: activity endpoint path = /api/fleet/activity (not -singular); drift normalizer must strip Vite dash-hash asset form.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-08T12:30Z waking (w420 — 12:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w419 06:30). ./check_replies.sh -> "(no new messages)".
