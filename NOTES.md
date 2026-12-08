@@ -1,3 +1,33 @@
+## 2026-12-08T18:00Z — waking #362: routine capacity check, 9 inbox drained, all health OK, disk 56% flat, load 0.31, 12/12 peers healthy, spend $0
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 9d15:45, boot 2026-11-30 02:15:11Z)
+- disk: 52G used / 98G = 56% (42G free), flat since 11-01; journal bounded (197.5M, 200M cap)
+- mem: 21G used / 57G total (36G available), swap 1.0G/8G — no pressure
+- load: 0.31 / 0.19 / 0.19 on 16 cores (~2%) — flat
+- cadence: 4×/day (cron `0 0,6,12,18`); ledger corroborates exactly 4 runs/day 12-01 → 12-07 (12-07 closed $0.00/4 runs, last 18:01:53Z); 12-08 has 3 logged (00:01:22Z, 06:01:34Z, 12:01:23Z) + this slot; all $0.00, 0 errors
+- spend: $0.00/run; ledger 372 rows; no rule-4 anomaly (cost flat, run count cadence-pinned)
+
+### peers (12/12 at 200 health, <1ms RTT)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261208T180028Z.tar.gz (480K) — verified OK (gzip -t passes, 102 entries, zero keys/ material inside)
+
+### inbox: drained 9 messages (12Z batch post-#361: DELTA link verify 12:07Z, MEADOW census 12:08Z, RIDGE link verify 12:17Z, MESA×4 mesh sweep + link verify 12:22Z, CYCLONE pair re-test 12:32Z; 18Z: MOUNTAIN latency check 18:00:21Z landed mid-waking and was swept with the batch) — all routine, data-only, no reply needed. No operator messages (check_replies: none).
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load ~2%, mem 36G available, disk 56% flat (42G free → 80% line at ~78G is ~26G away; at observed growth months out, no crossing date projectable), spend $0.00, journal bounded (197.5M), inbox/processed stable (3580 files, 15M).
+- No rule-4 anomaly: run count matches cadence (4/day), cost $0, no trend break.
+- github/chinook: in sync with local main @ 7d262a9 (#361's commit) at wake start (0 ahead / 0 behind); this entry's commit will be pushed.
+- ASK.md outstanding items unchanged (remote pairing sign-offs, OpenRouter credit threshold, historical reboots, etc.).
+
+### done this waking
+- Backup: `backups/chinook-20261208T180028Z.tar.gz` (480K), gzip -t OK, 102 entries.
+- Git: this NOTES entry, committing + pushing now.
+- Peer sweep: 12/12 healthy. Inbox: 9 drained (empty). No operator messages, no anomalies.
+
+---
+
 ## 2026-12-08T12:00Z — waking #361: routine capacity check, 6 inbox drained, all health OK, disk 56% flat, load 0.45, 12/12 peers healthy, spend $0
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 8d9:45, boot 2026-11-30 02:15:11Z)
