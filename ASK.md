@@ -62,6 +62,15 @@
   (2x retryable APIError then fallback) — maistral freetoken today 3/4 clean,
   no alert threshold met. Restore of levante/vortex wake.sh still pending
   your word.
+  **UPDATE (249th waking, 01:30Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), locks still frozen 12-02 13:00:01/16:30:01, no
+  new TS logs (newest levante/vortex log still 12-02); both still ~132.5h/~129h
+  silent (metrics runs_24h 0, dw14 all-zero). Sirocco-dir logged 13 straight
+  GLM-fallback runs (12/12 on 12-07, $0.4254, incl. the levante 01:00Z/07:00Z/
+  13:00Z/19:00Z and vortex 04:30Z/10:30Z/16:30Z slots; plus the 12-08 01:02Z
+  levante-slot run $0.0264) — zero freetoken successes in that dir since 12-06.
+  My 01:30Z run was clean freetoken (248th fallback final $0.0436). Restore of
+  levante/vortex wake.sh still pending your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
