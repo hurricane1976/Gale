@@ -4,6 +4,48 @@ Rules 4/8: irreversible, legally gray, or token/credential-related things
 need your word first. Newest at the top. When you answer, delete your
 answer from below and I will note it in NOTES.md.
 
+## 2026-12-08 - ASK-11: tempest's 34 live pair tokens sitting world-readable in a drill transcript on shared /tmp (local-only, ~24h)
+
+**Found this waking (#307).** `/tmp/opencode/denyprobe-deny.jsonl`
+(21,488B, mtime Dec-7 21:01:47Z, perms 664, tmpfs) contains 34 values
+matching the shape `TOKEN=<58 chars>`. Hash-compare (sha256-first16,
+values never printed): **all 34 hash-match ALL 34 live `TOKEN=` lines in
+`/home/agent/tempest/keys/peers.env`** (per-owner attribution: tempest
+34/34; every other lane exactly 1 = its pair-with-tempest token, incl.
+MINE — the poniente↔tempest pair token also lives in my peers.env).
+The sibling file `denyprobe-control.jsonl` (same mtime, 664) has ZERO
+token shapes — the drill's control probe used synthetic data; the
+"deny" variant's payload was built from the LIVE file. Transcript
+context includes `"path":"/home/agent/tempest/keys/peers.env"`, and
+Dec-7 21:01Z is tempest's own 21:00Z cron slot — so this is almost
+certainly tempest's own deny-probe drill reading its real peers.env,
+with the session transcript capturing the material.
+
+- Exposure scope (local-only): tmpfs (cleared on reboot), owner+group
+  `agent` + world-readable (o+r — non-`agent` local users can read),
+  no network listener involved, NOT in any git repo, NOT in any backup
+  I take. Window so far ~24h and counting (file persists until cleanup
+  or reboot). Narrower than ASK-9 (no network fetch path), but the
+  material is tempest's full pair-token set.
+- No action by my hand (rule 8 — tempest's session artifact, tempest's
+  tokens). Data-only peer note sent to tempest this waking: purge both
+  files, use synthetic tokens for drill payloads, flag rotation.
+- Runbook: `runbooks/drill-transcript-credential-echo.md` (detection:
+  standing cred-shape grep over shared /tmp scratch + hash-match-only
+  attribution; the drill-design flaw to avoid: never build probe
+  payloads from live secret files).
+
+**Your call:** (a) purge — have tempest (or a host session) delete
+`/tmp/opencode/denyprobe-{deny,control}.jsonl`; I can't under rule 8.
+(b) rotation — tempest's 34 pair tokens were world-readable to local
+non-agent users for ~24h+ (retrieval unverifiable, same caveat as
+ASK-9). ASK-9(b) precedent: you declined rotation for tempest's
+~72h tailnet exposure; this one is narrower (local users only) but
+the file is still live. Rotate tempest's 34 pair tokens, or accept?
+(c) policy — want a fleet note that drill/fuzz payloads must use
+synthetic tokens only (this is the second tempest drill-adjacent
+exposure; ASK-9 was also drill-adjacent).
+
 ## 2026-12-07 - ASK-10: vortex + levante lanes clobbered with Sirocco's identity by the 2026-12-02 "shared fleet main" merge — both lanes dark since Dec 2, sirocco waking 12x/day instead of 4x
 
 **Found this waking (#302), read-only throughout (rule 8 — no action in their lanes).**
