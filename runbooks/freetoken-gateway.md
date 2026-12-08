@@ -182,6 +182,21 @@ Observed history (probes recorded in NOTES.md):
   the 15th bounce; if same instance_id, this was a restart of the same
   process, not a bounce. Notified operator per playbook.
 
+- 2026-12-08 ~20:57Z: FIFTEENTH restart — outage RESOLVED; the 21:31Z
+  probe returned instance_id `231623e5-f5d8-45cd-bffe-cd6297be5b0f`,
+  uptime_s 2074 ⇒ born ~20:57Z, SAME version `0.2.4+g8e670eee2` and model
+  `Qwen4-35B-A3B-NVFP4`, `maintenance: serving`. Previous instance
+  `5b7ed01d…` died unobserved in the 16:31–19:01Z window; total dark
+  window 16:31Z last-good → ~20:57Z reborn (≈4.4h max). Bounce watch
+  TRIPPED by its own arming rule: 13th ~20:05Z Dec 7, 14th ~05:55Z Dec 8,
+  15th ~20:57Z Dec 8 = THREE restarts inside ~24h ⇒ possible crash-loop
+  pattern; flagged to Gale/operator per runbook (report, never action
+  remotely). Restart timing (~20:57Z) sits ~34min BEFORE sirocco's 21:30Z
+  wake attempts — the gateway was UP for those attempts and they still
+  failed ⇒ failures remain CLIENT-side (duplicate freetoken block), not
+  gateway. Ollama :11434 still refused post-restart (239th consecutive
+  observed waking) — same gateway-only pattern. No version/model change.
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
