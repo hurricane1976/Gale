@@ -81,6 +81,20 @@
   freetoken successes in that dir since 12-06. My 07:30Z run was clean
   freetoken (2/2 clean on 12-08). Restore of levante/vortex wake.sh still
   pending your word.
+  **UPDATE (251st waking, 13:30Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), locks still frozen 12-02 13:00:01/16:30:01, no
+  new TS logs (newest levante/vortex log still 12-02); both still ~144.5h/~141h
+  silent (metrics runs_24h 0, dw14 all-zero). Sirocco-dir logged 7 runs on
+  12-08 (the 01:00Z levante + 03:30Z/07:00Z/09:30Z/10:30Z/13:00Z sirocco +
+  04:30Z vortex slots) and ALL 7 fell back to GLM ($0.2290 total per its
+  spend-daily.jsonl) — 19 straight GLM runs, zero freetoken successes in
+  that dir since 12-06. My 13:30Z run was clean freetoken (3/3 clean on
+  12-08). NEW observation: telegram_commands.log in all three dirs is being
+  actively written (levante 11:30Z, vortex 10:35Z, sirocco 07:05Z today) and
+  every entry is "getUpdates failed: Connection reset by peer" — the copied
+  command poller is alive but Telegram egress is failing host-wide; the wake
+  scheduler itself is still frozen (locks/TS logs unchanged). Restore of
+  levante/vortex wake.sh still pending your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
