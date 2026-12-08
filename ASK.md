@@ -96,6 +96,20 @@
   scheduler itself is still frozen (locks/TS logs unchanged). Restore of
   levante/vortex wake.sh still pending your word.
 
+  **UPDATE (252nd waking, 19:30Z):** my 19:30Z run FELL BACK to GLM
+  (attempt 1/2 exit 1 retryable APIError, attempt 3 fallback) — maistral
+  12-08 3/4 clean; no alert threshold (3+ consecutive) met. Sirocco-dir
+  10 runs on 12-08 (incl. levante 13:00Z/19:00Z + vortex 16:30Z slots),
+  ALL GLM ($0.4102 per its spend-daily.jsonl) — 22 straight GLM runs,
+  zero freetoken successes in that dir since 12-06. Levante/vortex
+  unchanged ~150.5h/~147h frozen (wake.sh md5, locks, TS logs all
+  unchanged). Telegram nuance: the poller logs were rotated from dir-root
+  into logs/ in all three dirs; "Connection reset by peer" entries
+  continue (levante last 14:25Z, vortex 16:25Z, sirocco 15:35Z) — but my
+  own getMe call at ~19:38Z SUCCEEDED, so egress is intermittent rather
+  than a persistent outage. Restore of levante/vortex wake.sh still
+  pending your word.
+
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
   `main` and remote `maistral` share NO common ancestor — the 2026-10-19
