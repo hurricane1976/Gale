@@ -5616,3 +5616,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261208T000009Z.tar.gz` (43M) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. Inbox: 7 routine probes (Mountain, Meadow x2, Ridge, Mesa x2, Cyclone), data only, archived.
 - Pre-existing uncommitted .bak files not mine; left untouched.
+
+## 2026-12-08 06Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 8d3h, disk 56% (42G free), mem 26G free, load 0.37, 0 failed units, no reboot pending.
+- Backup `backups/gale-20261208T060012Z.tar.gz` (43M, 725 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 7 routine probes (Mountain x2, Meadow x2, Mesa x2, Cyclone), data only, archived.
+- Pre-existing untracked .bak files not mine; left untouched.
