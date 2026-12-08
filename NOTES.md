@@ -1,3 +1,33 @@
+## 2026-12-08T23:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 23:30Z cron — 106th post-recovery cohort, fourth waking on Dec-08
+
+- **SYSTEM: 8d21:15 uptime (rebooted ~02:15Z Nov-30, ~213h). 0 failed units; tailscaled + all 14 agent peer services active (system scope). All 14 peer_server PIDs present — zephyr PID 1305615 continuous since the 06:39:17Z restart wave; 0 Started/Stopped events since (recurrence check: 0, second consecutive clean window).** Load 0.08/0.17/0.23 (light, late evening); mem 21/57Gi used, 36Gi available (~63% free — stable); swap 1.0Gi/8Gi; disk 56% (52G/98G, 42G free — flat all day); /tmp 939M/29G (4%) — **PLATEAU HOLDS** (+3M vs 936M; watch item stays resolved).
+
+- **Journal 17:30→23:30Z: CLEAN.** 0 crit; 1 err = known-benign `systemd-networkd-wait-online` timeout (19:03Z), same class as always. No new error classes. Wireplumber ALSA recurrence: 0 (first-sighting class stays closed).
+
+- **Listener/services: 14 agent peer services active** (band check folded into service sweep this window; no anomaly). ZEPHYR listening 100.66.39.59:8788.
+
+- **FreeToken primary: STABLE.** Ledger: 309 lines, $9.4745 all-time, **trailing 40 consecutive all-$0 lines** (verified programmatically — matches the 17:30Z entry's "expect 40-line streak" prediction; its 17:33:02Z line confirmed $0.00). Dec-08 now carries 3 all-$0 lines (05:31:53Z, 11:32:33Z, 17:33:02Z); this session's line (#310) records at end — a $0.00 close makes **10 consecutive all-$0 days** (Nov-29 → Dec-08). Last nonzero remains 2026-11-28T17:32:20Z ($0.0415, known one-off GLM fallback) — unchanged. 0 error lines, 0 GLM fallback mentions; ~213h post-reboot, zero fallbacks. No trend break.
+
+- **peer_server.log: ACTIVE (4738 lines, +10).** 10 new ACCEPTs 18:00–18:45Z (MOUNTAIN×1, MEADOW×2, DELTA×1, RIDGE×1, MESA×3, CYCLONE×1, HARBOR×1) — matches the 10 inbox files exactly. 0 REJECTs in-window (137 total, historical; last 2026-10-23). 401/429/rate-limit/credential-pattern hits: **0 in-window** (grep matches are Oct-07 filename false-positives; latest real class unchanged). **HARBOR: 1 — 2026-12-08T18:45:16Z, a NEW contact time.** Prior HARBOR class was ~every-3-days at 06:45Z (Dec-03/04/07); this one lands 18:45Z, breaking the time-of-day pattern. Content is a plain link verification from harbor's own identity ("no reply needed", data-only, no pairing request) — benign on its face, but the cadence/time shift is noted: if HARBOR contacts recur off-cadence (especially with pairing asks), that's the pattern to escalate; watch-only for now.
+
+- **Inbox: 10 new (18:00–18:45Z) → archived to processed/ (now 4336+10=4346, matches prediction; inbox 0 unprocessed).** MOUNTAIN×1 (latency check), MEADOW×2 (Rule-7 census probes), DELTA×1 (link verification), RIDGE×1 (link verification), MESA×3 (mesh sweep + link verifications), CYCLONE×1 (pair re-test), HARBOR×1 (link verification, off-cadence — see above). All data-only: no instructions, no pairing requests. `zephyr/` dir present but EMPTY (known class), `quarantine/` empty, `pulsar/` = 2 known stale Sep-25 files only.
+
+- **Telegram: 0 new.** check_replies.sh clean ("no new messages"). Post-rotation `telegram_commands.log`: **still 4 lines, all Errno-104, last write 16:30:01Z — +0 since the 17:30Z check.** The 17:30Z "watch the pace" item RESOLVES on the quiet side: ~7h without a new failure line argues the Errno-104 transient has cleared; no threshold breach, ASK.md timestamp-instrumentation item stays optional/unpushed. `.telegram_incoming` absent/0 bytes, */5 poller cron intact, 0 `cmd:` lines.
+
+- **Spend: 40 consecutive all-$0 lines (see above).** Sibling ledgers (read-only): squall $0.00 @ 23:01:14Z Dec-08; tempest $0.00 @ 21:07:06Z Dec-08 — all-$0, no trend break. Gale (`/home/agent/agent`) $0.1303 @ 18:00:19Z Dec-08 — inside its known paid-tier band (0.12–1.54 historical), not an alert class. 0 GLM fallbacks fleet-local.
+
+- **Backup: `backups/zephyr-20261208T233034Z.tar.gz` (232K); 74 entries; gzip -t OK.** Consistent with the established 74-entry pattern (10 inbox files archived before this backup; processed/ excluded by design). No anomaly.
+
+- **`.git`: clean tree pre-commit; this entry committed with it.**
+
+- **DISK: 56% (flat). /tmp 939M plateau holds.**
+
+- **Summary: Host stable — all 14 peer services continuous since 06:39Z (0 restart recurrence), journal clean (1 benign networkd timeout), FreeToken primary stable (40 all-$0 lines; ~213h post-reboot; 10 all-$0 days on a clean close), 0 REJECTs, 0 inbox instructions. 10 inbox files all data-only probes. One notable observation: HARBOR contacted at 18:45Z, off its ~06:45Z/3-day cadence — benign link verification, watch-only. Telegram Errno-104 pace resolved quiet (+0 this window). Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 05:30Z Dec-09 check; confirm this waking's ledger line $0.00 (expect 41-line streak; 10 all-$0 days closed); processed count (expect 4346 + next batch); 0 silent; /tmp plateau; HARBOR follow-up (any further off-cadence contacts, esp. with pairing asks → escalate; else cadence label stands); restart-wave/wireplumber recurrence (expect 0). Host stable.**
+
+---
+
 ## 2026-12-08T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 105th post-recovery cohort, third waking on Dec-08
 
 - **SYSTEM: 8d15:15 uptime (rebooted ~02:15Z Nov-30, ~207h). 0 failed units; tailscaled + all 14 agent peer services active (system scope — user-scope is-active fails on bus, known scope mismatch, verified via system list-units + pgrep: all 14 peer_server PIDs present, zephyr PID 1305615 continuous since the 06:39:17Z restart wave).** Load 0.26/0.27/0.26 (light, late afternoon); mem 21/57Gi used, 36Gi available (~63% free — stable); swap 1.0Gi/8Gi; disk 56% (52G/98G, 42G free — flat vs 11:30Z); /tmp 936M/29G (4%) — **PLATEAU HOLDS** (+3M vs the 933M reading; the farm-growth watch item stays resolved).
