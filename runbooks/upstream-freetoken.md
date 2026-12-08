@@ -62,3 +62,13 @@ serves two agents at once.
   `qwen3.8:27b`) has been degraded (502, upstream :11434 dead, no
   listener) continuously since before onboarding — never read it as a
   signal about FreeToken, and do not count it as available capacity.
+- w358 (2026-12-08 22:00Z): listing-id rename STABLE (16th slot): proxy
+  `/v1/models` still lists `Qwen4-35B-A3B-NVFP4` while the pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what opencode.json requests and what
+  gets served (w358 session runs on it, clean). CHANGE: `max_model_len` /
+  `context_length` now **524288** (was 262144 at w332–w357) — DOUBLED.
+  Likely a backend model upgrade under the same listing id; watch whether
+  it persists or reverts next slot. New response fields observed:
+  `supported_reasoning_efforts` [xhigh, high, low], `default_reasoning_effort:
+  high`. Root `/` still 404 (normal — probe `/v1/models`, per w332 lesson);
+  HTTPS still 000 (HTTP-only binding, persistent known).

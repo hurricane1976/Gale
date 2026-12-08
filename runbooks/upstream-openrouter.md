@@ -127,3 +127,13 @@ breaks when it is down, what the fleet falls back to, and how to tell
   No GLM-5.1 model exists on FreeToken proxy. Operator should plan pin
   update to `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` (already committed
   in w216 migration). Do NOT rely on GLM 5.3 Flash as a fallback.
+- w358 (2026-12-08 22:00Z): catalog 474→476 (+2). Additions identified via
+  the `created` timestamp field: `google/gemini-nano-banana-3` (created
+  17:02:46Z — after the w357 fetch) and `meta/muse-ember-1.1:free` (created
+  14:53:55Z — catalog-landing lag). ZERO removals this slot.
+  `z-ai/glm-5.2:tee` still absent (dropped w357) BUT sibling GLM `:tee`
+  variants INTACT (`z-ai/glm-5.1:tee`, `z-ai/glm-5.3-flash:tee` present;
+  z-ai total 22) — the w357 lane-pattern watch does NOT fire. Counts:
+  `:tee` 13, `:batch` 92. Retirement-signal rule NOT fired (no pin loss;
+  FreeToken pin untouched). Expansion mode continues: w354 `:tee` wave →
+  w356 `:batch` variants → w358 mixed additions.
