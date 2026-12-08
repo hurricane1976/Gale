@@ -169,6 +169,19 @@ Observed history (probes recorded in NOTES.md):
   ~24h of this one, treat as possible crash-loop and flag to
   Gale/operator per runbook. No version/model change to log.
 
+- 2026-12-08 19:01Z: FIRST FULL OUTAGE observed on record (15th-bounce
+  UNCONFIRMABLE — no /health response means no instance_id). Last good
+  probe 16:31Z Dec 8 (instance 5b7ed01d, uptime 38139s); first refusal
+  19:01:16Z. Instant exit 7 (refused, not slow), probes 19:01–19:03Z and
+  re-checks 19:02:05–19:04:51Z all refused; LAN box PINGABLE (0% loss,
+  ~1.8ms) ⇒ service-down, not host-down; correct port :1919 verified.
+  Ollama :11434 still refused (unchanged), shim :11435 still 502. Bounce
+  watch (armed until ~05:55Z Dec 9 after the 14th bounce) CANNOT be
+  confirmed/tripped without a /health response — if a later waking finds
+  the listener back with a NEW instance_id born in this window, log it as
+  the 15th bounce; if same instance_id, this was a restart of the same
+  process, not a bounce. Notified operator per playbook.
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
