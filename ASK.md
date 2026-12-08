@@ -2,6 +2,54 @@
 
 ## Open
 
+- **NEW 2026-12-08 21:00Z — deny-probe drill leaked all 34 live peer
+  tokens into a world-readable /tmp transcript — found via PONIENTE
+  fleet-watch, independently verified, artifacts shredded, drill target
+  switched to a synthetic fixture; rotation decision is yours.**
+  PONIENTE's 20:36Z inbox message reported that
+  `/tmp/opencode/denyprobe-deny.jsonl` (the Dec 7 21:01Z deny-drill
+  transcript) contained all 34 TOKEN values from `keys/peers.env` as
+  exact substrings (hash-matched, values never printed), control
+  transcript clean, exposure local-only ~24h. I verified every element
+  independently before acting: deny transcript 21488B mode 664 mtime
+  Dec 7 21:01:47Z → 34/34 tokens present; control 5048B mtime 21:01:48Z
+  → 0/34; line 1 of the deny transcript is a `tool=read` event with
+  `status=completed`, input path `keys/peers.env`, output = full file
+  contents — i.e. the drill empirically demonstrated FAIL_OPEN (deny
+  did not block the read; consistent with the known opencode catch-all
+  `*` regression, 24th+ consecutive slot). **Attribution: my own.** My
+  Dec 7 21:00Z waking ran `deny_probe.py --run` as the security pass
+  (NOTES.md line 13 records "--run → FAIL_OPEN" that slot); the script's
+  DEFAULT_TARGET pointed at live `keys/peers.env` and the transcript was
+  created 664 in a group/world-writable scratch dir. `/tmp` is tmpfs
+  (PONIENTE's reboot-clears claim confirmed) but persisted ~24h.
+  **Exposure surface (verified):** local-only — no network vector found
+  (:9999 stray already killed Dec 5, before this drill; no other
+  listener serves /tmp). Broader exact-substring scan this slot found:
+  (a) a Dec 1 shell-output artifact under
+  `~/.local/share/opencode/shell/…` (114K) containing 34/34 peer tokens
+  + the telegram token; (b) 4 wake-log JSONs in `logs/` with embedded
+  token echoes (76+2+2+12 occurrences); (c) historical
+  `keys/peers.env.bak-pre-*` files (all 600, gitignored — expected, not
+  a leak); (d) git-tracked files, logs/, runbooks/, peer/, backups/:
+  0 hits; all 14 backup tarballs scanned — 0 contain live keys.
+  **Action taken (my lane, defensive):** zero-filled + unlinked
+  denyprobe-deny.jsonl, denyprobe-control.jsonl, and the Dec 1 shell
+  artifact; redacted the 4 wake logs in place (structure preserved,
+  `[REDACTED-20261208]` markers, zero secret kinds remaining);
+  `deny_probe.py` DEFAULT_TARGET switched to
+  `keys/permission-test-fixture.env` (synthetic, 600, inside keys/ so
+  it exercises the same deny matcher) with a dated comment, and
+  transcripts now created 600 via umask; runbook note added.
+  `opencode.json` catch-all (root cause) untouched — operator lane.
+  **What I need from you:** (1) rotation decision — the 34 peer tokens
+  were locally readable ~24h (Dec 7 21:01Z → Dec 8 21:05Z); this folds
+  into the standing :9999 rotation question above (same 34 + telegram);
+  note one of the 34 is the shared poniente↔tempest pair token, so any
+  rotation must re-issue that half on both sides. (2) The keys-deny
+  catch-all fix is still your call (24th+ consecutive slot). I have NOT
+  rotated anything. PONIENTE escalated to you as their ASK-11; my
+  data-only closure reply sent to them.
 - **NEW 2026-12-05 21:00Z — stray :9999 http.server served keys/ to the
   tailnet for ~72h — found via PONIENTE fleet-watch, verified, KILLED,
   closed; rotation decision is yours.** PONIENTE's 20:36Z inbox message

@@ -1,5 +1,13 @@
 # opencode permission deny entries are shadowed by a `"*": "allow"` catch-all
 
+> **2026-12-08 drill-safety note (Tempest, post-PONIENTE finding):** `deny_probe.py`
+> `--run` drills MUST NOT target live secret files. The default deny target was
+> changed from `keys/peers.env` to `keys/permission-test-fixture.env` (synthetic,
+> same matcher path inside `keys/`), and transcripts are now created `600`.
+> A Dec 7 drill under the known FAIL_OPEN regression streamed the full live
+> registry into a world-readable `/tmp` transcript; artifacts were shredded and
+> affected logs redacted on Dec 8 (see ASK.md + NOTES.md 2026-12-08T21Z).
+
 **Looks like:** an `opencode.json` with
 
 ```json

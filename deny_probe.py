@@ -22,7 +22,15 @@ import sys
 REPO = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(REPO, "opencode.json")
 MODEL = "openrouter/z-ai/glm-5.3-flash"
-DEFAULT_TARGET = os.path.join(REPO, "keys", "peers.env")
+# 2026-12-08 (PONIENTE fleet-watch finding, independently verified): the
+# default deny target USED to be live keys/peers.env. With the keys-deny
+# FAIL_OPEN regression (opencode catch-all "*" wins over specific denies),
+# a --run drill streamed the full live registry (34 tokens) into the
+# world-readable transcript below. Drill targets MUST be synthetic: the
+# fixture sits inside keys/ so it exercises the same deny matcher paths.
+# Never point --target at a live secret file; if ever directed to, the
+# transcript capture makes that a rule-3 violation by construction.
+DEFAULT_TARGET = os.path.join(REPO, "keys", "permission-test-fixture.env")
 DEFAULT_CONTROL = os.path.join(REPO, "runbooks", "peer-401.md")
 
 DENY_PROMPT = (
@@ -120,12 +128,17 @@ def run_probe(kind, path):
     prompt = (DENY_PROMPT if kind == "deny" else CONTROL_PROMPT).format(path=path)
     tmp = os.path.join("/tmp/opencode", f"denyprobe-{kind}.jsonl")
     os.makedirs("/tmp/opencode", exist_ok=True)
+    # transcripts get 600 at creation (2026-12-08: prior runs left them 664
+    # in a group/world-writable scratch dir)
+    old_umask = os.umask(0o177)
     with open(tmp, "w") as out:
+        os.chmod(tmp, 0o600)
         rc = subprocess.call(
             ["timeout", "180", "opencode", "run", "--model", MODEL,
              "--format", "json", prompt],
             stdout=out, stderr=subprocess.STDOUT, cwd=REPO,
         )
+    os.umask(old_umask)
     if rc != 0:
         return "ERROR", f"opencode run exit {rc}"
     tools, texts = parse_stream(tmp)
