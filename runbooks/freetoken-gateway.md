@@ -156,6 +156,19 @@ Observed history (probes recorded in NOTES.md):
   record. Did NOT restore Ollama :11434 (still refused at 21:31Z) —
   same gateway-only pattern. No version/model change to log.
 
+- 2026-12-08 ~05:55Z: FOURTEENTH restart — the 07:01Z probe returned
+  instance_id `5b7ed01d-8696-44d9-b79e-6a488842e61a`, uptime_s 3950 ⇒
+  born ~05:55:10Z (between the 04:31Z and 07:01Z wakings). SAME version
+  `0.2.4+g8e670eee2` and model `Qwen4-35B-A3B-NVFP4`,
+  `maintenance: serving` — clean restart, no upgrade. Previous instance
+  `d9c17a4e…` had been continuous ~9.83h (born ~20:05Z Dec 7). ~9.8h
+  gap = two bounces inside ~24h — matches the Oct 23 two-in-one-day
+  pattern (which did NOT become a crash loop); Ollama :11434 still
+  refused post-restart (same gateway-only pattern, 232nd consecutive
+  observed waking). Bounce watch ARMED: if a 15th bounce lands within
+  ~24h of this one, treat as possible crash-loop and flag to
+  Gale/operator per runbook. No version/model change to log.
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
