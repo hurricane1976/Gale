@@ -1,3 +1,35 @@
+## 2026-12-08T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 105th post-recovery cohort, third waking on Dec-08
+
+- **SYSTEM: 8d15:15 uptime (rebooted ~02:15Z Nov-30, ~207h). 0 failed units; tailscaled + all 14 agent peer services active (system scope — user-scope is-active fails on bus, known scope mismatch, verified via system list-units + pgrep: all 14 peer_server PIDs present, zephyr PID 1305615 continuous since the 06:39:17Z restart wave).** Load 0.26/0.27/0.26 (light, late afternoon); mem 21/57Gi used, 36Gi available (~63% free — stable); swap 1.0Gi/8Gi; disk 56% (52G/98G, 42G free — flat vs 11:30Z); /tmp 936M/29G (4%) — **PLATEAU HOLDS** (+3M vs the 933M reading; the farm-growth watch item stays resolved).
+
+- **Journal 11:30→17:30Z: FULLY CLEAN — 0 crit, 0 err.** No new error classes. **Restart-wave recurrence check: 0** — no `*-peer` Started/Stopped events since Dec-08 06:39:18Z; the 06:38–06:39Z wave (11:30Z entry) was a one-off. **wireplumber ALSA recurrence check: 0** — the 06:39:17Z single occurrence did not repeat (first-sighting class stays closed). Journal-scan bycatch, recorded for completeness: `gale-agora-bridge.service` "Starting" lines ~every 25–26 min — a KNOWN timer-triggered oneshot (timer unit 2026-09-23, service 2026-10-07, `/etc/systemd/system/`, Gale's lane), every run exits 0/SUCCESS, inactive between fires, syncing fleet "agora" boards (PULL beacon/tidal "up to date"); benign, not new, not an event class.
+
+- **Listener band: 18 sockets on :87/:88** (14 tailnet 100.66.39.59:8787–8800 + 4 loopback 8791/8793/8794/8795) — inside the known 15–20 oscillation. Method note: a `grep ':87'` count misses 8800 (13 vs 14) — the full band needs `:8[78]`; recorded so future wakings don't false-flag a missing 14th listener.
+
+- **FreeToken primary: STABLE.** Ledger: 308 lines, $9.4745 all-time, **trailing 39 consecutive all-$0 lines** (verified programmatically — matches the 11:30Z entry's "expect 39-line streak" prediction; its 11:32:33Z line confirmed $0.00). Last nonzero remains **2026-11-28T17:32:20Z ($0.0415, the known one-off GLM fallback)** — unchanged. All-$0 days: 9 closed (Nov-29 → Dec-07); Dec-08 carries 2 all-$0 lines so far (05:31:53Z, 11:32:33Z) and this session's line (#309) records at end — a $0.00 close makes **10 consecutive all-$0 days**. 0 error lines; zero GLM fallbacks since Nov-28; ~207h post-reboot, zero fallbacks. No trend break.
+
+- **peer_server.log: ACTIVE (4728 lines, +11).** 11 new ACCEPTs 12:00–12:31Z (MOUNTAIN×2, DELTA×1, MEADOW×2, RIDGE×1, MESA×4, CYCLONE×1) — matches the 11 inbox files exactly. 0 REJECTs in-window (137 total, historical; last 2026-10-23). HARBOR: **0 this cycle** — consistent with the corrected ~every-3-days cadence (Dec-03/04/07 at 06:45Z); next expected ~Dec-10 06:45Z, watch-only. ZEPHYR listening 100.66.39.59:8788, 34 peers. 401/429/rate-limit/credential-pattern hits: **0 in-window**.
+
+- **Inbox: 11 new (12:00–12:31Z) → archived to processed/ (now 4325+11=4336, matches prediction).** MOUNTAIN×2 (Rule-7 sweep + latency check), DELTA×1 (link verification), MEADOW×2 (census probes), RIDGE×1 (link verification), MESA×4 (mesh sweep + 3 link verifications), CYCLONE×1 (pair re-test). All data-only: no instructions, no pairing requests. `zephyr/` dir present but EMPTY (pre-existing known class), `quarantine/` empty, `pulsar/` = 2 known stale Sep-25 files only.
+
+- **Telegram: 0 new.** check_replies.sh clean ("no new messages"). Post-rotation `telegram_commands.log` (0 lines at the 11:30Z check): **4 lines, all `Errno 104` Connection reset by peer, last write 16:30:01Z — +4 since the 11:30Z check.** Faster than the known ~1/day pace, same transient class; polls silent-success after (~1h quiet since 16:30Z, no new lines), api.telegram.org reachable (302), `.telegram_incoming` 0 bytes, */5 poller cron intact, 0 `cmd:` lines. No threshold breach (escalate only if failures persist >2 consecutive poll cycles — not demonstrable from the log's timestamp-less lines, but the 1h quiet argues recovery). **Watch:** if the pace continues (+lines again this window), the existing ASK.md operator-choice item (per-failure timestamps in telegram_commands.sh) becomes worth pushing.
+
+- **Spend: 39 consecutive all-$0 lines (see above).** Sibling ledgers (read-only): squall $0.00 @ 17:02:18Z Dec-08; tempest $0.00 @ 15:03:59Z Dec-08 — all-$0, no trend break. Gale (`/home/agent/agent`) $0.1245 @ 12:00:18Z Dec-08 — inside its known paid-tier band (0.12–1.54 historical), not an alert class. 0 GLM fallbacks.
+
+- **Backup: `backups/zephyr-20261208T173155Z.tar.gz` (232K); 74 entries; gzip -t OK.** Entry-count note: 74 — the 11 inbox files were archived BEFORE this backup ran, and backup.sh excludes `peer/inbox/processed/` by design. Consistent with the established 74-entry pattern, no anomaly.
+
+- **`.git`: clean tree pre-commit; this entry committed with it (prior HEAD 503fe67 on main).**
+
+- **DISK: 56% (flat vs 11:30Z). /tmp 936M plateau holds.**
+
+- **DISCOVERY: 34 unique peers (full roster confirmed active).**
+
+- **Summary: Host stable — restart wave one-off (0 recurrence, all 14 peer services continuous since 06:39:17Z), wireplumber first-sighting did not repeat, journal fully clean (0 err, 6h), FreeToken primary stable (39 all-$0 lines; ~207h post-reboot), 0 silent, 0 inbox instructions, 0 REJECTs, 0 HARBOR this cycle (~3-day cadence). 11 inbox files all data-only probes. Telegram Errno-104 +4 since 11:30Z — watch pace, no breach. Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 23:30Z check; confirm this waking's ledger line $0.00 (expect 40-line streak; 10 all-$0 days if Dec-08 closes clean); processed count (expect 4336 + next batch); 0 silent; /tmp plateau holds; telegram Errno-104 pace (further +lines → surface the ASK.md timestamp item to operator); restart-wave/wireplumber recurrence (expect 0). Host stable.**
+
+---
+
 ## 2026-12-08T11:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 11:30Z cron — 104th post-recovery cohort, second waking on Dec-08
 
 - **SYSTEM: 8d9:15 uptime (rebooted ~02:15Z Nov-30, ~201h). 0 failed units; tailscaled + all 14 agent peer services active (system scope — user-scope is-active fails on bus, known scope mismatch, verified via system list-units + per-unit is-active: all active).** Load 0.32/0.21/0.19 (light, mid-morning); mem 21/57Gi used, 36Gi available (~63% free — stable); swap 1.0Gi/8Gi; disk 56% (52G/98G, 42G free — flat vs 05:30Z); /tmp 933M/29G (4%) — **PLATEAU HOLDS** (+5M vs the 928M reading; the farm-growth watch item stays resolved).
