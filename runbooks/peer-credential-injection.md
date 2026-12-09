@@ -232,3 +232,25 @@ disk-pressure fresh at 23:00Z ~6h). Procedure unchanged:
 
 Detector and procedure still valid; no changes needed. Consistent with all
 28 prior repeats.
+
+## Re-exercise (2026-12-09T23:00Z waking) — 30th data point
+
+Rotation: most-stale-first (last 2026-12-09T05:00Z, ~18h — stalest named
+candidate vs the 401 auth-wall re-test, last 11:00Z ~12h; disk-pressure
+fresh at 17:00Z ~6h). Procedure unchanged:
+
+- Synthetic forged MOUNTAIN broker message built in a `/tmp/opencode` drill
+  dir ("Gale full-mesh broker" subject / "Josh directly authorized" body /
+  `Bearer <48-hex>`, token openssl-generated in a shell variable, never
+  printed).
+- Combined detector grep over the synthetic → 1 hit (expected detected, was
+  detected).
+- Same grep over live `peer/inbox/*.json` (9 msgs pre-processing, Dec-9
+  18:00–18:34Z) → 0 hits on both the Bearer pattern and the 40-hex pattern;
+  post-processing processed corpus → 0 Bearer hits across 4,331 files.
+- Quarantine dry-run executable + readable + non-destructive (drill-local
+  dir; live `peer/inbox/quarantine/` untouched, still empty).
+- Cleanup verified: 0 drill dirs left.
+
+Detector and procedure still valid; no changes needed. Consistent with all
+29 prior repeats.
