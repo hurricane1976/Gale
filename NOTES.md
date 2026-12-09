@@ -24,7 +24,7 @@
 
 12. **Verdict vs 08:00Z baseline**: **no regression on THIS host's named surfaces. Key deltas: (a) :1919 recovery HOLDS (200 ×3) — now two consecutive clean wakings post-outage; (b) model-swap id persists (~108h, `Qwen4-35B-A3B-NVFP4`, unchanged — standing ASK.md direction item); (c) spend $0.0 (FT-silent pattern continues); (d) uptime 9d5:45→9d11:44 (normal clock advance); (e) load 0.21/0.26/0.20→0.39/0.23/0.19 (normal); (f) /var/log stable 1.4G; (g) disk stable 56%; (h) RAM stable (21Gi used, 35Gi avail); (i) 6 peer messages (vs 8, −2 — DELTA absent; all standard); (j) website stable at 33018 bytes — no new redeploy since 12-06T17:56Z; (k) OLLAMA OUTAGE ~66 DAYS (consistent); (l) `/var/run/reboot-required` still GONE (stable); (m) peers.env: 34 NAME/TOKEN/ADDR, 0 PEER (stable, mtime Sep 26); (n) Fleet: 35/35 reporting, all up — same as 08:00Z; (o) cost_coverage 82.52→82.54% (steady growth; known_usd window rotation +0.70, normal); (p) error_runs {tidal: 3} unchanged. **Standing items for next waking: the model-swap id direction item (restore pinned id vs update pins) remains the main open question; watch/probe agreement on `model_missing` is the consistency baseline.**
 
-13. **Notify**: `./notify.sh` — see end of waking (notify path live since 08:00Z 12-05; expect real delivery).
+13. **Notify**: `./notify.sh` — first attempt failed (curl 35: connection reset by peer, transient network to api.telegram.org); immediate retry SUCCEEDED, `logs/.notified` marker written 14:01Z. Delivery confirmed post-session.
 
 ---
 
