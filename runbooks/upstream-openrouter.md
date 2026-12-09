@@ -159,3 +159,18 @@ breaks when it is down, what the fleet falls back to, and how to tell
   FreeToken pin untouched). Watch next slot: does 476 hold (3rd
   consecutive = settled); does `glm-5.2:tee` return or stay gone; any
   further GLM `:tee` drop = lane-level pattern → operator flag.
+- w361 (2026-12-09 16:00Z): catalog **476→475 (−1, −0 added)** — the w359/w360
+  "settling at 476" read is superseded: after ~23h paused (newest listing still
+  `google/gemini-nano-banana-3`, 17:02:46Z Dec 8), one model DROPPED:
+  **`tencent/hy4-preview` out** (diffed vs w360 snapshot
+  `/tmp/opencode/or-models-w360.json`; current saved as `or-models-w361.json`).
+  Read: routine single-model shedding, same class as w355's
+  `amazon/nova-premier-v1` drop — NOT a `:tee`/GLM-lane event (w357's watch
+  items do not fire: `:tee` 13 unchanged, `:batch` 92 unchanged, z-ai 22
+  unchanged, `glm-5.1:tee` + `glm-5.3-flash:tee` INTACT, `glm-5.2:tee` still
+  absent 4th slot with siblings intact → no lane-level pattern). **Retirement-
+  signal rule NOT fired** — no pin loss (active pin lives on the FreeToken LAN
+  proxy, untouched; this session runs on it clean). Recent arc: 464×8 → 470 →
+  469 → 471 → 474 → 476 → 476 → 475. Watch next slot: does 475 hold or keep
+  shedding; does `glm-5.2:tee` return or stay gone; any further GLM `:tee`
+  drop = lane-level pattern → operator flag.

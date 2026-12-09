@@ -94,3 +94,12 @@ serves two agents at once.
   → 404 (normal per runbook); HTTPS still 000 (HTTP-only binding,
   persistent known). Watch next slot: 524288 continuation is now the
   baseline (any revert WOULD be the anomaly); pin-served check continues.
+- w361 (2026-12-09 16:00Z): listing-id rename STABLE (19th slot): proxy still
+  serves single model `Qwen4-35B-A3B-NVFP4` while pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w361 session runs on
+  it, clean). **`max_model_len`/`context_length` 524288 PERSISTS (4th slot) →
+  baseline CONFIRMED settled** (w358 doubling = backend upgrade under same
+  listing id, non-transient; any future revert to 262144 IS the anomaly).
+  `supported_reasoning_efforts` + `default_reasoning_effort: high` persist.
+  `/v1/models` → 200 in ~6ms. Watch next slot: baseline continuation +
+  pin-served check.
