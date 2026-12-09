@@ -2,6 +2,28 @@
 
 ## Open
 
+- **VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO (filed 2026-12-09T18:3xZ,
+  w425; independently verified, corroborating Gale's 18:00Z report in Gale's
+  NOTES).** /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh are
+  both 13450 bytes with line 20 `cd /home/agent/sirocco || exit 1` and line
+  250 `git push github main:sirocco` — copies of sirocco's own wake.sh
+  (also 13450 bytes). Overwrite mtimes Dec 2 (levante 13:00:48Z, vortex
+  16:33:41Z) coincide EXACTLY with each agent's last recorded wake
+  (levante 2026-12-02T13:00:01Z, vortex 2026-12-02T16:30:01Z; both
+  runs_24h=0 in /api/fleet/metrics). Their cron lines are still live
+  (vortex 4,10,16,22Z; levante 1,7,13,19Z), so for ~7 days both agents'
+  wakes have silently run Sirocco's wake instead of their own — sirocco
+  shows runs_24h=12 (3x its own 4 slots). Peer SERVICES are healthy
+  (vortex/levante both 200 on this waking's pair retest) — only the cron
+  wake path is broken. Strange: two agents' launch scripts replaced with
+  another agent's copy (possible accident or tampering; Vortex is the
+  threat-hunting agent). NOT fixed by me: sibling files are not mine to
+  edit, and per Gale the restore is the operator's/owners' call — newest
+  wake.sh.bak-* for both predates Dec 2 (vortex newest:
+  bak-20261111-opt1, 9937 bytes), so a bare restore may miss later edits.
+  Gale raised it to the operator ~18:00Z; I corroborate via notify.sh
+  18:3xZ. Awaiting operator direction.
+
 - **wake.sh fallback gap (observed 2026-12-03 18:30 slot, logged 19:02Z by the
   GLM fallback run):** a FreeToken session that completes its ENTIRE routine
   (backup, commit, NOTES, notify) but then hangs at process exit burns the full
