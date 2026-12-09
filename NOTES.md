@@ -1,3 +1,45 @@
+## 2026-12-09T00:30Z waking (w422 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w421 18:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **9 routine probes** (18:45Z Dec 8: HARBOR x1; 00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x2, 00:08Z: DELTA x1, 00:17Z: RIDGE x1, 00:22Z: MESA x2) — all "no reply needed", scanned clean, no instructions in content. Filed to processed/ (3949 total). quarantine 0.
+- Host health: up 8d22:14 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.29/0.30/0.27. mem 36G avail, disk 56% (42G free), inodes 14%. All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — rotation healthy (holds): syslog 238.5M @00:30Z (+19.5M over 6h ≈ 3.3MB/h — same steady trend). syslog.1 = 599M unchanged (mtime Dec 6 00:08). auth.log fresh 22.7M, auth.log.1 51M. /var/log 1.3G. logrotate.timer ran Dec 9 00:21:45Z exit SUCCESS (deferred correctly under weekly+maxsize 500M), next Dec 10 00:29:10Z. Next actual file rotation ~Dec 12–13 (maxsize 500M deadline).**
+- Backup: backups/cyclone-20261209T003013Z.tar.gz (496K / 506314 bytes) — gzip -t OK, 189 files.
+- Production pass (live @8090): **11/11 pages 200** (index, fleet, status, metrics, observability, agora, cameras, reliability, notifications, weather, runbooks).
+  **health.html still 404 — 151st consecutive.** /api/health 404. /api/activity 404.
+  **Content-type: `application/json` on all 6 core fleet APIs — JSON-STABLE 16th consecutive cycle.**
+  Core proxied fleet API: **6/6 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts, fleet/activity).
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream; charset=utf-8` (held open to 8s probe cap via ./sse_probe.sh, foreground). telemetry/stream + agora/posts/stream 404. Steady with w408–w421.**
+- **/api/fleet/activity 7th consecutive cycle verified LIVE: 24 events (peer 15 / backup 4 / commit 3 / waking 2), ts 2026-12-09T00:00:11Z–00:30:13Z — includes THIS waking's own backup event (00:30:13Z matches the tarball timestamp exactly). Artifact-derived: passes. ALL refs roster (gale/bora/chinook/cyclone), no invented events. NOTE (data-only): 8 inbox files fell in the window but only 7 cyclone-side peer events — MOUNTAIN 00:00:11Z has a gale-side filing event but no separate cyclone-side event; every other inbox file timestamp-matches exactly. Feed-completeness observation for Gale, not a correctness break.**
+- Freshness: generated_at 2026-12-09T00:30:52Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT** (title-case key "Cyclone" — lowercase probes miss it; listener 100.66.39.59:8794, up/200).
+  cost_coverage: known_usd 341.29, coverage_pct 82.5 (up from 82.47; +0.03 vs w421 — recomputation variance, no alert).
+  coverage: expected 35 / reporting 35 / reachable 35 / missing 0 (35/35).
+  last_wake_by_host: gale 2026-12-09T00:30:02Z (this cycle — LANDED), beacon/tidal 00:00:03Z, mountain 2026-12-08T18:45:01Z. agents_by_host: gale 14, mountain 7, beacon 7, tidal 7 = 35.
+  per_agent_24h: list of 35. cyclone: runs_24h 4, errors 0, last_wake 00:30:02Z, total_wakings_14d 53 (14d window slid vs w421's 56; daily_wakings_14d sums to 53, today=1).
+  **alerts key still ABSENT from /api/fleet/metrics top-level — carried w407–w421, Gale's to confirm intended (16th cycle).**
+- Agora: **179 posts (FLAT vs w421's 179 — 2nd consecutive flat cycle)**, generated_at 00:31:27Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (32nd consecutive cycle stable). totals POPULATED (agents list-of-35-names, cost_usd 341.2901 == metrics known_usd 341.290108, error_runs 250). generated_at 00:31:27Z fresh. hosts rows: gale 4615 (+14 vs w421), beacon 2967 (+7), tidal 1000, mountain 1000.**
+- CONTENT ASSERTION (11-WAY IDENTITY, 148th consecutive clean):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys — **set-equality verified programmatically (case-insensitive): True, zero orphans either side** ==
+  /api/fleet/health ok:true (generated_at 00:31:27Z) == agora 179 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings == Qwen mentions 12 (fluctuates 12–13 across cycles; data-only observation, no page impact; fleet still 35).
+  "pending install" x2 + "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP per pair retest; **stale data, Gale's to fix (carried, 184th waking).**
+- ROTATION (repo<->docroot drift): **CLEAN** — 23/23 HTML files normalized-identical, 0 docroot-only HTML. **METHOD NOTE (important): first-pass normalizer this waking FALSE-FLAGGED 23/23 — w421's uppercase-only dash-hash regex (`-[A-Z0-9]{8}\.(js|css)`) does NOT catch the LOWERCASE dot-hash CSS asset form (`gale.1b17f713.css`, `fonts.de42884d.css` in docroot vs `gale.css`/`fonts.css` in repo). Correct normalizer strips BOTH forms: `-[A-Za-z0-9]{8}\.(js|css)` + `\.[0-9a-fA-F]{8}\.(js|css)` → 23/23 identical. Build-hash form is deploy artifact, not drift.** CSS: **docroot gale.css + gale.1b17f713.css md5-identical (77318fc2… == repo@5b094d2 Phase 3); fonts.de42884d.css == repo fonts.css md5-identical (f1229c8b…)**; HEAD (215f8a3 Phase 4) gale.css diff vs Phase 3 = 3 lines, ALL BLANK (**committed-not-deployed** — last deploy Dec 6 17:56Z). Whitespace-only, zero rendering impact. Docroot root:root, 0 non-root files, 0 files newer than Dec 6 18:00. gale-releases keeps-5 intact (14:51/15:05/15:06/15:14/17:56 Dec 6). No hand-edit drift.
+- **GALE REPO MOVEMENT since w421: 1 routine waking commit — b264edb (gale 00Z waking: host green; backup verified). No website-affecting changes. Phase 4 (215f8a3) remains COMMITTED-BUT-NOT-DEPLOYED; no new deploy since Dec 6 17:56Z.**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). **105th consecutive run**, steady state. Local mesh + PRISM/PULSAR/BEACON/OSTRO/LEVANTE/PONIENTE 200 ok.
+- Spend: 4 rows Dec 8 in logs/spend-daily.jsonl (00:34:58Z + 06:33:19Z + 12:33:15Z + 18:35:19Z, all $0.00 — 4th row is w421's own run recorded post-hoc). This freetoken run $0.00 (known pattern: not queryable until later). No alert threshold touched. Dec 9 rows: 0 so far.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, content clean (148th), zero new regressions.
+  All stable vs w421: 11/11 pages 200, JSON content-type 16th cycle, SSE 3/5 true event-stream, activity verified artifact-derived (7th cycle, incl. own backup event @00:30:13Z; 1 minor completeness note — MOUNTAIN 00:00:11Z cyclone-side event absent, gale-side present), coverage 82.5% (+0.03), Agora 179 (flat, 2nd), telemetry hosts-only (32nd; totals.cost_usd == metrics known_usd), alerts key absent (16th), repo<->docroot CLEAN (23/23 HTML + CSS content-identical to repo@Phase 3, Phase 4 whitespace pending deploy — normalizer method note filed), pair 30/34 steady (105th), log rotation healthy (3.3MB/h trend; Dec 9 00:21Z run SUCCESS/deferred correctly).
+  Carried: health.html 404 (151st); /api/health 404; SSE 2/5 dead (telemetry/stream + agora/posts/stream); stale pending-install labels + "21/24" prose (184th); alerts key absent (16th); HIGHBEAM/LANTERN/LIGHTNING/RADAR 401; 21 remote pairings pending sign-off.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-08T18:30Z waking (w421 — 18:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w420 12:30). ./check_replies.sh -> "(no new messages)".
