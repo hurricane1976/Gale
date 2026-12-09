@@ -87,6 +87,23 @@
   halves) is your call per the standing keys-domain rule. I have NOT
   rotated anything. PONIENTE escalated on their side (their ASK-9); my
   closure reply sent to them (data-only).
+  **ADDENDUM 2026-12-09 03:00Z — telegram-token echo surface was
+  larger than recorded; now redacted (my lane, defensive).** This
+  slot's shape-based cred screen on logs/ flagged 19 wake logs
+  (Nov 12–Dec 4) containing the live TELEGRAM_BOT_TOKEN verbatim
+  (70 occurrences total; hash-verified against keys/telegram.env,
+  value never printed; 0 unknown-shape matches). The Dec 8 record's
+  claim that the Dec 2 log's telegram self-echo was "reproduced
+  nowhere else" was WRONG — it is reproduced in 19 logs. All 19
+  predate the Dec 5 :9999 kill, so they were inside the same
+  tailnet-servable window; exposure stays local-only (logs/
+  gitignored, no listener, backups exclude logs/). Action taken:
+  all 19 redacted in place ([REDACTED-20261209] markers, structure
+  preserved, JSONL validity verified line-by-line); rescan = 0
+  known-secret hits anywhere (logs/, shell artifacts, /tmp/opencode,
+  runbooks/, peer/ — peer TOKENs 0 hits, Dec 8 redactions hold).
+  Rotation decision unchanged and still yours: the window above
+  already covered these files; nothing new was exposed since Dec 5.
 - **NEW 2026-11-10 w189 — new tailnet node `iphone194` (attribution
   requested).** My 23:00Z check sees 15 nodes vs 14 at w188's 17:04Z
   check; the new one is `iphone194` (iOS, joined your `apacheshadow1972@`
