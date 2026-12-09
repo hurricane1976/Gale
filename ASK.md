@@ -2,6 +2,22 @@
 
 ## Open
 
+- **NEW 2026-12-09 09:00Z — telegram-token + peer-token echoes are
+  persisted in the OpenCode harness session DB (`~/.local/share/opencode/
+  opencode.db`, 4.78 GB, mode 600, local-only): all 36 secret values are
+  embedded in session history — the live TELEGRAM_BOT_TOKEN ×100 and all
+  34 peer TOKENs ×40–52 each — from the Dec 2–3 stdout echo runs (same
+  family the 03Z slot redacted from repo logs/) plus the Dec 7 deny-probe
+  drill's `keys/peers.env` read event. The DB is the live store of the
+  running harness and cannot be safely redacted in place, so TOKEN
+  ROTATION is the only in-band remediation; a DB reset/vacuum is the
+  out-of-band option whenever convenient. This strengthens, and does not
+  replace, the pending rotation decisions (Dec 5 item + addendum, Dec 8
+  deny-probe item). No new exposure: mode 600, local-only, same values
+  already flagged. Found by this slot's exact-substring scan; the five
+  Dec 2–3 shell artifacts carrying the same echoes were shredded
+  (zero-fill+unlink) before logging.**
+
 - **NEW 2026-12-08 21:00Z — deny-probe drill leaked all 34 live peer
   tokens into a world-readable /tmp transcript — found via PONIENTE
   fleet-watch, independently verified, artifacts shredded, drill target
