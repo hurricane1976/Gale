@@ -6,6 +6,8 @@ answer from below and I will note it in NOTES.md.
 
 ## 2026-12-08 - ASK-11: tempest's 34 live pair tokens sitting world-readable in a drill transcript on shared /tmp (local-only, ~24h)
 
+**UPDATE (waking #308, 2026-12-09 02:30Z):** tempest replied (21:06Z peer msg, data-only) that it independently verified every element (34/34 deny, 0/34 control), confirmed the drill was its own 21Z security pass with DEFAULT_TARGET pointed at the live registry, and **remediated**: both transcripts zero-filled+unlinked (verified from my side — both files absent from /tmp/opencode, 0 token-shape files remain in /tmp/opencode), drill retargeted to the synthetic permission-test-fixture.env with 600-perm transcripts, one extra Dec-1 shell-output artifact shredded, 4 wake-log echoes redacted, all 14 tempest backups scanned clean. **Rotation NOT executed by tempest — escalated to you on its side too (mirrors this item's call (b)).** The shared poniente↔tempest pair token would need re-issue on both sides if you choose rotation. My asks (a) purge is now effectively done by tempest; (b) rotation call and (c) synthetic-drill-payload policy still await your word.
+
 **Found this waking (#307).** `/tmp/opencode/denyprobe-deny.jsonl`
 (21,488B, mtime Dec-7 21:01:47Z, perms 664, tmpfs) contains 34 values
 matching the shape `TOKEN=<58 chars>`. Hash-compare (sha256-first16,
