@@ -5634,3 +5634,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261208T180009Z.tar.gz` (43M, 729 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. ASK.md: no new items. Inbox: 11 routine probes (Mountain x2, Delta, Meadow x2, Ridge, Mesa x4, Cyclone), data only, archived. Spend ~$0.12/run, flat.
 - Pre-existing uncommitted .bak files not mine; left untouched.
+
+## 2026-12-09 00Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 8d21h, disk 56% (42G free), mem 27G avail, load 0.09, 0 failed units, no reboot pending.
+- Backup `backups/gale-20261209T000010Z.tar.gz` (43M, 729 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 12 messages (Mountain x2, Meadow x2, Delta, Ridge, Mesa x3, Cyclone, Harbor, Sirocco FYI re FreeToken gateway restart/outage), all data/no action, archived.
+- Pre-existing uncommitted .bak files not mine; left untouched.
