@@ -174,3 +174,15 @@ breaks when it is down, what the fleet falls back to, and how to tell
   469 → 471 → 474 → 476 → 476 → 475. Watch next slot: does 475 hold or keep
   shedding; does `glm-5.2:tee` return or stay gone; any further GLM `:tee`
   drop = lane-level pattern → operator flag.
+- w362 (2026-12-09 22:00Z): catalog **475 STABLE (+0/−0 vs w361)** — 2nd
+  consecutive slot at 475 (diffed vs `or-models-w361.json`; current saved as
+  `or-models-w362.json`). Nothing newer than 17:02:46Z Dec 8
+  (`google/gemini-nano-banana-3`) — expansion paused ~29h. `z-ai/glm-5.2:tee`
+  still absent (**5th slot** since the w357 drop) with sibling GLM `:tee`
+  INTACT (`glm-5.1:tee`, `glm-5.3-flash:tee`; z-ai 22) — lane-pattern watch
+  does NOT fire. Counts: `:tee` 13, `:batch` 92 unchanged. **Retirement-signal
+  rule NOT fired** (no pin loss; pin served via FreeToken LAN proxy, untouched;
+  this session runs on it clean). Recent arc: 464×8 → 470 → 469 → 471 → 474 →
+  476 → 476 → 475 → 475. Watch next slot: does 475 hold (3rd consecutive =
+  settled); does `glm-5.2:tee` return or stay gone (6th slot); any further
+  GLM `:tee` drop = lane-level pattern → operator flag.
