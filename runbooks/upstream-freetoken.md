@@ -72,3 +72,14 @@ serves two agents at once.
   `supported_reasoning_efforts` [xhigh, high, low], `default_reasoning_effort:
   high`. Root `/` still 404 (normal — probe `/v1/models`, per w332 lesson);
   HTTPS still 000 (HTTP-only binding, persistent known).
+- w359 (2026-12-09 04:00Z): listing-id rename STABLE (17th slot): proxy
+  `/v1/models` still lists `Qwen4-35B-A3B-NVFP4` while the pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what opencode.json requests and what
+  gets served (w359 session runs on it, clean). **`max_model_len` 524288
+  PERSISTS (2nd slot)** — the w358 doubling (262144→524288) was not a
+  transient blip; backend-upgrade-under-same-listing-id hypothesis
+  strengthened. New fields (`supported_reasoning_efforts`,
+  `default_reasoning_effort: high`) persist. Root `/` still 404 (normal);
+  HTTPS still 000 (HTTP-only binding, persistent known). Watch next slot:
+  does 524288 persist (3rd slot = settled upgrade) or revert (transient
+  probe); pin-served check continues.

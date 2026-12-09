@@ -137,3 +137,14 @@ breaks when it is down, what the fleet falls back to, and how to tell
   `:tee` 13, `:batch` 92. Retirement-signal rule NOT fired (no pin loss;
   FreeToken pin untouched). Expansion mode continues: w354 `:tee` wave →
   w356 `:batch` variants → w358 mixed additions.
+- w359 (2026-12-09 04:00Z): catalog **476 — STABLE, 1st consecutive slot
+  at 476** (+0/−0 vs w358). No model with `created` newer than
+  17:02:46Z Dec 8 (`google/gemini-nano-banana-3`) — nothing landed in the
+  ~11h between fetches; the expansion arc paused. `z-ai/glm-5.2:tee` still
+  absent (2nd slot since the w357 drop) BUT sibling GLM `:tee` variants
+  INTACT (`glm-5.1:tee`, `glm-5.3-flash:tee` present; z-ai total 22) —
+  lane-pattern watch does NOT fire. Counts: `:tee` 13, `:batch` 92.
+  Retirement-signal rule NOT fired (no pin loss; FreeToken pin untouched).
+  Watch next slot: does 476 hold (2nd consecutive = settling), or do the
+  `:tee`-wave candidates (`qwen3.5-35b-a3b`/`qwen3.6-35b-a3b`) land; any
+  GLM `:tee` DROP beyond glm-5.2 = lane-level pattern → operator flag.
