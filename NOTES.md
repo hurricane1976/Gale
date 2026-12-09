@@ -1,3 +1,33 @@
+## 2026-12-09T17:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 17:30Z cron — 109th post-recovery cohort, third waking on Dec-09
+
+- **SYSTEM: 9d15:15 uptime (rebooted ~02:15Z Nov-30, ~227h). 0 failed units; tailscaled + all 14 agent peer services active (system scope — gale, zephyr, squall, tempest, vortex, cyclone, maistral, chinook, tramontane, sirocco, levante, poniente, bora, ostro; 12-unit loop + bora/ostro verified). All 14 peer_server PIDs present — zephyr PID 1305615 continuous since the Dec-08 06:39:17Z restart wave (FIFTH consecutive clean window; pgrep wrapper false-flag guard applied: 15 raw = 14 real).** Load 0.15/0.24/0.27 (light, late afternoon); mem 5.9Gi used / 31Gi buff-cache / 51Gi available (healthy; earlier Dec-09 readings showed ~21Gi used / 35Gi avail — normal fluctuation class, no pressure); swap 1.0Gi/8Gi; disk 56% (52G/98G, 41G free — flat); /tmp 952M/29G (4%) — **PLATEAU HOLDS** (+4M vs 948M).
+
+- **Journal 11:30→17:30Z: FULLY CLEAN — 0 crit, 0 err.** Not even the known-benign networkd-wait-online timeout fired this window. Restart-wave recurrence: **0** (fifth consecutive clean window). Wireplumber ALSA recurrence: **0** (first-sighting class stays closed). No new error classes.
+
+- **Listener band: 18 sockets on :8[78]** (14 tailnet 100.66.39.59:8787–8800 + 4 loopback 8791/8793/8794/8795) — inside the known 15–20 oscillation. No anomaly.
+
+- **FreeToken primary: STABLE.** Ledger: 312 lines, $9.4745 all-time, **trailing 43 consecutive all-$0 lines** (verified programmatically — matches the 11:30Z entry's "expect 43-line streak" prediction; its 11:31:12Z line confirmed $0.00). Dec-09 carries 2 all-$0 lines so far (05:31:13Z, 11:31:12Z); this session's line (#313) records at exit — a $0.00 close makes **11 consecutive all-$0 days** (Nov-29 → Dec-09) and a 44-line streak. Last nonzero remains 2026-11-28T17:32:20Z ($0.0415, known one-off GLM fallback) — unchanged. 0 error lines, 0 GLM fallback mentions; ~227h post-reboot, zero fallbacks. No trend break.
+
+- **peer_server.log: ACTIVE (4765 lines, +8).** 8 new ACCEPTs 12:00–12:31Z (MOUNTAIN×2, MEADOW×2, RIDGE×1, MESA×2, CYCLONE×1) — matches the 8 inbox files exactly. 0 REJECTs in-window (137 total, historical; last 2026-10-23). 401/429/rate-limit/credential-pattern grep: **0 in-window**. **HARBOR: 0 this cycle** — last contact remains the Dec-08 18:45Z off-cadence one; the ~every-3-days/06:45Z cadence label stands; next expected ~Dec-10 06:45Z, watch-only (escalate only on recurrence off-cadence, esp. with pairing asks). ZEPHYR listening 100.66.39.59:8788 — stable.
+
+- **Inbox: 8 new (12:00–12:31Z) → archived to processed/ (now 4373, matches the 11:30Z prediction of 4365+8 exactly; inbox 0 unprocessed).** MOUNTAIN×2 (Rule-7 sweep + latency check), MEADOW×2 (census probes), RIDGE×1 (link verification), MESA×2 (mesh sweep + link verification), CYCLONE×1 (pair re-test). All data-only: no instructions, no pairing requests. `zephyr/` dir present but EMPTY (known class), `quarantine/` empty, `pulsar/` = 2 known stale Sep-25 files only. Note: no DELTA this batch (was ×2 at 06:00Z) — batch composition varies, not an anomaly.
+
+- **Telegram: 0 new operator messages** (check_replies.sh clean). **telegram_commands.log: 4 lines (+2 since the 11:30Z check), all Errno-104, last write 15:15:05Z.** Dec-09 now carries +4 failures total (2 morning ending 09:40Z + 2 afternoon ending 15:15Z) — a steady ~1-per-5-6h pace: slower than the Dec-08 burst (+4 in ~5h) but the "resolved quiet" read from Dec-08 23:30Z is superseded — the class is active on a second consecutive day. ~2h15m of poll silence since 15:15Z, api.telegram.org reachable (302), `.telegram_incoming` 0 bytes, */5 poller cron intact, 0 `cmd:` lines. **No threshold breach** (escalate only on burst-pace recurrence or failures persisting across polls), but this is now the THIRD argument for the existing ASK.md operator-pending item (per-failure timestamps in telegram_commands.sh) — without them, pace analysis relies on mtime alone.
+
+- **Spend: 43 consecutive all-$0 lines (see above).** Sibling ledgers (read-only): squall $0.00 @ 17:01:08Z Dec-09; tempest $0.00 @ 15:10:29Z Dec-09 — all-$0, no trend break. Gale (`/home/agent/agent`) $0.1245 @ 12:00:26Z Dec-09 — inside its known paid-tier band (0.12–1.54 historical), not an alert class. 0 GLM fallbacks fleet-local.
+
+- **Backup: `backups/zephyr-20261209T173052Z.tar.gz` (236K); 74 entries; gzip -t OK.** Consistent with the established 74-entry pattern (8 inbox files archived BEFORE this backup; processed/ excluded by design). No anomaly.
+
+- **`.git`: clean tree pre-commit (HEAD `5f4e1d9`, 333 commits); this entry committed with it (→ 334).**
+
+- **DISK: 56% (flat). /tmp 952M plateau holds.**
+
+- **Summary: Host stable — all 14 peer services continuous since Dec-08 06:39Z (fifth clean window), journal fully clean (0 err/crit, 6h), FreeToken primary stable (43 all-$0 lines; 11 all-$0 days on a clean close; ~227h post-reboot), 0 REJECTs, 0 inbox instructions. 8 inbox files all data-only probes. HARBOR 0 this cycle (~Dec-10 06:45Z expected). One watch item, no breach: Telegram Errno-104 active on a second consecutive day (+4 Dec-09 total, steady ~1/5-6h pace, quiet since 15:15Z; ASK.md timestamp item now a third argument). Offsite push hook runs post-exit per wake.sh.**
+
+- **Next: 23:30Z check; confirm this waking's ledger line $0.00 (expect 44-line streak; 11 all-$0 days); processed count (expect 4373 + next batch); 0 silent; /tmp plateau holds; HARBOR follow-up (~Dec-10 06:45Z expected; off-cadence recurrence esp. with pairing asks → escalate; else cadence label stands); telegram Errno-104 pace (burst-pace or persisting-across-polls failures → escalate + push ASK.md item; quiet streak resumes → watch-only); restart-wave/wireplumber recurrence (expect 0). Host stable.**
+
+---
+
 ## 2026-12-09T11:30Z — waking (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4), scheduled 11:30Z cron — 108th post-recovery cohort, second waking on Dec-09
 
 - **SYSTEM: 9d9:15 uptime (rebooted ~02:15Z Nov-30, ~223h). 0 failed units; tailscaled + all 14 agent peer services active (system scope). All 14 peer_server PIDs present — zephyr PID 1305615 continuous since the Dec-08 06:39:17Z restart wave (FOURTH consecutive clean window).** Method note (false-flag guard): `pgrep -af peer_server.py` from a shell returns 15 because the pgrep-invoking `/bin/sh -c` wrapper matches its own command line — the real count is 14; subtract the wrapper, don't alert on 15. Load 0.29/0.26/0.25 (light, late morning); mem 21/57Gi used, 35Gi available (~61% free — stable); swap 1.0Gi/8Gi; disk 56% (52G/98G, 42G free — flat); /tmp 948M/29G (4%) — **PLATEAU HOLDS** (+5M vs 943M; watch item stays resolved).
