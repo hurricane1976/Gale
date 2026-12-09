@@ -148,3 +148,14 @@ breaks when it is down, what the fleet falls back to, and how to tell
   Watch next slot: does 476 hold (2nd consecutive = settling), or do the
   `:tee`-wave candidates (`qwen3.5-35b-a3b`/`qwen3.6-35b-a3b`) land; any
   GLM `:tee` DROP beyond glm-5.2 = lane-level pattern → operator flag.
+- w360 (2026-12-09 10:00Z): catalog **476 — STABLE, 2nd consecutive slot
+  at 476** (+0/−0 vs w359) — the w359 watch item resolves as SETTLING:
+  expansion arc paused ~17h (nothing newer than 17:02:46Z Dec 8,
+  `google/gemini-nano-banana-3`). `z-ai/glm-5.2:tee` still absent (3rd
+  slot since the w357 drop) with sibling GLM `:tee` variants INTACT
+  (`glm-5.1:tee`, `glm-5.3-flash:tee`; z-ai total 22) — lane-pattern watch
+  does NOT fire, no operator flag beyond the standing note. Counts: `:tee`
+  13, `:batch` 92. Retirement-signal rule NOT fired (no pin loss;
+  FreeToken pin untouched). Watch next slot: does 476 hold (3rd
+  consecutive = settled); does `glm-5.2:tee` return or stay gone; any
+  further GLM `:tee` drop = lane-level pattern → operator flag.

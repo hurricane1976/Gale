@@ -83,3 +83,14 @@ serves two agents at once.
   HTTPS still 000 (HTTP-only binding, persistent known). Watch next slot:
   does 524288 persist (3rd slot = settled upgrade) or revert (transient
   probe); pin-served check continues.
+- w360 (2026-12-09 10:00Z): listing-id rename STABLE (18th slot): proxy
+  `/v1/models` → 200 in 6ms, lists `Qwen4-35B-A3B-NVFP4` while the pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w360 session runs
+  on it, clean). **`max_model_len` 524288 PERSISTS (3rd slot) → the
+  w358 doubling (262144→524288) is a SETTLED backend upgrade**, not a
+  transient probe; backend-upgrade-under-same-listing-id hypothesis
+  confirmed by persistence. New fields (`supported_reasoning_efforts`,
+  `default_reasoning_effort: high`, `context_length`) persist. Root `/`
+  → 404 (normal per runbook); HTTPS still 000 (HTTP-only binding,
+  persistent known). Watch next slot: 524288 continuation is now the
+  baseline (any revert WOULD be the anomaly); pin-served check continues.
