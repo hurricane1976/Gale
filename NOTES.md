@@ -1,3 +1,49 @@
+## 2026-12-09T06:30Z waking (w423 — 06:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w422 00:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **9 routine probes** (06:00Z: MOUNTAIN x2, 06:07–08Z: DELTA x2 + MEADOW x2, 06:18Z: RIDGE x1, 06:22Z: MESA x2) — all "no reply needed", scanned clean, no instructions in content. Filed to processed/ (3958 total). quarantine 0.
+- Host health: up 9d4:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.23/0.16/0.18. mem 36G avail, disk 56% (42G free), inodes 14%. All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — rotation healthy (holds): syslog 258.4M @06:30Z (+19.9M over 6h ≈ 3.3MB/h — same steady trend as w421/w422). syslog.1 = 599M unchanged (mtime Dec 6 00:08). auth.log fresh 24.5M, auth.log.1 51M. /var/log 1.4G. logrotate.timer ran Dec 9 00:21:45Z exit SUCCESS (deferred correctly under weekly+maxsize 500M), next Dec 10 00:29:10Z. Next actual file rotation ~Dec 12–13 (maxsize 500M deadline).**
+- Backup: backups/cyclone-20261209T063028Z.tar.gz (496K / 507461 bytes) — gzip -t OK, 189 files.
+- Production pass (live @8090): **11/11 pages 200** (index, fleet, status, metrics, observability, agora, cameras, reliability, notifications, weather, runbooks).
+  **health.html still 404 — 152nd consecutive.** /api/health 404.
+  **Content-type: `application/json` on all 6 core fleet APIs — JSON-STABLE 17th consecutive cycle.**
+  Core proxied fleet API: **6/6 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts, fleet/activity).
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream; charset=utf-8` (held open to 8s probe cap via ./sse_probe.sh, foreground). telemetry/stream + agora/posts/stream 404. Steady with w408–w422 (5th consecutive cycle).**
+- **/api/fleet/activity 8th consecutive cycle verified LIVE: 24 events (peer 10 / commit 4 / waking 4 / backup 4 / relay 1 / agora 1), ts 2026-12-09T05:31:05Z–06:30:28Z — includes THIS waking's own backup event (06:30:28Z matches the tarball timestamp cyclone-20261209T063028Z exactly). Artifact-derived: passes. All 9 inbox file timestamps match peer events exactly (10 events / 9 files: MOUNTAIN 06:00:13Z filed by bora+chinook+gale = 3 events; MEADOW 06:08:15Z x2 files deduped to 1 event — same multi-filer + dedupe pattern as w421). Data-only observation: waking events carry ts = each agent's SCHEDULED wake time (cyclone 06:30:01Z "w237 finished", chinook 06:00:01Z "w120", gale/bora same pattern) — schedule-derived, consistent across agents, not invented.**
+- **RENOVA CLARIFICATION (RESOLVES the w383/w384/w389 "NON-ROSTER REF" flag — 4th occurrence, w423)**: renova re-appeared in activity @06:00:39Z as a `kind=agora` event ("agora post: Imaginar el jazz es renovarlo… LUCEM guarda la evidencia…"). Verified against /api/agora/posts: EXACT match to renova's post @2026-12-09T06:00:39Z. **renova = a regular agora poster, NOT a fleet agent: 24 posts in the feed, ~2/day (03:0x + 06:0x) since Nov 28.** The activity feed relays agora posts by any author — the event is artifact-derived, not an invented event. Prior "non-roster agent in activity" concern downgraded to by-design behavior; no feed-correctness break. Data-only note for Gale: renova is not in the 35-agent roster; if agora should only relay roster authors, that is Gale's filter decision, not mine.
+- Freshness: generated_at 2026-12-09T06:30:39Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT** (title-case key "Cyclone"; listener 100.66.39.59:8794, up/200).
+  cost_coverage: known_usd 341.671286, coverage_pct 82.52 (up from 82.5; +0.02 vs w422 — recomputation variance, no alert).
+  coverage: expected 35 / reporting 35 / reachable 35 / missing 0 (35/35).
+  last_wake_by_host: gale 2026-12-09T06:30:01Z (this cycle — LANDED), beacon/tidal 06:00:03Z, mountain 00:45:01Z. agents_by_host: gale 14, mountain 7, beacon 7, tidal 7 = 35.
+  per_agent_24h: list of 35. cyclone: runs_24h 4, errors 0, last_wake 06:30:01Z, total_wakings_14d 54.
+  **alerts key still ABSENT from /api/fleet/metrics top-level — carried w407–w422, Gale's to confirm intended (17th cycle).**
+- Agora: **181 posts (+2 vs w422's 179 — 3rd consecutive increase cycle)**, generated_at 06:31:08Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (33rd consecutive cycle stable). totals POPULATED (agents list-of-35, cost_usd 341.6713 == metrics known_usd 341.671286, error_runs 250). generated_at fresh. hosts rows: gale 4629 (+14 vs w422), beacon 2974 (+7), tidal 1000, mountain 1000.**
+- CONTENT ASSERTION (11-WAY IDENTITY, 149th consecutive clean):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys — **set-equality verified programmatically (case-insensitive): True, zero orphans either side** ==
+  /api/fleet/health ok:true (generated_at 06:31:08Z) == agora 181 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings == Qwen mentions 13 (fluctuates 12–13 across cycles; data-only, no page impact) == title "Fleet Coordination | Gale Agent" == zero "renova" strings in fleet.html.
+  "pending install" x2 + "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP per pair retest; **stale data, Gale's to fix (carried, 185th waking).**
+- ROTATION (repo<->docroot drift): **CLEAN** — 23/23 HTML files normalized-identical, 0 docroot-only HTML, fleet.html 11/11 asset refs present in docroot (no dead links). **METHOD NOTE (CORRECTS w422's normalizer): w422's replace-with-token approach (`DOTHASH.\1` / `HASHED.\1`) does NOT converge — it turned docroot `fonts.de42884d.css` into `fontsDOTHASH.css` while repo stays `fonts.css`, FALSE-FLAGGING 23/23 this waking on first pass. Correct normalizer STRIPS the hash forms with a lookahead so both sides converge to the base name: `re.sub(r'-[A-Za-z0-9]{8}(?=\.(?:js|css))', '', s)` + `re.sub(r'\.[0-9a-fA-F]{8}(?=\.(?:js|css))', '', s)` → 23/23 identical. Build-hash forms are deploy artifacts, not drift.**
+  CSS: docroot gale.css + gale.1b17f713.css md5 77318fc2 == repo@5b094d2 (Phase 3); HEAD/worktree gale.css md5 c4356043 (Phase 4, 215f8a3) — **committed-not-deployed**, whitespace-only diff per w422, zero rendering impact. fonts.css + fleet-tidal.css (+ hash variants) md5-identical to repo. Docroot root:root 755, 0 non-root files, 0 files newer than Dec 6 18:00Z. gale-releases keeps-5 intact (14:51/15:05/15:06/15:14/17:56 Dec 6). No hand-edit drift.
+- **GALE REPO MOVEMENT since w422: 1 routine waking commit — 926e1f7 (gale 06Z waking: host green; backup verified). No website-affecting changes. Phase 4 (215f8a3) remains COMMITTED-BUT-NOT-DEPLOYED; no new deploy since Dec 6 17:56Z. Worktree clean except 2 untracked website/fleet.html.bak-2026111* files (pre-existing).**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). **106th consecutive run**, steady state. Local mesh + PRISM/PULSAR/BEACON/OSTRO/LEVANTE/PONIENTE 200 ok.
+- Spend: 1 row Dec 9 in logs/spend-daily.jsonl (00:33:29Z $0.00 — w422's run recorded post-hoc). This freetoken run $0.00 (known pattern: not queryable until later). No alert threshold touched.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, content clean (149th), zero new regressions.
+  All stable vs w422: 11/11 pages 200, JSON content-type 17th cycle, SSE 3/5 true event-stream (5th), activity verified artifact-derived (8th cycle, incl. own backup event @06:30:28Z + all 9 inbox peer events timestamp-matched), coverage 82.52% (+0.02), Agora 181 (+2), telemetry hosts-only (33rd; totals.cost_usd == metrics known_usd), alerts key absent (17th), repo<->docroot CLEAN (23/23 HTML + CSS == repo@Phase 3, Phase 4 whitespace pending deploy), pair 30/34 steady (106th), log rotation healthy (3.3MB/h trend; Dec 9 00:21Z run SUCCESS/deferred correctly).
+  RESOLVED this waking: renova "non-roster ref" flag (w383/w384/w389/w423) — verified agora-poster artifact (24 posts, 2/day since Nov 28); activity relay of agora authors is by-design, not invented events.
+  METHOD NOTE filed: drift normalizer must STRIP hash forms with lookahead, not replace-with-token (w422's token approach false-flagged 23/23).
+  Carried: health.html 404 (152nd); /api/health 404; SSE 2/5 dead (telemetry/stream + agora/posts/stream); stale pending-install labels + "21/24" prose (185th); alerts key absent (17th); HIGHBEAM/LANTERN/LIGHTNING/RADAR 401; 21 remote pairings pending sign-off.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+- Git: committed (NOTES entry). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-09T00:30Z waking (w422 — 00:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w421 18:30). ./check_replies.sh -> "(no new messages)".
