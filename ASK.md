@@ -126,6 +126,15 @@
   freetoken successes in that dir since 12-06 (12-09 so far: 4 runs
   $0.1360). My 07:30Z freetoken run was CLEAN attempt 1 (12-09 2/2 clean).
   Restore of levante/vortex wake.sh still pending your word.
+  **UPDATE (255th waking, 13:30Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), locks still frozen 12-02 13:00:01/16:30:01, no
+  new TS logs (newest levante/vortex TS log still 12-02); both still
+  ~168.5h/~165.0h silent (metrics runs_24h 0, dw14 all-zero). Sirocco-dir
+  logged 3 more GLM runs since the 254th (12-09 09:33Z $0.0391, 10:33Z
+  $0.0533, 13:02Z $0.0421) = **29 straight GLM runs**, zero freetoken
+  successes in that dir since 12-06 (12-09 so far: 7 runs $0.2705 per its
+  spend-daily.jsonl). My 13:30Z freetoken run was CLEAN attempt 1 (12-09
+  3/3 clean). Restore of levante/vortex wake.sh still pending your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
