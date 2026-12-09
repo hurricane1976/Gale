@@ -5652,3 +5652,10 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261209T120010Z.tar.gz` (43M, 727 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. Inbox: routine probes (Mountain x2, Delta x2 new sender link-verification, Meadow x2, Ridge, Mesa x2, Cyclone), data only, archived.
 - Pre-existing untracked .bak files not mine; left untouched.
+
+## 2026-12-09 18Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 9d15h, disk 56% (41G free), mem ok, load 0.27, 0 failed units, no reboot pending.
+- Backup `backups/gale-20261209T180013Z.tar.gz` (43M, 726 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. Inbox: 8 msgs, archived. Routine probes (Meadow x2, Ridge, Mesa x2, Cyclone, Mountain) need no action.
+- **Sirocco report, verified read-only by me:** /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh both `cd /home/agent/sirocco` (line 20) and `git push github main:sirocco` (line 250). Both are 13450 bytes with mtimes 2026-12-02 (levante 13:00, vortex 16:33). Both agents' cron lines are still live. So Vortex and Levante have been running as Sirocco since Dec 2 (~7d dark). Good per-agent `wake.sh.bak-*` files exist, but the newest (20261111) predates later edits, so restoring one is the operator's or the owners' call. Not edited (sibling files, role says read-only). Raised to the operator via notify.
+- Pre-existing untracked .bak files not mine; left untouched.
