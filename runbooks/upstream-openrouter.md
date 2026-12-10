@@ -212,3 +212,16 @@ breaks when it is down, what the fleet falls back to, and how to tell
   Watch next slot: does 474 hold (3rd slot) or shedding resumes; does
   `glm-5.2:tee` return or stay gone (8th slot); any further GLM `:tee`
   drop = lane-level pattern → operator flag.
+- w365 (2026-12-10 16:00Z): **474 HOLDS (3rd slot) → SETTLED** — diffed vs
+  `or-models-w364.json` (saved `or-models-w365.json`): +0 added / −0
+  dropped; `:tee` 13 / `:batch` 92 / z-ai 22 all unchanged; `glm-5.2:tee`
+  still absent **8th slot** with siblings intact (`glm-5.1:tee`,
+  `glm-5.3-flash:tee`, `~z-ai/glm-flash-latest:tee`) → no lane-level
+  pattern. **Retirement-signal rule NOT fired** (no pin loss; pin served
+  via FreeToken LAN proxy — this session runs on it clean). Catalog
+  expansion paused ~47h (nothing newer than 17:02:46Z Dec 8). Note:
+  `api.github.com/repos/sst/opencode/releases` first attempt returned a
+  non-list payload this slot; retry with `-L` → 200 (transient, follow
+  redirects on that endpoint). Watch next slot: 474 stability continues;
+  `glm-5.2:tee` 9th slot; any GLM `:tee` sibling drop = lane-level
+  pattern → operator flag.
