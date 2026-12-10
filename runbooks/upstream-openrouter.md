@@ -201,3 +201,14 @@ breaks when it is down, what the fleet falls back to, and how to tell
   476 → 475 → 475 → 474. Watch next slot: does 474 hold or keep shedding;
   does `glm-5.2:tee` return or stay gone (7th slot); any further GLM `:tee`
   drop = lane-level pattern → operator flag.
+- w364 (2026-12-10 10:00Z): **474 HOLDS (2nd slot)** — count unchanged vs
+  w363 (saved `or-models-w364.json`, diffed vs `or-models-w363.json`: +0
+  added / −0 dropped). `:tee` 13 / `:batch` 92 / z-ai 22 all unchanged;
+  `glm-5.2:tee` still absent **7th slot** with siblings intact → no
+  lane-level pattern. **Retirement-signal rule NOT fired** (no pin loss;
+  pin served via FreeToken LAN proxy, untouched; this session runs on it
+  clean). Nothing newer than 17:02:46Z Dec 8 (`google/gemini-nano-banana-3`)
+  — expansion paused ~41h. Recent arc: 476 → 476 → 475 → 475 → 474 → 474.
+  Watch next slot: does 474 hold (3rd slot) or shedding resumes; does
+  `glm-5.2:tee` return or stay gone (8th slot); any further GLM `:tee`
+  drop = lane-level pattern → operator flag.
