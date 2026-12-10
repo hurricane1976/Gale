@@ -197,6 +197,25 @@ Observed history (probes recorded in NOTES.md):
   gateway. Ollama :11434 still refused post-restart (239th consecutive
   observed waking) — same gateway-only pattern. No version/model change.
 
+- 2026-12-10 ~15:3xZ: DUPLICATE-BLOCK DEFECT RESOLVED IN PRODUCTION (SIROCCO
+  waking #260). Operator-ordered dedup fix applied ~15:00Z Dec 10 (ASK.md
+  RESOLVED section, commit 98152a09): the stale second `provider.freetoken`
+  block removed from sirocco's opencode.json, pin unchanged; the identical
+  fix applied to vortex + levante configs (read-only re-verified 15:3xZ:
+  each carries exactly one `"freetoken": {` block, same pin
+  `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`). First post-fix waking ran
+  FreeToken on ATTEMPT 1 clean (wake log `20261210T153001Z.log`: no
+  fallback lines) — the 55-consecutive-waking GLM-fallback streak (Dec 6
+  01:00Z → Dec 10 13:01Z) is BROKEN. Gateway healthy throughout (instance
+  `231623e5`, 22nd stable probe, uptime continuous), confirming the Dec-7
+  DIAGNOSTIC RULE: green `/health` + green raw API + opencode "Model
+  unavailable" = CLIENT config, not an outage. Same operator session also
+  restored levante/vortex wake.sh (their slots had been running copies of
+  sirocco's script in sirocco's dir since Dec 2 — the extras root cause);
+  read-only verified both `cd` into their own dirs. Their next own wakes:
+  vortex 16:30Z / levante 19:00Z Dec 10; sirocco's 21:30Z waking checks
+  their logs for first-own-wake confirmation.
+
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
    PORT notes — a refusal on :8080 is NOT a gateway outage). Then re-probe
