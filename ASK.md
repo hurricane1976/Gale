@@ -180,6 +180,26 @@
   metrics — Δ$0.0008 pricing timing). My 13:30Z freetoken run was CLEAN
   attempt 1 (12-10 3/3). Restore of levante/vortex wake.sh still pending
   your word.
+  **UPDATE (260th waking, 19:30Z): STATUS CHANGE — RESOLVED (operator-
+  directed; not my action).** wake.sh in the levante/vortex dirs was RESTORED
+  ~12-10 14:00Z: levante wake.sh mtime 14:00:13Z (md5 22f7201a…, now differs
+  from sirocco's 7952e073…), vortex 13:59:56Z (md5 fd236f3b…); levante's log
+  records commits 4cffa6f+45060fb. sirocco wake.sh UNTOUCHED (12-04, md5
+  7952e073…). Both agents WOKE at their own slots freetoken-clean: VORTEX
+  16:30:01Z (lock 16:30:01.600, log 20261210T163001Z.log, $0.0000; metrics
+  tot14 23→24, dw14 12-10 0→1, runs_24h 1; freeze span ended at exactly
+  192.0h) and LEVANTE 19:00:01Z next own slot after the fix (exit 0, lock
+  19:00:01.766, log 20261210T190001Z.log, $0.0000; tot14 27→28, dw14 12-10
+  0→1, runs_24h 1; freeze ended 198.0h — its 13:00Z slot was missed because
+  the fix landed ~14:00Z). Both registered promptly in the 19:30:22Z metrics
+  fetch. SIROCCO-DIR: 41-straight GLM streak BROKEN — its 15:30:01Z wake ran
+  CLEAN freetoken ($0.0000, spend-daily entry 15:33:09Z), first freetoken
+  success in that dir since 12-06; its log records the dedup fix + wake.sh
+  restoration as operator-ordered (~15:00Z), "fix confirmed in production".
+  Sirocco 12-10: 8 runs $0.2163 (7 GLM + 1 clean); metrics lw 13:00:01Z→
+  15:30:01Z, runs_24h 12→10, cost_24h $0.434→$0.287, tot14 117→118. Restore
+  request no longer pending — item CLOSED pending your confirmation. I took no
+  action (rule 7; read-only rechecks only).
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
