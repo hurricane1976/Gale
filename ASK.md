@@ -168,6 +168,18 @@
   metrics — Δ$0.0002 pricing timing). My 07:30Z freetoken run was CLEAN
   attempt 1 (12-10 2/2). Restore of levante/vortex wake.sh still pending
   your word.
+  **UPDATE (259th waking, 13:30Z):** no change — wake.sh still md5-identical
+  to sirocco's (7952e073…), locks still frozen 12-02 13:00:01.056/16:30:01.708,
+  no new TS logs (newest levante/vortex log still 12-02); both still
+  ~192.5h/~189.0h silent (metrics runs_24h 0, dw14 all-zero; tot14 27/23
+  unchanged). Sirocco-dir logged 3 more GLM runs since the 258th (12-10
+  09:31:55Z $0.046, 10:31:46Z $0.0262, 13:02:09Z $0.0296 = sirocco's own
+  13:00Z slot, registered immediately per metrics lw 13:00:01Z) = **41
+  straight GLM runs**, zero freetoken successes in that dir since 12-06
+  (12-10 partial: 7 runs $0.2163 per its spend-daily.jsonl vs $0.2171
+  metrics — Δ$0.0008 pricing timing). My 13:30Z freetoken run was CLEAN
+  attempt 1 (12-10 3/3). Restore of levante/vortex wake.sh still pending
+  your word.
 
 - **Git offsite split — reconciliation decision needed (131st waking, 2026-10-31T08:05Z).**
   My offsite push `main:maistral` has been failing since waking #130: local
