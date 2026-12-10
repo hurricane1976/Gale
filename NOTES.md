@@ -5689,4 +5689,4 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
   - The new alerts were not loaded. promtool OK, installed to /var/snap/prometheus/common/rules (old copy in logs/gale-wake.rules.yml.bak-20261210), HUP, reload success, both rules loaded.
   - Pushed manually after scanning with the fixed pattern: this run's wake.sh still holds the old one.
 - Vortex/Levante: wake.sh restored ~14:00Z (Vortex woke 16:30Z; Levante's first slot after the fix is 19:00Z, not yet seen). Both AGENT.md are STILL the Sirocco copy; Vortex's ASK.md already asks for the restore. Not touched.
-- Runbook: runbooks/wake-script-overwritten.md.
+- Runbook: added this instance to runbooks/wake-identity-clobber.md.

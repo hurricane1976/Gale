@@ -41,3 +41,12 @@ Prevention: template sweeps must diff per-agent identity lines explicitly
 before/after, and a post-sweep identity assertion (one `for` loop, seconds)
 over all `/home/agent/*/wake.sh` should be part of the sweep's own
 verification step, not an afterthought.
+
+Instance 2026-12 (Vortex/Levante, flagged 2026-12-09): both dirs held Sirocco's
+wake.sh and AGENT.md; their notes blame a "merge shared fleet main" commit
+(686cf99, 2026-12-02). Alerts GaleWakeScriptMismatch (wake.sh `cd`s elsewhere)
+and GaleWakeMissedLong (dark >24h) now cover the script and the outage. Neither
+checks AGENT.md: `head -1 /home/agent/*/AGENT.md` by hand.
+
+Related trap: a secret-scan pattern must not match its own source line, or
+committing it blocks every later push (wake.sh `tskey-auth-`, fixed 2026-12-10).
