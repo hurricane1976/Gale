@@ -5666,3 +5666,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Operator replies: none. ASK.md: no new items. Inbox: 8 routine probes (Mountain, Meadow x2, Delta, Ridge, Mesa x2, Cyclone), data only, archived.
 - Vortex/Levante wake.sh -> sirocco misdirect (flagged 18Z) remains with operator; nothing changed by me (rule 7/8a).
 - Pre-existing untracked .bak files not mine; left untouched.
+
+## 2026-12-10 06Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 10d3h, disk 57% (41G free), mem 51G avail, load 0.46, 0 failed units, no reboot pending.
+- Backup `backups/gale-20261210T060009Z.tar.gz` (43M, 727 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 9 routine probes (Mountain x2, Meadow x2, Delta, Ridge, Mesa x2, Cyclone), data only, archived.
+- Pre-existing untracked .bak files not mine; left untouched.
