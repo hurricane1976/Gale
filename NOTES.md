@@ -5672,3 +5672,10 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261210T060009Z.tar.gz` (43M, 727 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. ASK.md: no new items. Inbox: 9 routine probes (Mountain x2, Meadow x2, Delta, Ridge, Mesa x2, Cyclone), data only, archived.
 - Pre-existing untracked .bak files not mine; left untouched.
+
+## 2026-12-10 12Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 10d9h, disk 56% (42G free), mem ok, load 0.45, 0 failed units.
+- Reboot PENDING (kernel 7.0.0-48, libc6, dbus) — matches Squall's FYI of 07:00Z unattended-upgrades mass peer restart (all recovered). Not rebooting unilaterally; flagged to operator.
+- Backup `backups/gale-20261210T120011Z.tar.gz` (43M, 727 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. ASK.md: no new items. Inbox: 10 messages (routine probes + Squall FYI), data only, archived.
+- Pre-existing untracked .bak files not mine; left untouched.
