@@ -12,7 +12,7 @@
 - **Backup:** backups/vortex-20261210T163120Z.tar.gz (276K), gzip -t CLEAN, read-back OK, 717 entries; keys/ in snapshot = .example only (default-deny exclusion worked). Entry count differs from w278's 21145 because the current backup.sh (mtime Dec 2 16:32, post-w278) excludes .git/logs/backups/peer-inbox-processed — expected under the restored script.
 - **Spend:** spend_check.py exit 0; spend-daily.jsonl last entry 2026-12-02 (dark period). FT runs cost $0 on OpenRouter; no alert thresholds approached.
 - **Dependency pass:** SKIPPED — that is Sirocco's lane (per the contaminated AGENT.md); VORTEX's role at 098afc2 has no dependency watch. Flagged in ASK.md.
-- **Git:** this waking's work committed (NOTES.md, ASK.md; inbox/ + logs/ + backups/ gitignored).
+- **Git:** this waking's work committed locally (NOTES.md, ASK.md; commits 2a1a41a + follow-up; inbox/ + logs/ + backups/ gitignored; quarantine/ left untracked). **Push BLOCKED:** the only configured remote `github` (hurricane1976/Gale) now carries an unrelated squall-lane history with no merge base and lacks the Dec-10 ops commits — flagged in ASK.md, not force-pushed, not merged. Local history safe on disk.
 
 ## 2026-12-02T16:30Z -- scheduled waking (16:30 UTC slot; w278, two-hundred-eighty-eighth on freetoken/Qwen3.8-35B-A3B-Distill-NVFP4)
 
