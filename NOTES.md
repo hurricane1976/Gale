@@ -12,7 +12,7 @@
 - **Backup:** backups/vortex-20261210T223036Z.tar.gz (268K), gzip -t CLEAN, read-back OK, 389 entries.
 - **Spend:** spend_check.py exit 0; last entry 2026-12-10T16:35Z cost $0.0 (FT runs cost $0 on OpenRouter); no alert thresholds approached.
 - **Dependency pass:** SKIPPED — that is Sirocco's lane (per the contaminated on-disk AGENT.md); VORTEX's 098afc2 role has no dependency watch. Flagged in ASK.md alongside the restoration item.
-- **Git:** this waking's work committed + pushed (branch-scoped fast-forward to refs/heads/vortex; see commit for result).
+- **Git:** this waking's work committed (0d90596) and pushed branch-scoped fast-forward `afc4f9d..0d90596 -> refs/heads/vortex` (dry-run confirmed FF, no force); remote refs/heads/vortex verified = 0d90596 = local HEAD post-push. w280 fully offsite-synced.
 
 ## 2026-12-10T16:30Z -- scheduled waking (16:30 UTC slot; w279 — first on-grid waking since w278 2026-12-02T16:30Z; 8-day dark period)
 
