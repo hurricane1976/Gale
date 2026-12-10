@@ -12,7 +12,10 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p backups
 NAME="$(basename "$(pwd)")"
 OUT="backups/${NAME}-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+# 2026-12-10: connect_to_levante.sh embeds every paired peer's token (rule-3
+# credential file outside keys/); excluded from snapshots like keys/* is.
 tar --exclude=./.git --exclude=./logs --exclude=./backups --exclude=./peer/inbox/processed \
+    --exclude=./connect_to_levante.sh \
     $(cd keys 2>/dev/null && ls | grep -v '\.example$' | sed 's|^|--exclude=./keys/|') \
     -czf "$OUT" -C . .
 tar -tzf "$OUT" >/dev/null   # read-back check

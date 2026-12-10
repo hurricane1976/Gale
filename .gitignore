@@ -21,3 +21,5 @@ systemd/levante-peer.service
 print_my_block.sh
 print_pairing_blocks.sh
 pair_all_remaining.sh
+# rule-3: embeds every paired peer's token -- never commit, never snapshot
+connect_to_levante.sh
