@@ -13,8 +13,18 @@ a spike, and is what gets flagged to the operator.
 
 Every waking, tail -2 of each sibling's `logs/spend-daily.jsonl`
 (paths: gale=/home/agent/agent, plus /home/agent/{squall,tempest,vortex,cyclone,maistral,sirocco,bora}).
-Free-tier agents (vortex/cyclone/maistral, sirocco/bora) should print $0.0 —
-any nonzero line there is itself a signal.
+Runtime reality check (verified 2026-12-10 #315 via logs/*.meta.json + wake
+commits — the Sep-era free-tier list below is OBSOLETE): freetoken lanes
+(poniente, vortex, levante; the 12-agent grid per AGENT.md) print $0.00 —
+any nonzero line there is a GLM-fallback or misconfig signal. agent + bora
+run runtime=claude model=sonnet: real nonzero cost is EXPECTED (~$0.13
+baseline/waking); only trend breaks matter. sirocco's pre-Dec-10 off-grid
+cross-fire entries (sibling crons running sirocco's wake.sh, GLM-billed
+$0.02-0.05) ended with the 14:04Z vortex/levante wake.sh restoration —
+post-restore entries $0.00. Data point: 2026-12-10 18Z double spike
+(agent $0.3948 ≈ 2.9x trailing median, bora $0.2939 ≈ 2.3x; both single
+spikes, exit 0, is_error=false — under the 3x flag threshold, logged as
+watch items only).
 
 ## Thresholds (flag to operator via notify.sh)
 
