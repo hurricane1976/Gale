@@ -66,3 +66,39 @@ the 2.0G→202M drop confirms the loop was the drift driver. Lesson stands:
 `systemctl --failed` never showed this unit ("activating (auto-restart)"
 never settles to failed) — sweep `journalctl -p err` / unit restart
 counters, not just --failed.
+
+## Observation — mass restart of all 14 local peer units + pg14-main, 2026-12-10T07:00:16Z
+
+Not a loop — a one-shot attributed event, recorded here because this
+runbook owns "services restarting when nobody asked":
+
+- During the 06:58:30Z–07:01:38Z Dec-10 unattended-upgrades run (~80
+  packages incl. libc6, dbus, sudo-rs, tar, rsyslog, sssd, cups,
+  php8.5-*, linux-generic), systemd[1] logged Stopping→Started for every
+  local `*-peer.service` unit and restarted `postgresql@14-main`, all
+  within ~1.5s at 07:00:16Z. New PIDs for all 14 peer servers (host did
+  NOT reboot — boot-#14 lineage, up since Nov-30 02:15Z).
+- Caller attribution: no journal line names the requester, and the peer
+  units don't journal at all. needrestart is installed with its apt hook
+  (`/etc/apt/apt.conf.d/99needrestart`) and its restart.d/dbus.service
+  trigger appears in the unattended-upgrades dpkg log — the likely actor
+  for libc6-linked services, but UNCONFIRMED (needrestart's
+  noninteractive restart policy not verified; conf mode is default 'i').
+  The 07:00:14Z sudo lines in the same journal window are Gale-website
+  read-only probes (`cat /etc/sudoers.d/99-agent`, `ss -tlnp`,
+  `ufw status`, PWD=/home/agent/agent/website) — unrelated to the
+  restarts.
+- Impact: seconds-long delivery gap for local-mesh POSTs; the file-based
+  inbox lost nothing (no message gaps attributable to the window). All 14
+  peer /health endpoints 200 at the 11:00Z Dec-10 waking (8791/tramontane
+  probed for the first time — the old "minus 8791" exclusion was
+  over-caution: its tailnet listener coexists with Gale's firewalla_control.py
+  on loopback-only 127.0.0.1:8791). squall-peer active, Main PID 500094,
+  Invocation changed; pg14-main active, new ExecMainStart lineage
+  07:00:16Z, NRestarts 0, Result=success.
+- Lesson: an upgrade run can bounce the entire local mesh simultaneously.
+  Unplanned but passed — this doubles as an unplanned full-mesh restart
+  drill with a clean recovery. If a future waking sees peer units
+  restarting OUTSIDE an upgrade window, that IS the loop class this
+  runbook covers — check unit restart counters and `journalctl -p err`
+  first, not just `systemctl --failed`.

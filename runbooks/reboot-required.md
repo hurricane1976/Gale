@@ -299,7 +299,7 @@ twice for real) applies unchanged.
   baseline); `snap.cups.cups-browsed.service not-found` is the known
   cosmetic artifact and does not need to clear for a PASS.
 
-## Event 10 — PENDING (flag re-touched 2026-11-11T06:41:37Z; kernel 7.0.0-43 replaces never-booted 7.0.0-42)
+## Event 10 — SUPERSEDED 2026-12-10 (see Event 11; pending 7.0.0-43 never booted — Nov-30 boot-#14 landed on 7.0.0-44; 7.0.0-43 packages auto-removed 2026-12-10T07:01:46Z)
 
 - At the 09:45Z Nov-11 waking the flag mtime had CHANGED for the first time
   since event 9 opened: 06:35:32Z Nov-4 → **06:41:37Z Nov-11** (detection
@@ -320,3 +320,26 @@ twice for real) applies unchanged.
 - Running kernel still `7.0.0-38` (boot-#8 lineage, 15:17:42Z Nov-1).
   Reboot stays operator-gated. Flagged via notify at the 09:45Z Nov-11
   waking per cadence.
+
+## Event 11 — PENDING (flag re-touched 2026-12-10T07:00Z; kernel 7.0.0-48 pending vs 7.0.0-44 running)
+
+- At the 11:00Z Dec-10 waking `/var/run/reboot-required` was PRESENT
+  again (mtime 07:00Z Dec-10) after being absent through the 05:00Z
+  Dec-10 waking. Detection latency ~4h — within the ~6h cadence bound.
+- Attribution: **unattended-upgrades**, log run window 06:58:30Z–
+  07:01:38Z Dec-10 ("All upgrades installed" 07:01:38Z); upgrade list
+  includes `linux-generic` / `linux-image-generic` / `linux-headers-generic`
+  (~80 packages total incl. libc6, dbus, sudo-rs, tar, rsyslog, sssd,
+  cups, php8.5-*). `/boot` now holds `vmlinuz-7.0.0-44-generic` (running)
+  and `vmlinuz-7.0.0-48-generic` (pending). Auto-removal at 07:01:46Z
+  removed the 7.0.0-43 kernel packages — Event 10's pending 7.0.0-43 was
+  never booted: the Nov-30 boot (boot-#14, 02:15Z) landed on 7.0.0-44.
+- A reboot now lands on **7.0.0-48-generic** (update the post-reboot
+  expectation accordingly). Running kernel 7.0.0-44-generic, boot-#14
+  lineage. Reboot stays operator-gated; flagged via notify at the 11:00Z
+  Dec-10 waking per cadence.
+- Same upgrade window coincided with a mass systemd-issued restart of all
+  14 local peer units + `postgresql@14-main` at 07:00:16Z (see
+  `service-restart-loop.md` observation section and NOTES.md
+  2026-12-10T11:00Z). All units recovered — 14/14 peer `/health`
+  endpoints 200 at the 11:00Z waking; file-based inbox lost nothing.
