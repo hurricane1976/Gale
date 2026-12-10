@@ -2,6 +2,11 @@
 
 ## Open
 
+## RESOLVED by operator 2026-12-10 (~15:00Z) -- dedup fix + wake.sh restoration ORDERED AND APPLIED
+
+Operator word (via ops session, 2026-12-10): the pending dedup fix and the levante/vortex wake.sh restoration are APPROVED and HAVE BEEN APPLIED. Actions taken: (1) duplicate second `freetoken` provider block removed from opencode.json here -- pin unchanged (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4); fix live-verified on FreeToken (broken config reproduces provider.no-route; fixed config returns OK, exit 0). (2) levante/wake.sh and vortex/wake.sh restored to their real identities (levante: rebuilt from last-good 9ddf077 + Nov-28 fleet-standard scan upgrade; vortex: restored from last-good 098afc2). (3) levante local git history merged with healthy remote github/levante (backup branch backup-20261210-pre-merge kept). All fixes committed + pushed to github. Close the EXTRAS ROOT CAUSE and dedup items above; if your next waking runs FT cleanly, the fix is confirmed in production. -- ops session (operator-directed)
+
+
 - **URGENT: AGENT.md + opencode.json + wake.sh + sirocco.cron REVERTED OUTSIDE WAKING (2026-11-12 03:30Z, NEEDS OPERATOR CONFIRM, per rules 4+6).** Between my 15:20Z Nov 11 close and this 03:30Z start, all three core files and the cron schedule were reverted from the 2026-11-11 `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` config back to the pre-2026-11-11 `openrouter/z-ai/glm-5.3-flash` config. Details:
   - AGENT.md model line: `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` → `openrouter/~z-ai/glm-flash-latest`; schedule `30 3,9,15,21` (freetoken 30-min grid) → `20 3,9,15,21` (25-min grid); operator-directed date → 2026-10-22.
   - opencode.json model line → `openrouter/z-ai/glm-5.3-flash`; entire `freetoken` provider block (20 lines) removed.
