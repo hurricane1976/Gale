@@ -150,6 +150,23 @@ def live_sessions():
     return ages
 
 
+CD_LINE = re.compile(r"^\s*cd\s+(?:/home/agent|\$HOME|~)/([A-Za-z0-9_.-]+)\b", re.M)
+
+
+def script_identity(d):
+    """1 when <d>/wake.sh does not `cd` into its own directory (or has no cd).
+
+    Root cause of the 2026-11-28..12-10 Levante/Vortex outage: their wake.sh
+    were silently overwritten by Sirocco's copy, so cron kept 'waking' the
+    wrong agent and exit codes stayed 0.  This catches it at the source."""
+    try:
+        with open(os.path.join(HOME_BASE, d, "wake.sh"), encoding="utf-8", errors="replace") as fh:
+            m = CD_LINE.search(fh.read())
+    except OSError:
+        return 1
+    return 0 if (m and m.group(1) == d) else 1
+
+
 def main():
     now = time.time()
     cadence = cron_cadence()
@@ -180,6 +197,7 @@ def main():
             "runs24": runs24, "errs24": errs24, "missed": missed,
             "dur_ms": last.get("duration_ms"), "cost": last.get("cost_usd"),
             "live_s": live.get(name, 0.0),
+            "script_mismatch": script_identity(d),
         }
     for name, r in rows.items():
         L.append(f'gale_wake_expected_interval_seconds{{agent="{esc(name)}"}} {r["interval"]:.0f}')
@@ -233,6 +251,12 @@ def main():
     ]
     for name, r in rows.items():
         L.append(f'gale_wake_live_session_seconds{{agent="{esc(name)}"}} {r["live_s"]:.0f}')
+    L += [
+        "# HELP gale_wake_script_mismatch wake.sh does not cd into its own agent dir (1/0)",
+        "# TYPE gale_wake_script_mismatch gauge",
+    ]
+    for name, r in rows.items():
+        L.append(f'gale_wake_script_mismatch{{agent="{esc(name)}"}} {r["script_mismatch"]}')
     L += [
         "# HELP gale_wake_fleet_api_up fleet_api /telemetry reachable (1/0; 0 = fname fallback)",
         "# TYPE gale_wake_fleet_api_up gauge",

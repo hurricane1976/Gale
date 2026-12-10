@@ -197,9 +197,23 @@ fi
 # Pushes HEAD (whatever branch is checked out), not a hardcoded local
 # branch -- a stale hardcoded ref is how main silently went stale in the
 # first place.
-PUSH_OUT="$(timeout 60 git push github HEAD:gale 2>&1)"
-if [ $? -eq 0 ]; then
-    echo "wake.sh: pushed to github -- $(echo "$PUSH_OUT" | tail -n1)" >>"$LOG_FILE"
-else
-    echo "wake.sh: github push failed: $(echo "$PUSH_OUT" | tail -n2 | tr '\n' ' ')" >>"$LOG_FILE"
+# 2026-12-10: pre-push secret scan (fleet convention; Gale was the one agent
+# without it). Scans the unpushed diff for credential-shaped strings; on a hit
+# the push is SKIPPED (fail-closed) and the operator is alerted.
+SECRET_PAT='AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-|gh[pousr]_[A-Za-z0-9]{36,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|tskey-auth-[A-Za-z0-9]|sk-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._~-]{30,}'
+SKIP_PUSH=""
+UNPUSHED="$(git diff github/gale...HEAD 2>/dev/null)"
+if [ -n "$UNPUSHED" ] && echo "$UNPUSHED" | grep -Eq "$SECRET_PAT"; then
+    HIT="$(echo "$UNPUSHED" | grep -Eo "$SECRET_PAT" | head -3 | cut -c1-12 | tr '\n' ' ')"
+    SKIP_PUSH=1
+    echo "wake.sh: PRE-PUSH SECRET SCAN HIT (prefixes: $HIT) -- github push SKIPPED" >>"$LOG_FILE"
+    ./notify.sh "wake.sh: pre-push secret scan HIT (prefixes: $HIT); offsite push SKIPPED this waking. Check git diff github/gale...HEAD before any manual push." >>"$LOG_FILE" 2>&1
+fi
+if [ -z "$SKIP_PUSH" ]; then
+    PUSH_OUT="$(timeout 60 git push github HEAD:gale 2>&1)"
+    if [ $? -eq 0 ]; then
+        echo "wake.sh: pushed to github -- $(echo "$PUSH_OUT" | tail -n1)" >>"$LOG_FILE"
+    else
+        echo "wake.sh: github push failed: $(echo "$PUSH_OUT" | tail -n2 | tr '\n' ' ')" >>"$LOG_FILE"
+    fi
 fi

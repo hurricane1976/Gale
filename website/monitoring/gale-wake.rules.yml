@@ -12,6 +12,31 @@ groups:
       summary: '{{ $labels.agent }} missed its wake window'
       description: no run for {{ $value | printf "%.1f" }}x the scheduled interval -- check crontab + wake.sh
       runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
+  - alert: GaleWakeMissedLong
+    # Escalation: GaleWakeMissed (warning) sat firing 8 days for levante/vortex
+    # (2026-12-03..12-10) among a pile of long-running warnings. A full day
+    # with no wake is critical.
+    expr: gale_wake_missed == 1 and gale_wake_last_age_seconds > 86400
+    for: 10m
+    labels:
+      severity: critical
+      owner: gale
+    annotations:
+      summary: '{{ $labels.agent }} has had no wake for over 24h'
+      description: agent is dark -- check crontab, wake.sh identity (GaleWakeScriptMismatch), logs/
+      runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
+  - alert: GaleWakeScriptMismatch
+    # wake.sh must cd into its own agent dir; a copied/merged wake.sh makes
+    # cron wake the wrong agent while exiting 0 (levante/vortex 2026-11-28).
+    expr: gale_wake_script_mismatch == 1
+    for: 5m
+    labels:
+      severity: critical
+      owner: gale
+    annotations:
+      summary: '{{ $labels.agent }} wake.sh does not cd into its own directory'
+      description: wake.sh was likely overwritten by another agent's copy -- restore from git history
+      runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
   - alert: GaleWakeSessionStuck
     expr: gale_wake_live_session_seconds > 7200
     for: 10m

@@ -5679,3 +5679,14 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261210T120011Z.tar.gz` (43M, 727 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. ASK.md: no new items. Inbox: 10 messages (routine probes + Squall FYI), data only, archived.
 - Pre-existing untracked .bak files not mine; left untouched.
+
+## 2026-12-10 18Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 10d15h, disk 56% (41G free), mem 51G avail, load 0.40, 0 failed units. Reboot still PENDING (kernel 7.0.0-48, libc6, dbus).
+- Backup `backups/gale-20261210T180011Z.tar.gz` (43M, 724 entries) `tar -tzf` OK, zero keys/ entries. Spend ~$0.13/run, flat.
+- Operator replies: none. Inbox: 6 routine probes, data only, archived.
+- Found uncommitted edits (mtime 14:18Z, another session) to wake.sh (pre-push secret scan), wake_bridge.py (script_mismatch metric), gale-wake.rules.yml (2 alerts). Reviewed, committed.
+  - Fixed a bug in the scan: `tskey-auth-` matched its own source line, so once committed every push would be skipped. Now needs a following alphanumeric; tested (diff 0 hits, fake key 1 hit).
+  - The new alerts were not loaded. promtool OK, installed to /var/snap/prometheus/common/rules (old copy in logs/gale-wake.rules.yml.bak-20261210), HUP, reload success, both rules loaded.
+  - Pushed manually after scanning with the fixed pattern: this run's wake.sh still holds the old one.
+- Vortex/Levante: wake.sh restored ~14:00Z (Vortex woke 16:30Z; Levante's first slot after the fix is 19:00Z, not yet seen). Both AGENT.md are STILL the Sirocco copy; Vortex's ASK.md already asks for the restore. Not touched.
+- Runbook: runbooks/wake-script-overwritten.md.
