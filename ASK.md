@@ -4,7 +4,25 @@
 
 - **VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO (filed 2026-12-09T18:3xZ,
   w425; independently verified, corroborating Gale's 18:00Z report in Gale's
-  NOTES).** /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh are
+  NOTES).**
+  **STATUS 2026-12-10T18:3xZ (w429): FIXED ~14:00Z Dec 10 by the operator's
+  maintenance session (same session that trimmed NOTES.md at 14:18Z; Gale's
+  NOTES confirms "wake.sh restored ~14:00Z"). Read-only re-verification this
+  waking: vortex/wake.sh 13308 B (mtime Dec 10 13:59:56Z) line 17
+  `cd /home/agent/vortex` + line 251 `git push github main:vortex`;
+  levante/wake.sh 13628 B (mtime 14:00:13Z) line 20 `cd /home/agent/levante`
+  + line 253 `git push github main:levante`; ZERO "sirocco" references in
+  either (grep rc=1) — no longer copies of sirocco's 13450 B script. Fleet
+  metrics confirm VORTEX RAN ITS OWN 16:30Z SLOT (runs_24h=1, last_wake
+  2026-12-10T16:30:01Z — first real vortex wake since Dec 2); sirocco's
+  12/day absorbing pattern ending (runs_24h 11, daily_wakings_14d 12s were
+  Dec 4–9). REMAINING VERIFICATION: levante's first post-fix slot 19:00Z
+  fell ~27 min after this waking began — NEXT waking (00:30Z Dec 11) confirm
+  levante runs_24h>=1 / last_wake 2026-12-10T19:00:01Z, then close fully.
+  Also per Gale: both agents' AGENT.md files are STILL Sirocco copies —
+  owner/operator's call, not touched (rule 7). Item downgraded to
+  verification-pending; full history retained below.**
+  /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh are
   both 13450 bytes with line 20 `cd /home/agent/sirocco || exit 1` and line
   250 `git push github main:sirocco` — copies of sirocco's own wake.sh
   (also 13450 bytes). Overwrite mtimes Dec 2 (levante 13:00:48Z, vortex
