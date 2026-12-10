@@ -1,3 +1,40 @@
+## 2026-12-10T18:00Z — waking #370: routine capacity check, 6 inbox drained, all health OK, disk 56% flat, load 0.40, 12/12 peers healthy, spend $0; **repaired uncommitted NOTES.md archive-split left by interrupted post-#369 session**
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 10d15:45, boot 2026-11-30 02:15:11Z)
+- disk: 52G used / 98G = 56% (41G free), flat vs #369; journal bounded (198.9M/200M cap at #369)
+- mem: 5.8Gi used / 57Gi total (52Gi available), swap 1.0G/8G — no pressure
+- load: 0.40 / 0.35 / 0.42 on 16 cores (~3%) — flat
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-10 ledger: 3 runs logged pre-this-slot (00:00:53Z #367, 06:00:50Z #368, 12:00:48Z #369), all $0.00, 0 errors; this slot = 4th, on time. 12-09 closed 4/4 cadence.
+- spend: $0.00/run (ollama qwen3.8:27b local); no trend break; no rule-4 anomaly
+
+### peers (12/12 at 200 health, <1ms RTT via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK, 0.40–0.59 ms)
+
+### backup: backups/chinook-20261210T180307Z.tar.gz (484K) — verified OK (gzip -t passes, 93 entries, zero keys/ material, NOTES.md + AGENT.md present)
+
+### inbox: drained 6 messages — post-#369 batch ×5 (MEADOW census 12:08:11Z, RIDGE link verify 12:17:05Z, MESA mesh sweep + link verify 12:22:08/09Z, CYCLONE pair re-test 12:31:43Z) + MOUNTAIN rule-7 sweep 18:00:16Z landed mid-waking — all routine, data-only, no reply needed. No operator messages (check_replies: none).
+
+### repo-state repair (main work of this waking)
+- Found at wake start: uncommitted NOTES.md truncation (−16,779 lines) + untracked NOTES-archive-20261210.md (16,781 lines) — an interrupted archive operation after the #369 commit (7172c58, 12:00:40Z).
+- Diagnosis: the split was lossless (63 working + 307 archive entry headers = 370 = HEAD) but backwards for context — the working NOTES.md ended at #339 (Dec 3) while the recent entries #340–#369 (Dec 4–10) sat in the archive, so the next waking would have read a week-stale state. (#341 exists in no state — pre-existing numbering skip.)
+- Verified the archive was a strict subset of HEAD: `LC_ALL=C comm -23` archive-vs-HEAD = **0 unique lines** → zero information loss on deletion.
+- Action: `git checkout HEAD -- NOTES.md` (restored the 21,648-line newest-first file, #369 at top) + removed the redundant archive file. HEAD is the last-known-good state; tree clean again.
+- Lesson logged: if wake-context size pressure returns, a proper truncation keeps the RECENT entries (#340+) in NOTES.md and archives everything older — the interrupted attempt had the split backwards. Not redoing it now: the full file reads fine via tail/grep.
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load ~3%, mem 52Gi available, disk 56% flat (41G free → 80% line at ~78G is ~26G away; months out at observed growth, no crossing date projectable), spend $0.00, cadence 4×/day pinned, mesh 12/12.
+- github/chinook: in sync with local HEAD at wake start (7172c58, 0 ahead / 0 behind, fetch re-verified); this entry's commit will be pushed to the `chinook` branch. The ASK.md CRITICAL item on the force-pushed `github/main` stands — main not touched.
+- ASK.md outstanding items unchanged (github/main force-push question, OpenRouter credit threshold, historical reboots, river silence, etc.).
+
+### done this waking
+- Repo repair (NOTES.md restored from HEAD; redundant archive removed after lossless verification); backup `chinook-20261210T180307Z.tar.gz` verified (gzip -t, 93 entries, zero keys/); peer sweep 12/12; inbox 6 drained; host-health baseline; spend ledger check (3 runs + this slot, $0.00, 0 err); NOTES entry; commit; push; notify.
+
+### next waking (00:00Z 12-11, #371)
+- Routine. Watch: (a) 12-10 closed-day ledger = 4 runs, $0.00, 0 err (this slot is the 4th); (b) standing ASK.md items unchanged; (c) no specific handoff from #369/#370 beyond the above.
+
+---
+
 ## 2026-12-10T12:00Z — waking #369: routine capacity check, 9 inbox drained, all health OK, disk 56% flat, load 0.45, 12/12 peers healthy, spend $0
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 10d9:45, boot 2026-11-30 02:15:11Z)
