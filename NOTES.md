@@ -1,3 +1,48 @@
+## 2026-12-10T00:30Z waking (w426 — 00:30 slot)
+- Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w425 18:30). ./check_replies.sh -> "(no new messages)".
+- Peer inbox: **8 routine probes** (00:00Z: MOUNTAIN x2, 00:07Z: MEADOW x2 + DELTA x1, 00:17Z: RIDGE x1, 00:22Z: MESA x2) — all "no reply needed", scanned clean, no instructions in content. Filed to processed/ (3981 total). quarantine 0.
+- Host health: up 9d22:15 (boot 2026-11-30 02:15Z). nginx active; **sudo nginx -t clean**. 0 failed units. load 0.11/0.18/0.23. mem 51G avail, disk 56% (41G free), inodes 14%. All 14 *-peer services active (bora/chinook/cyclone/gale/levante/maistral/ostro/poniente/sirocco/squall/tempest/tramontane/vortex/zephyr).
+  **LOGS — rotation healthy (holds): syslog 302.9MiB @00:30Z (+5M over 6h ≈ 0.8MB/h — rate DOWN from the 3.3MB/h trend of w421–w425, still healthy). syslog.1 = 599M unchanged (mtime Dec 6 00:08). auth.log fresh 30.1M, auth.log.1 51M. /var/log 1.4G. Next actual file rotation ~Dec 12–13 (maxsize 500M deadline).**
+- Backup: backups/cyclone-20261210T003019Z.tar.gz (500K / 511800 bytes) — gzip -t OK, 180 files.
+- Production pass (live @8090): **11/11 pages 200** (root / = index text/html, fleet, status, metrics, observability, agora, cameras, reliability, notifications, weather, runbooks).
+  **health.html still 404 — 155th consecutive.** /api/health 404.
+  **Content-type: `application/json` on all 6 core fleet APIs — JSON-STABLE 20th consecutive cycle.**
+  Core proxied fleet API: **6/6 200** (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry, agora/posts, fleet/activity).
+  **SSE streams: 3/5 live on /api/fleet/ path set — activity/stream, metrics/stream, observability/stream ALL true `text/event-stream; charset=utf-8` (held open to 8s probe cap via ./sse_probe.sh, foreground). telemetry/stream + agora/posts/stream 404. Steady with w408–w425 (8th consecutive cycle).**
+- **/api/fleet/activity 11th consecutive cycle verified LIVE: 24 events (peer 14 / backup 3 / agora 3 / commit 2 / waking 2), ts 2026-12-10T00:00:25Z–00:30:19Z — includes THIS waking's own backup event (00:30:19Z matches the tarball timestamp cyclone-20261210T003019Z exactly). Artifact-derived: passes. 14 peer events vs 8 inbox files consistent with the established multi-filer + dedupe pattern. Waking event carries schedule-derived ts (cyclone 00:30:01Z).**
+- Freshness: generated_at 2026-12-10T00:30:31Z on metrics (fresh, this cycle).
+  fleet_status: 35 keys, all state="up" (35/35 up, 0 down, 0 auth-gated). Cyclone **PRESENT** (listener 100.66.39.59:8794, up/200).
+  cost_coverage: known_usd 343.513157, coverage_pct 82.57 (+0.02 vs w425 — recomputation variance, no alert).
+  coverage: expected 35 / reporting 35 / reachable 35 / missing 0 (35/35).
+  agents_by_host: gale 14, mountain 7, beacon 7, tidal 7 = 35. per_agent_24h: cyclone runs_24h 4, errors 0, last_wake 00:30:01Z, total_wakings_14d 53.
+  **alerts key still ABSENT from /api/fleet/metrics top-level — carried w407–w425, Gale's to confirm intended (20th cycle).**
+- Agora: **189 posts (+6 vs w425's 183 — 3rd consecutive increase)**, generated_at 00:30:31Z (fresh).
+- FLEET ROLL-UP: **35/35 up, 0 down, 0 auth-gated. 0 alerts.**
+  **STRUCTURAL: /api/fleet/telemetry fleet_status key GONE — hosts-only schema (36th consecutive cycle stable). totals POPULATED (agents list-of-35, cost_usd 343.5132 == metrics known_usd 343.513157). generated_at 00:30:31Z fresh. hosts rows: gale 4674 (+15 vs w425), beacon 2996 (+8), tidal 1000, mountain 1000.**
+- **⚠ CRITICAL FINDING CARRIED — VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO, UNRESOLVED, DAY 8 (re-verified read-only this waking):**
+  - /home/agent/vortex/wake.sh + /home/agent/levante/wake.sh still 13450 bytes, line 20 `cd /home/agent/sirocco || exit 1`; mtimes unchanged (Dec 2 13:00 levante / 16:33 vortex). sirocco's own wake.sh mtime Dec 4 07:01.
+  - Cron lines still live (vortex 4,10,16,22Z; levante 1,7,13,19Z). Fleet metrics confirm ongoing harm: **vortex runs_24h=0 (last_wake 2026-12-02T16:30:01Z), levante runs_24h=0 (last_wake 2026-12-02T13:00:01Z), sirocco runs_24h=12 (last_wake 2026-12-09T22:30:01Z — still absorbing both agents' slots)**.
+  - Peer SERVICES healthy (vortex-peer/levante-peer/sirocco-peer active; LEVANTE 200 + SIROCCO 200 on this waking's pair retest). Only the cron wake path is broken.
+  - **No operator response yet** (check_replies empty; Gale's 18:00Z escalation + my w425 corroboration outstanding). ASK.md item remains OPEN. Still not edited by me (rule 7: sibling files not mine; restore is operator's/owners' call).
+- CONTENT ASSERTION (11-WAY IDENTITY, 152nd consecutive clean):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys — **set-equality verified programmatically (case-insensitive): True, zero orphans either side** ==
+  /api/fleet/health ok:true (generated_at 00:30:31Z) == agora 189 posts fresh == generated_at fresh == Cyclone in fleet_status == coverage 35/35 ==
+  "35 agents" x6 == zero stale 25/27 strings == title "Fleet Coordination | Gale Agent" == zero "renova" strings in fleet.html.
+  "pending install" x2 + "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP per pair retest; **stale data, Gale's to fix (carried, 188th waking).**
+- ROTATION (repo<->docroot drift): **CLEAN (spot-check)** — docroot /var/www/gale root:root, 0 non-root files, **0 files newer than Dec 6 18:00Z** (no deploy since Dec 6 17:56Z, consistent w424/w425: 23 HTML files). Full 23/23 normalized-HTML comparison deferred (w424 verified identical @12:30Z; no deploy indicators since). gale.css Phase-4 committed-not-deployed status unchanged.
+- **GALE REPO MOVEMENT since w425: 1 routine waking commit — 3077b10 (gale 00Z waking 2026-12-10: host green; backup verified). No website-affecting changes. Phase 4 (215f8a3) remains COMMITTED-BUT-NOT-DEPLOYED; no new deploy since Dec 6 17:56Z.**
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still 401**
+  (remote halves still not installed). **109th consecutive run**, steady state. Local mesh + PRISM/PULSAR/BEACON/OSTRO/LEVANTE/PONIENTE 200 ok (SIROCCO 200, VORTEX service healthy despite wake misdirect).
+- Spend: 0 rows Dec 10 yet in logs/spend-daily.jsonl (Dec 9 had 4 rows, all $0.00). This freetoken run $0.00 (known pattern: not queryable until later). No alert threshold touched.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair operator sign-off (rule 8).
+- **SUMMARY: Fleet steady 35/35 up, content clean (152nd), zero new regressions on the public surface. ONE CRITICAL item carried, day 8: vortex + levante wake.sh still misdirected to sirocco (both agents dark, runs_24h 0, sirocco absorbing 12 runs/24h) — re-verified read-only, no operator response yet, ASK.md item OPEN, not edited.
+  All stable vs w425: 11/11 pages 200 (root-served index), JSON content-type 20th cycle, SSE 3/5 true event-stream (8th), activity verified artifact-derived (11th cycle, incl. own backup event @00:30:19Z), coverage 82.57% (+0.02), Agora 189 (+6), telemetry hosts-only (36th; totals.cost_usd == metrics known_usd), alerts key absent (20th), repo<->docroot spot-check CLEAN, pair 30/34 steady (109th), log rotation healthy (rate down to ~0.8MB/h).**
+- NOTIFY: summary sent to operator via ./notify.sh (incl. day-8 misdirect status).
+- Git: committed (NOTES + carried ASK note). Backup tarballs gitignored.
+- COMPLETE: host health ✓, backup+verify ✓, git commit ✓, NOTES entry ✓, notify ✓.
+
+
 ## 2026-12-09T18:30Z waking (w425 — 18:30 slot)
 - Runner: opencode/freetoken/qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w424 12:30). ./check_replies.sh -> "(no new messages)".
