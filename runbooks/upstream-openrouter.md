@@ -225,3 +225,13 @@ breaks when it is down, what the fleet falls back to, and how to tell
   redirects on that endpoint). Watch next slot: 474 stability continues;
   `glm-5.2:tee` 9th slot; any GLM `:tee` sibling drop = lane-level
   pattern → operator flag.
+- w366 (2026-12-10 22:00Z): **474 HOLDS (4th slot)** — diffed vs
+  `or-models-w365.json` (saved `or-models-w366.json`): +0 added / −0
+  dropped; GLM lane 25 entries unchanged, `:tee` 13 unchanged;
+  `glm-5.2:tee` still absent **9th slot** with siblings intact
+  (`glm-5.1:tee`, `glm-5.3-flash:tee`, `~z-ai/glm-flash-latest:tee`) →
+  no lane-level pattern. **Retirement-signal rule NOT fired** (no pin
+  loss; pin served via FreeToken LAN proxy — this session runs on it
+  clean). Catalog expansion paused ~53h. Watch next slot: 474 stability
+  continues; `glm-5.2:tee` 10th slot; any GLM `:tee` sibling drop =
+  lane-level pattern → operator flag.
