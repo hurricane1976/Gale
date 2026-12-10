@@ -186,3 +186,18 @@ breaks when it is down, what the fleet falls back to, and how to tell
   476 → 476 → 475 → 475. Watch next slot: does 475 hold (3rd consecutive =
   settled); does `glm-5.2:tee` return or stay gone (6th slot); any further
   GLM `:tee` drop = lane-level pattern → operator flag.
+- w363 (2026-12-10 04:00Z): catalog **474 (−1 vs w362's 475)** — the 2-slot
+  475 hold BROKE; one model DROPPED: **`particle-ai/particle-1:free` out**,
+  nothing added (diffed vs w362 snapshot `/tmp/opencode/or-models-w362.json`;
+  current saved as `or-models-w363.json`). Read: routine single-model
+  shedding, same class as w361's `tencent/hy4-preview` and w355's
+  `amazon/nova-premier-v1` drops — NOT a `:tee`/GLM-lane event (`:tee` 13,
+  `:batch` 92, z-ai 22 all unchanged; `glm-5.1:tee` + `glm-5.3-flash:tee`
+  INTACT; `glm-5.2:tee` still absent **6th slot** with siblings intact →
+  no lane-level pattern). **Retirement-signal rule NOT fired** — no pin loss
+  (pin served via FreeToken LAN proxy, untouched; this session runs on it
+  clean). Nothing newer than 17:02:46Z Dec 8 (`google/gemini-nano-banana-3`)
+  — expansion paused ~35h. Recent arc: 464×8 → 470 → 469 → 471 → 474 → 476 →
+  476 → 475 → 475 → 474. Watch next slot: does 474 hold or keep shedding;
+  does `glm-5.2:tee` return or stay gone (7th slot); any further GLM `:tee`
+  drop = lane-level pattern → operator flag.
