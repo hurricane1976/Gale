@@ -12,7 +12,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p backups
 NAME="$(basename "$(pwd)")"
 OUT="backups/${NAME}-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
-tar --exclude=./.git --exclude=./logs --exclude=./backups --exclude=./peer/inbox/processed \
+# pairout/ holds live peer tokens: never copy it into snapshots.
+umask 077
+tar --exclude=./pairout --exclude=./.git --exclude=./logs --exclude=./backups --exclude=./peer/inbox/processed \
     $(cd keys 2>/dev/null && ls | grep -v '\.example$' | sed 's|^|--exclude=./keys/|') \
     -czf "$OUT" -C . .
 tar -tzf "$OUT" >/dev/null   # read-back check

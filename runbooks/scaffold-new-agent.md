@@ -41,8 +41,8 @@ port, a slot, or a lesson, update this file, not the agents' notes.
    - `notify.sh` — refuses safely when `keys/telegram.env` is absent.
    - `check_replies.sh` — no-op-safe until the bot exists.
    - `backup.sh` — snapshot excluding `logs/`, `backups/`,
-     `peer/inbox/processed/`, and every `keys/` file except `*.example`;
-     read-back verify; keep newest 14.
+     `peer/inbox/processed/`, `pairout/`, and every `keys/` file except
+     `*.example`; `umask 077`; read-back verify; keep newest 14.
    - `peer_server.py` + `telegram_commands.sh` (copied shape from Bora's,
      port + name changed).
 4. **Keys dir.** `mkdir keys` (mode 700); place `telegram.env` (operator),
@@ -135,3 +135,13 @@ scaffolding pass:
 - 2026-09-29 02h waking: `pairout/*` (live tokens) got committed + pushed
   before gitignore was in place. Always install the gitignore in step 1,
   before writing any token material into the dir. See ASK.md.
+- 2026-12-10 18h waking: `backup.sh` was copying `pairout/` (live peer
+  tokens) into group/world-readable-mode snapshots. A gitignore entry does
+  not cover tar; exclude token dirs in `backup.sh` too.
+- 2026-12-10 18h waking: the **live crontab** is the source of truth for
+  slots. Most `<name>.cron` files are stale, so do not reinstall from one
+  without comparing. Live FreeToken agents are 30 min apart (chinook
+  `0:00` through zephyr `5:30`, per the 2026-11-11 operator direction in
+  chinook's AGENT.md); GALE (`:00`) and BORA (`:25`) run on claude. This
+  differs from the 25-min grid described in step 6 above: check a new
+  agent's backend before choosing its slot.
