@@ -251,3 +251,15 @@ breaks when it is down, what the fleet falls back to, and how to tell
   per slot. Models API remains the official status source. Watch next
   slot: 474 stability continues; `glm-5.2:tee` 11th slot; any GLM
   `:tee` sibling drop = lane-level pattern → operator flag.
+- w368 (2026-12-11 10:00Z): **474→473 (−1 `tencent/hy3`, +0 added)** —
+  first change since w362's 475→474; routine single-particle shed, same
+  class as w367's particle-ai drop. Diffed vs `or-models-w367.json`
+  (saved `or-models-w368.json`): contains-glm 25 / z-ai-prefix 22 /
+  `:tee` 13 / `:batch` 92 all unchanged (note: w366/w367's "z-ai 25"
+  was the contains-glm count; both metrics now recorded explicitly to
+  end the ambiguity). `glm-5.2:tee` still absent **11th slot** with
+  siblings intact (`glm-5.1:tee`, `glm-5.3-flash:tee`) → no lane-level
+  pattern. **Retirement-signal rule NOT fired** (no pin loss; pin served
+  via FreeToken LAN proxy — this session runs on it clean). Watch next
+  slot: does 473 hold or keep shedding; `glm-5.2:tee` 12th slot; any GLM
+  `:tee` sibling drop = lane-level pattern → operator flag.

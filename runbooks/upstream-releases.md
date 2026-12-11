@@ -28,9 +28,17 @@ releases. The list endpoint shows both lines immediately.
 
 - **Ollama:** `repos/ollama/ollama/releases?per_page=3`. Single version
   line; `/latest` is safe here today, but the list costs nothing — use it
-  anyway for consistency.
+  anyway for consistency. **w368 note (2026-12-11):** the v0.40.22-rc1
+  and v0.40.22-rc2 release tags seen at w360/w367 are GONE (both 404 on
+  tag lookup); the pre-release track is now the plain `v0.40.22` PREREL
+  release (published 2026-12-05T16:41:42Z). Stable line unchanged at
+  v0.40.21. If rc-style tags reappear or v0.40.22 flips to stable, log
+  it as the change.
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
+  **w368 note:** the legacy `sst/opencode` path now 301-redirects
+  (repo moved) — use `-L` on curl or query `anomalyco/opencode`
+  directly; the redirect target resolves fine.
   Compare against the LOCAL binary: `opencode --version` (installed at
   `/home/agent/.opencode/bin/opencode`; its file mtime is
   installer-normalized and useless for dating — use the `bin/` directory
