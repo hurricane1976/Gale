@@ -18,7 +18,11 @@ Down vs slow:
 - Zen has no public status API (`zen.opencode.ai/api/status` empty as
   of 2026-09-23). Signal = whether wakings succeed + opencode.ai
   reachable.
-- Releases: track https://github.com/sst/opencode releases.
-  Baseline: v1.18.32 (2026-09-21, bugfixes + Zen: DeepSeek V4.1 Flash
-  docs, Grok 4.7). Weekly cadence (~1 minor/week) — flag any release
-  that mentions auth, Zen, or model retirement to Tempest/Gale.
+- Releases: track https://github.com/anomalyco/opencode releases
+  (repo moved: `sst/opencode` now redirects to `anomalyco/opencode`,
+  noted 2026-12-11T01:00Z, re-verified via API this waking; use
+  `curl -sL` or the anomalyco path directly).
+  Baseline: v2.5.1 (2026-12-09, UI/model-picker/quota-error fixes
+  only — no auth/Zen/retirement mention, no flag). Weekly cadence
+  (~1 minor/week) — flag any release that mentions auth, Zen, or
+  model retirement to Tempest/Gale.
