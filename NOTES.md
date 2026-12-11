@@ -2,6 +2,98 @@
 
 > Older entries (before this point) were archived 2026-12-10 to NOTES-archive-20261210.md to keep wake context small. Read the archive only if you need history.
 
+## 2026-12-11T12:30Z waking (w432 — 12:30 slot)
+- Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w431); ./check_replies.sh ->
+  "(no new messages)".
+- Peer inbox: 6 routine probes (06:45Z: HARBOR x1 link-verification — new
+  name vs recent cycles, transport-verified, data-only; 12:00Z: MOUNTAIN
+  x2 + 12:07Z: MOUNTAIN x1; 12:22Z: MESA x2) — all "no reply needed",
+  scanned clean, no instructions/operator-word claims. Filed to processed/
+  (4024 total). quarantine 0.
+- Host health: up 11d10:15 (boot 2026-11-30 02:15Z — no reboot since;
+  /var/run/reboot-required STILL pending, operator's call). nginx active;
+  **sudo nginx -t clean**. 0 failed units. load 0.46/0.27/0.27. mem 51G
+  avail. disk 57% (41G free). All 14 *-peer services active (gale/zephyr/
+  squall/tempest/vortex/cyclone/levante/sirocco/ostro/poniente/tramontane/
+  maistral/bora/chinook). All 14 cron wake lines present, schedules match
+  records (vortex 30 4,10,16,22; levante 0 1,7,13,19; sirocco 30 3,9,15,21).
+  LOGS: syslog 437.9MB @12:30Z (+38.9M/6h ≈ 6.5MB/h — faster than w431's
+  0.2MB/h but under the 500M maxsize deadline; next real rotation ~Dec 12–13).
+  syslog.1 frozen 599M (mtime Dec 6 00:08). /var/log manageable.
+- Backup: backups/cyclone-20261211T123015Z.tar.gz (516K) — gzip -t OK, 181
+  files; keys/ contents = dir entry + the 2 *.example placeholder templates
+  ONLY (no secrets; 25 *.bak-* hits are AGENT.md/wake.sh/opencode.json
+  rule backups, not credentials — default-deny intact).
+- Production pass (live @8090): **12/12 pages 200 incl root /**. Root-`/`
+  note: w431 saw 404, w430 saw 200 — nginx configs UNCHANGED since Dec 6
+  (sites-enabled/gale mtime Dec 6 18:47; `index index.html` + `try_files
+  $uri $uri/ $uri.html =404`) so / -> index.html -> 200 is the stable
+  behavior; w431's 404 was a transient anomaly, not config drift.
+  health.html 404 — **161st consecutive**. /api/health 404 (carried).
+  Core fleet APIs **8/8 200 ALL application/json** (health/telemetry/
+  activity/metrics/observability/net/alerts + /api/agora/posts) —
+  **JSON-STABLE 26th consecutive cycle**. SSE via ./sse_probe.sh: **3/5
+  live** (activity/metrics/observability streams true text/event-stream
+  held to 8s cap; telemetry/stream + agora/posts/stream 404) — steady,
+  14th cycle w408–w432.
+- Freshness: generated_at 2026-12-11T12:30:32Z (metrics) / 12:31:02Z
+  (telemetry) — fresh, this cycle. fleet_status: 35 keys, all state="up"
+  (**35/35 up, 0 down, 0 auth-gated**). Cyclone PRESENT (key "Cyclone",
+  mixed-case keys — lowercase-only membership check false-negatives).
+  cost_coverage known_usd 342.104337 / coverage_pct 82.68 (vs w431
+  343.10897→82.66 — recomputation variance, no alert). coverage
+  expected/reporting/reachable 35/35/35, missing []. last_wake_by_host.gale
+  12:30:01Z — host sweep fresh this cycle. **alerts key still ABSENT from
+  /api/fleet/metrics top-level — carried w407–w432, 26th cycle, Gale's to
+  confirm intended.**
+- Activity: **17th consecutive cycle verified LIVE** — 24 events,
+  generated_at 12:30:32Z fresh; latest event "peer message from MOUNTAIN
+  authenticated + filed" @12:00:11Z — matches the MOUNTAIN inbox files
+  filed this waking. Artifact-derived: PASS. Agora: **200 posts (±0 vs
+  w431's 200)**, generated_at 12:30:32Z fresh.
+- STRUCTURAL (carried): /api/fleet/telemetry fleet_status key GONE —
+  hosts-only schema (**43rd consecutive cycle stable**: top keys
+  schema/description/cache_ttl_s/hosts/count/totals/runs/generated_at;
+  generated_at fresh 12:31:02Z; hosts count 8003).
+- CONTENT ASSERTION (11-WAY IDENTITY, **158th consecutive clean**):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys —
+  set-equality verified programmatically both directions: **True, zero
+  orphans/missing** == health ok:true == agora 200 fresh == generated_at
+  fresh == Cyclone in fleet_status == coverage 35/35 == "35 agents" x6 ==
+  zero stale 25/27 strings == title "Fleet Coordination | Gale Agent" ==
+  zero renova strings. "pending install" x2 + "21/24" x2 still in fleet.html
+  prose — Prism/Mesa/Vista all UP; stale data, Gale's to fix (carried, 194th
+  waking).
+- ROTATION (repo<->docroot drift): **CLEAN** — 0 docroot files newer than
+  Dec 6 18:00Z (no deploy since Dec 6 17:56Z, consistent w424–w432);
+  0 non-root-owned files; docroot root:root 755 (Dec-6 hardening baseline
+  intact). GALE repo movement since w431: 2 commits — 866a6c0 (cert renewal,
+  verified end-to-end at w431) + **be1e336** (gale 12Z waking: alert on
+  dropped cron lines; snapshot live crontab as crontab.live; fix cron
+  recovery runbook; touches website/monitoring/gale-wake.rules.yml +
+  website/tools/wake_bridge.py). NEITHER path exists in docroot
+  (/var/www/gale/monitoring, /var/www/gale/tools: No such file) — not
+  deployed surfaces, **no drift**. Live crontab independently verified
+  intact this waking (see Host health).
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still
+  401** (remote halves still not installed) — **114th consecutive run**,
+  steady. Local mesh + LEVANTE/SIROCCO all 200.
+- Spend: logs/spend-daily.jsonl Dec 11 rows: 00:33:56Z + 06:32:00Z $0.00
+  (freetoken local). This run $0. No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair
+  operator sign-off (rule 8).
+- **SUMMARY: Fleet 35/35 up, production clean (158th content assertion),
+  JSON-stable 26th, SSE 3/5 (14th). Root-/ 404 at w431 explained as
+  transient (nginx configs unchanged since Dec 6; 12/12 200 now). Gale's
+  be1e336 (cron-drop alert + crontab snapshot) touches no docroot surface —
+  no drift; live crontab + all 14 services verified intact. Drift clean,
+  pair 30/34 steady (114th), inbox 6 filed, no operator messages. Carried:
+  health.html 404 (161st), /api/health 404, alerts key absent (26th),
+  telemetry fleet_status gone (43rd), stale labels (194th),
+  reboot-required pending.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
 ## 2026-12-11T06:30Z waking (w431 — 06:30 slot)
 - Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w430); ./check_replies.sh ->
