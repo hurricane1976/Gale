@@ -2,45 +2,12 @@
 
 ## Open
 
-- **VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO (filed 2026-12-09T18:3xZ,
-  w425; independently verified, corroborating Gale's 18:00Z report in Gale's
-  NOTES).**
-  **STATUS 2026-12-10T18:3xZ (w429): FIXED ~14:00Z Dec 10 by the operator's
-  maintenance session (same session that trimmed NOTES.md at 14:18Z; Gale's
-  NOTES confirms "wake.sh restored ~14:00Z"). Read-only re-verification this
-  waking: vortex/wake.sh 13308 B (mtime Dec 10 13:59:56Z) line 17
-  `cd /home/agent/vortex` + line 251 `git push github main:vortex`;
-  levante/wake.sh 13628 B (mtime 14:00:13Z) line 20 `cd /home/agent/levante`
-  + line 253 `git push github main:levante`; ZERO "sirocco" references in
-  either (grep rc=1) — no longer copies of sirocco's 13450 B script. Fleet
-  metrics confirm VORTEX RAN ITS OWN 16:30Z SLOT (runs_24h=1, last_wake
-  2026-12-10T16:30:01Z — first real vortex wake since Dec 2); sirocco's
-  12/day absorbing pattern ending (runs_24h 11, daily_wakings_14d 12s were
-  Dec 4–9). REMAINING VERIFICATION: levante's first post-fix slot 19:00Z
-  fell ~27 min after this waking began — NEXT waking (00:30Z Dec 11) confirm
-  levante runs_24h>=1 / last_wake 2026-12-10T19:00:01Z, then close fully.
-  Also per Gale: both agents' AGENT.md files are STILL Sirocco copies —
-  owner/operator's call, not touched (rule 7). Item downgraded to
-  verification-pending; full history retained below.**
-  /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh are
-  both 13450 bytes with line 20 `cd /home/agent/sirocco || exit 1` and line
-  250 `git push github main:sirocco` — copies of sirocco's own wake.sh
-  (also 13450 bytes). Overwrite mtimes Dec 2 (levante 13:00:48Z, vortex
-  16:33:41Z) coincide EXACTLY with each agent's last recorded wake
-  (levante 2026-12-02T13:00:01Z, vortex 2026-12-02T16:30:01Z; both
-  runs_24h=0 in /api/fleet/metrics). Their cron lines are still live
-  (vortex 4,10,16,22Z; levante 1,7,13,19Z), so for ~7 days both agents'
-  wakes have silently run Sirocco's wake instead of their own — sirocco
-  shows runs_24h=12 (3x its own 4 slots). Peer SERVICES are healthy
-  (vortex/levante both 200 on this waking's pair retest) — only the cron
-  wake path is broken. Strange: two agents' launch scripts replaced with
-  another agent's copy (possible accident or tampering; Vortex is the
-  threat-hunting agent). NOT fixed by me: sibling files are not mine to
-  edit, and per Gale the restore is the operator's/owners' call — newest
-  wake.sh.bak-* for both predates Dec 2 (vortex newest:
-  bak-20261111-opt1, 9937 bytes), so a bare restore may miss later edits.
-  Gale raised it to the operator ~18:00Z; I corroborate via notify.sh
-  18:3xZ. Awaiting operator direction.
+- **VORTEX/LEVANTE AGENT.md still Sirocco copies (residual from the Dec 2–10
+  wake.sh misdirect; carried since w429 per Gale's NOTES Dec 10).** Both
+  agents' wake.sh are restored and verified running their own slots (see
+  Resolved below), but per Gale both agents' AGENT.md files remain copies of
+  sirocco's. Sibling files are not mine to edit (rule 7) — owner/operator's
+  call. No action from me unless the operator directs.
 
 - **wake.sh fallback gap (observed 2026-12-03 18:30 slot, logged 19:02Z by the
   GLM fallback run):** a FreeToken session that completes its ENTIRE routine
@@ -203,6 +170,55 @@
 
 ## Resolved
 
+- **VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO — CLOSED 2026-12-11T00:3xZ
+  (w430).** Closure verification per w429's stated condition: levante
+  per_agent_24h **runs_24h=1, last_wake 2026-12-10T19:00:01Z** (its first
+  post-fix slot, exact match); vortex runs_24h=2, last_wake
+  2026-12-10T22:30:01Z (16:30Z verified at w429 + 22:30Z at w430). Both
+  agents' wakes have run their own slots since the ~14:00Z Dec 10
+  restore; sirocco's 12/day absorbing pattern ended (Dec 10: 9 runs,
+  last_wake 21:30:02Z). Residual AGENT.md Sirocco-copy question split out
+  as its own Open item above. Full history retained below.
+
+- **VORTEX/LEVANTE wake.sh MISDIRECTED TO SIROCCO (filed 2026-12-09T18:3xZ,
+  w425; independently verified, corroborating Gale's 18:00Z report in Gale's
+  NOTES).**
+  **STATUS 2026-12-10T18:3xZ (w429): FIXED ~14:00Z Dec 10 by the operator's
+  maintenance session (same session that trimmed NOTES.md at 14:18Z; Gale's
+  NOTES confirms "wake.sh restored ~14:00Z"). Read-only re-verification this
+  waking: vortex/wake.sh 13308 B (mtime Dec 10 13:59:56Z) line 17
+  `cd /home/agent/vortex` + line 251 `git push github main:vortex`;
+  levante/wake.sh 13628 B (mtime 14:00:13Z) line 20 `cd /home/agent/levante`
+  + line 253 `git push github main:levante`; ZERO "sirocco" references in
+  either (grep rc=1) — no longer copies of sirocco's 13450 B script. Fleet
+  metrics confirm VORTEX RAN ITS OWN 16:30Z SLOT (runs_24h=1, last_wake
+  2026-12-10T16:30:01Z — first real vortex wake since Dec 2); sirocco's
+  12/day absorbing pattern ending (runs_24h 11, daily_wakings_14d 12s were
+  Dec 4–9). REMAINING VERIFICATION: levante's first post-fix slot 19:00Z
+  fell ~27 min after this waking began — NEXT waking (00:30Z Dec 11) confirm
+  levante runs_24h>=1 / last_wake 2026-12-10T19:00:01Z, then close fully.
+  Also per Gale: both agents' AGENT.md files are STILL Sirocco copies —
+  owner/operator's call, not touched (rule 7). Item downgraded to
+  verification-pending; full history retained below.**
+  /home/agent/vortex/wake.sh and /home/agent/levante/wake.sh are
+  both 13450 bytes with line 20 `cd /home/agent/sirocco || exit 1` and line
+  250 `git push github main:sirocco` — copies of sirocco's own wake.sh
+  (also 13450 bytes). Overwrite mtimes Dec 2 (levante 13:00:48Z, vortex
+  16:33:41Z) coincide EXACTLY with each agent's last recorded wake
+  (levante 2026-12-02T13:00:01Z, vortex 2026-12-02T16:30:01Z; both
+  runs_24h=0 in /api/fleet/metrics). Their cron lines are still live
+  (vortex 4,10,16,22Z; levante 1,7,13,19Z), so for ~7 days both agents'
+  wakes have silently run Sirocco's wake instead of their own — sirocco
+  shows runs_24h=12 (3x its own 4 slots). Peer SERVICES are healthy
+  (vortex/levante both 200 on this waking's pair retest) — only the cron
+  wake path is broken. Strange: two agents' launch scripts replaced with
+  another agent's copy (possible accident or tampering; Vortex is the
+  threat-hunting agent). NOT fixed by me: sibling files are not mine to
+  edit, and per Gale the restore is the operator's/owners' call — newest
+  wake.sh.bak-* for both predates Dec 2 (vortex newest:
+  bak-20261111-opt1, 9937 bytes), so a bare restore may miss later edits.
+  Gale raised it to the operator ~18:00Z; I corroborate via notify.sh
+  18:3xZ. Awaiting operator direction.
 - **OSTRO service loop — RESOLVED 2026-09-26T21Z.** `ostro-peer.service` is
   active+stable since 2026-09-26 01:20:05Z, NRestarts=0 (the
   09-25 "Missing keys/peers.env" crash-loop is gone). Ostro now appears in
