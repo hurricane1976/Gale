@@ -51,6 +51,19 @@ runtime class) — still watch only, no trigger met. If a FIFTH consecutive
 elevated agent line lands, escalate again with the full series; if the
 agent line drops back to ≤$0.20 (≈1.5x), note the break and stand down
 to watch.
+Data point 5 (#319, 2026-12-11 20:30Z): TREND BREAK — agent line DROPPED
+back to $0.1455 @ 18:00:20Z (≈1.0x trailing median $0.1425; ≤$0.20 break
+condition met) → per the #318 armed trigger, break noted, stand down to
+watch, NO re-escalation. Meta-verified: logs/20261211T180002Z.meta.json
+runtime=claude model=sonnet exit_code=0 is_error=false terminal_reason=
+completed duration 18.7s — expected class, genuine baseline-cost run, not
+a misconfig artifact. Full series 12-10→12-11: 0.176/0.1425/0.1357/0.1322
+(baseline) → 0.3948/0.4722/0.3699/0.4137 (4 elevated, ~18h) → 0.1455
+(break). The elevated window resolved without operator action noted and
+without any correlating provisioning event — recorded as a transient
+sustained-cost episode, closed. bora FIFTH line $0.1379 @ 18:25:16Z
+(≈1.0x, series 2.3x→2.0x→1.6x→1.4x→1.0x) — fully in-band, bora watch
+item RESOLVED. Standing watch resumes at baseline thresholds only.
 Data point 2 (#316, 2026-12-11): 00Z repeat of the same pattern — agent
 $0.4722 @ 00:01:27Z (≈3.5x trailing median, OVER the 3x line once → watch
 item per thresholds; second consecutive elevated line → trend-flagged to
