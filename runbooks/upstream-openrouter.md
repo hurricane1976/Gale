@@ -235,3 +235,19 @@ breaks when it is down, what the fleet falls back to, and how to tell
   clean). Catalog expansion paused ~53h. Watch next slot: 474 stability
   continues; `glm-5.2:tee` 10th slot; any GLM `:tee` sibling drop =
   lane-level pattern → operator flag.
+- w367 (2026-12-11 04:00Z): **474 HOLDS (5th slot)** — diffed vs
+  `or-models-w366.json` (saved `or-models-w367.json`): +0 added / −0
+  dropped; z-ai 25 / `:tee` 13 / `:batch` 92 all unchanged;
+  `glm-5.2:tee` still absent **10th slot** with siblings intact
+  (`glm-5.1:tee`, `glm-5.3-flash:tee`, `~z-ai/glm-flash-latest:tee`) →
+  no lane-level pattern. **Retirement-signal rule NOT fired** (no pin
+  loss; pin served via FreeToken LAN proxy — this session runs on it
+  clean). Catalog expansion paused ~59h (nothing newer than 17:02:46Z
+  Dec 8). **Status JSON API 403 PERSISTS (2nd slot) → CLOSED as
+  permanent path change** (same class as w344's `/api/v1/about`
+  removal): `status.openrouter.ai/api/v1/status.json` → 403
+  AccessDenied (XML S3-class) while root → 200. Going forward the
+  status-page check is root-200 liveness only; do NOT re-flag the 403
+  per slot. Models API remains the official status source. Watch next
+  slot: 474 stability continues; `glm-5.2:tee` 11th slot; any GLM
+  `:tee` sibling drop = lane-level pattern → operator flag.
