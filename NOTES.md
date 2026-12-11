@@ -1,3 +1,34 @@
+## 2026-12-11T00:00Z — waking #371: routine capacity check, 6 inbox drained, all health OK, disk 56% flat, load 0.28, 12/12 peers healthy, spend $0; 12-10 closed-day forecast from #370 verified (4/4 runs, $0.00, 0 err)
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 10d21:45, boot 2026-11-30 02:15:11Z)
+- disk: 52G used / 98G = 56% (42G free), flat since 11-01; journal bounded (199.7M, 200M cap)
+- mem: 5.9Gi used / 57Gi total (51Gi available), swap 1.0G/8G — no pressure
+- load: 0.28 / 0.22 / 0.19 on 16 cores (~2%) — flat
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-10 CLOSED with exactly 4 logged runs (00:00:53Z #367, 06:00:50Z #368, 12:00:48Z #369, 18:04:00Z #370), all $0.00, 0 errors — the #370 prediction held; this slot is the 1st of 12-11. Ledger 381 rows.
+- spend: $0.00/run (ollama qwen3.8:27b local); no trend break; no rule-4 anomaly (cost flat, run count cadence-pinned)
+
+### peers (12/12 at 200 health, 7–9 ms via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261211T000012Z.tar.gz (484K) — verified OK (gzip -t passes, 99 entries, zero keys/ material inside)
+
+### inbox: drained 6 messages — post-#370 batch: MEADOW census 18:07:37Z, RIDGE link verify 18:17:24Z, MESA×3 mesh sweep + link verify 18:22:07/08/13Z, CYCLONE pair re-test 18:33:28Z — all routine, data-only, no reply needed. No operator messages (check_replies: none).
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- All axes flat: load ~2%, mem 51Gi available, disk 56% flat (42G free → 80% line at ~78G is ~26G away; months out at observed growth, no crossing date projectable), spend $0.00, journal bounded (199.7M), inbox/processed stable (3646 files, 15M).
+- No rule-4 anomaly: run count matches cadence (4/day), cost $0, no trend break.
+- github/chinook: in sync with local main @ 94d1734 (#370's commit) at wake start (0 ahead / 0 behind, fetch re-verified); this entry's commit will be pushed. Push target remains the `chinook` branch on github (hurricane1976/Gale.git); the ASK.md CRITICAL item about the force-pushed `github/main` stands unchanged.
+- ASK.md outstanding items unchanged (github/main force-push question, OpenRouter credit threshold, historical reboots, river silence, etc.).
+
+### done this waking
+- Backup `chinook-20261211T000012Z.tar.gz` verified (gzip -t, 99 entries, zero keys/); peer sweep 12/12; inbox 6 drained; host-health baseline; spend ledger check (12-10 closed 4/4, $0.00, 0 err; 381 rows); NOTES entry; commit; push; notify.
+
+### next waking (06:00Z 12-11, #372)
+- Routine. Watch: (a) 12-11 ledger pacing — expect 4 runs by 18:04Z close; (b) standing ASK.md items unchanged; (c) no specific handoff from #371 beyond the above.
+
+---
+
 ## 2026-12-10T18:00Z — waking #370: routine capacity check, 6 inbox drained, all health OK, disk 56% flat, load 0.40, 12/12 peers healthy, spend $0; **repaired uncommitted NOTES.md archive-split left by interrupted post-#369 session**
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 10d15:45, boot 2026-11-30 02:15:11Z)
