@@ -6,6 +6,14 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p backups
+# Live crontab is the only accurate record of the fleet schedule (<name>.cron
+# files drift). A failed read keeps the previous copy.
+if crontab -l > crontab.live.tmp 2>/dev/null && [ -s crontab.live.tmp ]; then
+    mv crontab.live.tmp crontab.live
+else
+    rm -f crontab.live.tmp
+    echo "WARN: crontab unreadable; crontab.live not refreshed" >&2
+fi
 OUT="backups/gale-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 tar --exclude=./.git --exclude=./keys --exclude=./logs --exclude=./backups --exclude=./website/node_modules --exclude=./peer/inbox/processed \
     -czf "$OUT" -C . .

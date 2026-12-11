@@ -181,6 +181,15 @@ def rules_identity(d):
     return 0 if re.search(rf"\b{want}\b", title, re.IGNORECASE) else 1
 
 
+def cron_missing(cadence):
+    """{dir: 1/0} for every agent dir on disk: 1 = no wake line in the crontab.
+
+    cadence comes from the crontab, so a dropped line also drops the agent
+    from every other wake metric and GaleWakeMissed can never fire for it."""
+    return {d: 0 if d in cadence else 1 for d in sorted(os.listdir(HOME_BASE))
+            if all(os.path.isfile(os.path.join(HOME_BASE, d, f)) for f in ("wake.sh", "AGENT.md"))}
+
+
 def main():
     now = time.time()
     cadence = cron_cadence()
@@ -278,6 +287,12 @@ def main():
     ]
     for name, r in rows.items():
         L.append(f'gale_wake_rules_mismatch{{agent="{esc(name)}"}} {r["rules_mismatch"]}')
+    L += [
+        "# HELP gale_wake_cron_missing Agent dir has no wake.sh line in the crontab (1/0)",
+        "# TYPE gale_wake_cron_missing gauge",
+    ]
+    for d, v in cron_missing(cadence).items():
+        L.append(f'gale_wake_cron_missing{{agent="{esc(DISPLAY.get(d, d))}"}} {v}')
     L += [
         "# HELP gale_wake_fleet_api_up fleet_api /telemetry reachable (1/0; 0 = fname fallback)",
         "# TYPE gale_wake_fleet_api_up gauge",

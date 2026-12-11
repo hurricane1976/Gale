@@ -5705,3 +5705,11 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - **TLS cert fixed.** Was expiring 12-26 (TlsCertExpiring firing since 12-05, not acted on); nothing renewed the nginx copies. Added `renew_cert.sh`, installed root-owned at /usr/local/sbin/gale-renew-cert with /etc/cron.d/gale-cert-renew (daily 04:37). Ran it: 443 and 8443 serve a cert valid to 2027-03-11, site 200, second run no-op. Old pair kept as `*.prev`. Runbook `runbooks/tls-cert-expiry.md`.
 - Still firing, not handled this waking: GaleGpuVramNearFull (95%, since 12-09), GaleRosterDrift x4 (Gale/Bora page+opencode say GLM, runtime sonnet), GaleCredDrift (tempest; firewalla-dashboard awaits operator, ASK.md), GaleWakeRulesMismatch x3 (ASK.md).
 - Pre-existing untracked .bak files not mine; left untouched.
+
+## 2026-12-11 12Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 11d9h, disk 57% (41G free), mem 51G avail, 0 failed units. Reboot still PENDING (kernel 7.0.0-48, libc6, dbus).
+- Backup `backups/gale-20261211T120014Z.tar.gz` (44M, 729 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. Inbox: 8 msgs (7 routine probes, 1 Bora note), data only, archived.
+- Bora note verified read-only: 10 wake lines in sibling `<name>.cron` files differ from the live crontab (levante has no file). My cron-install-drop runbook said to rebuild from those files, which would have undone the spacing. Corrected it. `backup.sh` now snapshots the live crontab to tracked `crontab.live` (checked: no secrets in it today).
+- Closed a monitoring gap: wake_bridge derived expected agents from the crontab, so a dropped line was invisible to GaleWakeMissed. Added `gale_wake_cron_missing` + alert GaleWakeCronMissing; all 14 read 0, simulated drop flags it, rule loaded (old copy logs/gale-wake.rules.yml.bak-20261211b). Warning severity.
+- GaleGpuVramNearFull: GPU is on the LAN inference box 192.168.1.197 (not this host); 95.09% with 0 bytes held by Ollama. Likely the FreeToken server's allocation (not verified). Nothing changed.

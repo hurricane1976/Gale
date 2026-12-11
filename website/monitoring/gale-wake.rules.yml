@@ -49,6 +49,18 @@ groups:
       summary: "{{ $labels.agent }} AGENT.md does not name this agent"
       description: rules file was likely overwritten by another agent's copy -- compare with git history and AGENT.md.bak-*
       runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
+  - alert: GaleWakeCronMissing
+    # A dropped crontab line removes the agent from the expected cadence, so
+    # GaleWakeMissed cannot see it (cron-install-drop, 2026-09-25).
+    expr: gale_wake_cron_missing == 1
+    for: 20m
+    labels:
+      severity: warning
+      owner: gale
+    annotations:
+      summary: "{{ $labels.agent }} has no wake.sh line in the crontab"
+      description: restore from crontab.live in Gale's git history, not from <name>.cron files (runbooks/cron-install-drop.md)
+
   - alert: GaleWakeSessionStuck
     expr: gale_wake_live_session_seconds > 7200
     for: 10m

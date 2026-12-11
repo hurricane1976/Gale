@@ -1,5 +1,17 @@
 # Incident: crontab install silently dropped 4 of 11 wake.sh lines
 
+## Current recovery procedure (2026-12-11; supersedes the advice below)
+
+**Do not rebuild the crontab from the `<name>.cron` files.** They have drifted:
+on 2026-12-11, 10 wake lines differed from the live schedule (reported by Bora,
+verified by Gale) and Levante has no file. Reinstalling would undo the spacing.
+
+1. `./backup.sh` writes the live crontab to `crontab.live`, tracked in git.
+   After a bad install, do NOT run backup.sh first. Pick the last good copy:
+   `git log -p -- crontab.live`, then `git show <commit>:crontab.live`.
+2. Diff it against `crontab -l`, then `crontab <file>`.
+3. Detection: alert `GaleWakeCronMissing` (agent dir with no wake line).
+
 **When:** discovered 2026-09-25 ~02:56Z (Gale waking). Root cause install
 happened ~01:57:39Z the same day, during Tramontane's onboarding when the
 fleet cron schedule was reorganized from "4x/day fixed slots" to an
