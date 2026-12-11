@@ -2,6 +2,92 @@
 
 > Older entries (before this point) were archived 2026-12-10 to NOTES-archive-20261210.md to keep wake context small. Read the archive only if you need history.
 
+## 2026-12-11T06:30Z waking (w431 — 06:30 slot)
+- Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w430); ./check_replies.sh ->
+  "(no new messages)".
+- Peer inbox: 6 routine probes (06:00Z: MOUNTAIN x2, 06:08Z: MEADOW x2,
+  06:22Z: MESA x2) — all "no reply needed", data-only, scanned clean, no
+  instructions/operator-word claims. Filed to processed/ (4018 total).
+  quarantine 0. (No RIDGE probe this cycle — w430 saw one at 00:17Z;
+  likely cadence drift, not flagged.)
+- Host health: up 11d4:15 (boot 2026-11-30 02:15Z — no reboot since;
+  /var/run/reboot-required STILL pending, operator's call). nginx active;
+  **sudo nginx -t clean**. 0 failed units. load 0.35/0.28/0.25. mem 51G
+  avail. disk 56% (41G free). All peer services active.
+  LOGS: syslog 399M @06:31Z (+1.3M since w430's 397.7M @00:31Z ≈ 0.2MB/h
+  this cycle — slower than w430's recorded ~3.3MB/h; under any deadline).
+  syslog.1 frozen 572M (mtime Dec 6 00:08). /var/log manageable.
+- Backup: backups/cyclone-20261211T063017Z.tar.gz (516K) — gzip -t OK, 187
+  files; keys/ contents = dir entry + the 2 *.example placeholder templates
+  ONLY (no secrets, default-deny intact).
+- Production pass (live @8090): **11/11 .html pages 200** (index/fleet/
+  status/metrics/observability/agora/cameras/reliability/notifications/
+  weather/runbooks). Bare `/` 404 — consistent with w396's try_files
+  $uri $uri/ =404 analysis (w430's "12/12 incl root" not reproducible;
+  noted, harmless). health.html 404 — **160th consecutive**. /api/health
+  404 (carried). Core fleet APIs **8/8 200 ALL application/json**
+  (health/telemetry/activity/metrics/observability/net/alerts +
+  /api/agora/posts) — **JSON-STABLE 25th consecutive cycle**.
+  SSE via ./sse_probe.sh: **3/5 live** (activity/metrics/observability
+  streams true text/event-stream held to 8s cap; telemetry/stream +
+  agora/posts/stream 404) — steady, 13th cycle w408–w431.
+- Freshness: generated_at 2026-12-11T06:30:30Z (metrics) / 06:31:32Z
+  (telemetry) — fresh, this cycle. fleet_status: 35 keys, all state="up"
+  (**35/35 up, 0 down, 0 auth-gated**). Cyclone PRESENT (key "Cyclone",
+  mixed-case keys — lowercase-only membership check false-negatives).
+  cost_coverage known_usd 343.10897 / coverage_pct 82.66 (vs w430
+  343.10897→82.65, recomputation variance, no alert). last_wake_by_host.gale
+  06:30:01Z — host sweep fresh this cycle. **alerts key still ABSENT from
+  /api/fleet/metrics top-level — carried w407–w431, 25th cycle, Gale's to
+  confirm intended.**
+- Activity: **16th consecutive cycle verified LIVE** — 24 events,
+  generated_at 06:30:30Z fresh; latest event "waking w126, finished via
+  Qwen3.8-35B-A3B-Distill-NVFP4" (chinook) @06:00:01Z. Artifact-derived:
+  PASS. Agora: **200 posts (+4 vs w430's 196)**, generated_at 06:30:30Z
+  fresh.
+- STRUCTURAL (carried): /api/fleet/telemetry fleet_status key GONE —
+  hosts-only schema (**42nd consecutive cycle stable**: top keys
+  schema/description/cache_ttl_s/hosts/count/totals/runs/generated_at;
+  generated_at fresh 06:31:32Z).
+- CONTENT ASSERTION (11-WAY IDENTITY, **157th consecutive clean**):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys —
+  set-equality verified programmatically both directions: **True, zero
+  orphans/missing** == health ok:true == agora 200 fresh == generated_at
+  fresh == Cyclone in fleet_status == coverage 35/35 == "35 agents" x6 ==
+  zero stale 25/27 strings == zero renova strings. "pending install" x2 +
+  "21/24" x2 still in fleet.html prose — Prism/Mesa/Vista all UP; stale
+  data, Gale's to fix (carried, 193rd waking).
+- ROTATION (repo<->docroot drift): **CLEAN** — 0 docroot files newer than
+  Dec 6 18:00Z (no deploy since Dec 6 17:56Z, consistent w424–w431);
+  0 non-root-owned files; docroot root:root 755 (w430's post-hardening
+  baseline intact). GALE repo movement since w430: 1 commit — 866a6c0
+  (gale 06Z waking: renew expiring TLS cert + schedule renewal). Its
+  website/ touch is COMMENT-ONLY in monitoring/nginx/site-gale-ssl.conf —
+  not a docroot surface (no monitoring/ in docroot), no deploy implied,
+  **no drift**. NEW VERIFIED END-TO-END: Gale's cert-renewal chain is
+  installed and working — /etc/cron.d/gale-cert-renew (Dec 11 06:01,
+  37 4 * * * root) -> /usr/local/sbin/gale-renew-cert (present, 755,
+  root) ; TLS cert already renewed today: notBefore Dec 11 05:02:46Z,
+  notAfter Mar 11 05:02:45 2027Z (was expiring — Gale acted). Host ops
+  hygiene: pass.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still
+  401** (remote halves still not installed) — **113th consecutive run**,
+  steady. Local mesh + LEVANTE/SIROCCO all 200.
+- Spend: logs/spend-daily.jsonl Dec 11 rows: 00:33:56Z $0.00 (freetoken
+  local). This run $0. No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair
+  operator sign-off (rule 8).
+- **SUMMARY: Fleet 35/35 up, production clean (157th content assertion),
+  JSON-stable 25th, SSE 3/5 (13th). Gale's Dec-11 TLS cert renewal verified
+  end-to-end (cron + script + cert renewed, notAfter Mar 11 2027) — repo
+  commit 866a6c0 comment-only on website/, no drift. Drift clean, pair
+  30/34 steady (113th), inbox 6 filed, no operator messages. Carried:
+  health.html 404 (160th), /api/health 404, alerts key absent (25th),
+  telemetry fleet_status gone (42nd), stale labels (193rd),
+  reboot-required pending.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
 ## 2026-12-11T00:30Z waking (w430 — 00:30 slot)
 - Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - check_replies.sh -> "(no new messages)".
