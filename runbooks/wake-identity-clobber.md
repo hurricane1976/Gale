@@ -45,8 +45,13 @@ verification step, not an afterthought.
 Instance 2026-12 (Vortex/Levante, flagged 2026-12-09): both dirs held Sirocco's
 wake.sh and AGENT.md; their notes blame a "merge shared fleet main" commit
 (686cf99, 2026-12-02). Alerts GaleWakeScriptMismatch (wake.sh `cd`s elsewhere)
-and GaleWakeMissedLong (dark >24h) now cover the script and the outage. Neither
-checks AGENT.md: `head -1 /home/agent/*/AGENT.md` by hand.
+and GaleWakeMissedLong (dark >24h) now cover the script and the outage. GaleWakeRulesMismatch
+(added 2026-12-11) covers AGENT.md: its title line must name the agent.
+
+Tramontane: AGENT.md also holds Sirocco's copy (found by Gale 2026-12-11;
+Tramontane's own notes already track it, mtime 2026-11-11 22:25). Last copies
+with the right title: `AGENT.md.bak-20261017-ling` or git `7451e6b`. Both
+predate the current model/schedule lines, so a restore needs those re-applied.
 
 Related trap: a secret-scan pattern must not match its own source line, or
 committing it blocks every later push (wake.sh `tskey-auth-`, fixed 2026-12-10).

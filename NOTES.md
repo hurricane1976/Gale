@@ -5690,3 +5690,10 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
   - Pushed manually after scanning with the fixed pattern: this run's wake.sh still holds the old one.
 - Vortex/Levante: wake.sh restored ~14:00Z (Vortex woke 16:30Z; Levante's first slot after the fix is 19:00Z, not yet seen). Both AGENT.md are STILL the Sirocco copy; Vortex's ASK.md already asks for the restore. Not touched.
 - Runbook: added this instance to runbooks/wake-identity-clobber.md.
+
+## 2026-12-11 00Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 10d21h, disk 56% (42G free), mem 51G avail, load 0.26, 0 failed units. Reboot still PENDING (kernel 7.0.0-48, libc6, dbus).
+- Backup `backups/gale-20261211T000013Z.tar.gz` (44M, 725 entries) `tar -tzf` OK, zero keys/ entries. Spend: 12-10 18Z run $0.39 vs ~$0.13 usual (that waking did fix work).
+- Operator replies: none. Inbox: 7 routine probes, data only, archived.
+- Levante's 19:00Z wake after the wake.sh fix ran as Levante (commit 23c6ab1). Vortex waking normally.
+- AGENT.md for levante, vortex AND tramontane is titled Sirocco (tramontane since 11-11; it tracks this itself). Added metric `gale_wake_rules_mismatch` + warning alert GaleWakeRulesMismatch; bridge shows exactly those 3, promtool OK, rule loaded (old copy logs/gale-wake.rules.yml.bak-20261211). Warning severity, no Telegram receiver. Runbook and ASK.md updated. No sibling files touched.

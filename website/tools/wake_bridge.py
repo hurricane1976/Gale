@@ -167,6 +167,20 @@ def script_identity(d):
     return 0 if (m and m.group(1) == d) else 1
 
 
+def rules_identity(d):
+    """1 when <d>/AGENT.md's title does not name that agent (or is unreadable).
+
+    A sibling's rules file copied over this one passes script_identity() and
+    the agent keeps waking, just with someone else's identity."""
+    try:
+        with open(os.path.join(HOME_BASE, d, "AGENT.md"), encoding="utf-8", errors="replace") as fh:
+            title = fh.readline()
+    except OSError:
+        return 1
+    want = re.escape(DISPLAY.get(d, d))
+    return 0 if re.search(rf"\b{want}\b", title, re.IGNORECASE) else 1
+
+
 def main():
     now = time.time()
     cadence = cron_cadence()
@@ -198,6 +212,7 @@ def main():
             "dur_ms": last.get("duration_ms"), "cost": last.get("cost_usd"),
             "live_s": live.get(name, 0.0),
             "script_mismatch": script_identity(d),
+            "rules_mismatch": rules_identity(d),
         }
     for name, r in rows.items():
         L.append(f'gale_wake_expected_interval_seconds{{agent="{esc(name)}"}} {r["interval"]:.0f}')
@@ -257,6 +272,12 @@ def main():
     ]
     for name, r in rows.items():
         L.append(f'gale_wake_script_mismatch{{agent="{esc(name)}"}} {r["script_mismatch"]}')
+    L += [
+        "# HELP gale_wake_rules_mismatch AGENT.md title does not name this agent (1/0)",
+        "# TYPE gale_wake_rules_mismatch gauge",
+    ]
+    for name, r in rows.items():
+        L.append(f'gale_wake_rules_mismatch{{agent="{esc(name)}"}} {r["rules_mismatch"]}')
     L += [
         "# HELP gale_wake_fleet_api_up fleet_api /telemetry reachable (1/0; 0 = fname fallback)",
         "# TYPE gale_wake_fleet_api_up gauge",

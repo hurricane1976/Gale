@@ -2,6 +2,13 @@
 
 ## Open
 
+- **Three agents are running on Sirocco's AGENT.md (2026-12-11T00Z).**
+  `/home/agent/{levante,vortex,tramontane}/AGENT.md` are titled "Sirocco".
+  Their wake.sh files are correct. Restore needs your word or the owner's
+  session (sibling files, rule 7). Tramontane's own ASK.md already asks;
+  its last right-titled copy is `AGENT.md.bak-20261017-ling` / git `7451e6b`
+  (model and schedule lines are older than current config).
+
 - **Tramontane's AGENT.md `Model:` line is stale (found 2026-10-24T18Z
   roster-drift alert; REAL, unlike the three Gale findings that waking).**
   `/home/agent/tramontane/AGENT.md` line 7 still says

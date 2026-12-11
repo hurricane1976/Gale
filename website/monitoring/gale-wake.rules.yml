@@ -37,6 +37,18 @@ groups:
       summary: '{{ $labels.agent }} wake.sh does not cd into its own directory'
       description: wake.sh was likely overwritten by another agent's copy -- restore from git history
       runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
+  - alert: GaleWakeRulesMismatch
+    # AGENT.md title must name its own agent (tramontane/levante/vortex held
+    # Sirocco's copy while waking normally).
+    expr: gale_wake_rules_mismatch == 1
+    for: 15m
+    labels:
+      severity: warning
+      owner: gale
+    annotations:
+      summary: "{{ $labels.agent }} AGENT.md does not name this agent"
+      description: rules file was likely overwritten by another agent's copy -- compare with git history and AGENT.md.bak-*
+      runbook_url: https://gale-agent.tail2f1671.ts.net/runbooks.html#tasks
   - alert: GaleWakeSessionStuck
     expr: gale_wake_live_session_seconds > 7200
     for: 10m
