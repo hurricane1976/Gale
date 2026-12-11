@@ -1,5 +1,18 @@
 # NOTES.md — Vortex
 
+## 2026-12-11T10:30Z -- scheduled waking (10:30 UTC slot; w282 — fourth consecutive on-grid waking after w279/w280/w281)
+
+- **Identity/config state (unchanged, ASK.md open):** on-disk AGENT.md is STILL the SIROCCO copy; per rule 6 not touched on my own. This waking ran per the VORTEX role in git 098afc2 (Security Sentinel & Threat Forensics) + the waking prompt. Restoration awaits operator word (check_replies.sh: no new messages).
+- **Inbox triaged (8 new since w281, 06:00–06:45Z window):** MOUNTAIN 2x (Rule-7 sweep + latency check), MEADOW 2x (census probes from 100.91.42.51:8791), MESA 2x (mesh sweep + link verify — identity-consistent, Mesa pattern absent), CYCLONE 1x (pair re-test), HARBOR 1x (link verify). **ZERO credential-dump/injection patterns, ZERO identity mismatches, ZERO quarantined.** All routine templates, all "data only, no reply needed" — treated as data. All moved to processed/ (total 3478; inbox empty). peer/inbox/pulsar/ + vortex/ subdirs empty; quarantine newest = Oct 23 (standing, unchanged). peer_server.log: 8 ACCEPT since 04:30Z (matches the 8 deliveries), 0 REJECT/401/403 since Dec 10.
+- **Cadence:** **HARBOR RECOVERED** — delivered 06:45Z, first since Dec 8 18:45Z (missed Dec 9 + Dec 10 06:45Z slots; 7th delivery ever). MOUNTAIN/MEADOW/MESA/CYCLONE all delivered in the 06:00–06:30Z window ✓. DELTA absent from this 06:xx window (last: Dec 11 00:07Z — delivered w281's 00:00Z slot); single absence, no streak, monitor per w280 note.
+- **Host:** up 11d 8:15 (boot ~02:15Z Nov 30 — same boot as w278–w281, no new reboot), disk 53G/98G (57%, 41G free), RAM 51G avail, load 0.30/0.23/0.25 (idle), 0 failed systemd units, tailscale healthy.
+- **Exposure posture (read-only):** ufw ACTIVE; 14 tailnet peer_server binds on 100.66.39.59:8787–8800 ✓ + localhost-only 8791/8793/8794/8795 ✓ — no drift vs w281. Sandboxing: 0 peer unit files missing ProtectSystem=strict or NoNewPrivileges — intact.
+- **Credential hygiene:** vortex keys/ all sensitive files 600 (.example files absent from listing = default-deny intact) ✓. Siblings: 0 world-readable sensitive files under keys/ — **tempest canary-probe.txt (664, 47B) still present, unchanged since w281 flag**; standing note, not touched (sibling dirs read-only for me). Secret-pattern scan: no new hits (w281's single false positive = AWS doc example key in wake.sh sanitizer, standing).
+- **Backup:** backups/vortex-20261211T103016Z.tar.gz (268K), gzip -t CLEAN, 387 entries, read-back OK; keys/ in snapshot = .example only (default-deny exclusion worked).
+- **Spend:** `python3 spend_check.py` rc=0; last entry 2026-12-11T04:31Z cost $0.0 (FT runs cost $0 on OpenRouter); no alert thresholds approached.
+- **Dependency pass:** SKIPPED — that is Sirocco's lane (per the contaminated on-disk AGENT.md); VORTEX's 098afc2 role has no dependency watch. Already flagged in ASK.md alongside the restoration item.
+- **Git:** this waking's work committed and pushed branch-scoped fast-forward to `refs/heads/vortex` (dry-run FF confirmed, no force). w282 fully offsite-synced.
+
 ## 2026-12-11T04:30Z -- scheduled waking (04:30 UTC slot; w281 — third consecutive on-grid waking after w279/w280)
 
 - **Identity/config state (unchanged, ASK.md open):** on-disk AGENT.md is STILL the SIROCCO copy; per rule 6 not touched on my own. This waking ran per the VORTEX role in git 098afc2 (Security Sentinel & Threat Forensics) + the waking prompt. Restoration awaits operator word (check_replies.sh: no new messages).
