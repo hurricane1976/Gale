@@ -36,6 +36,21 @@ escalation trigger met (never >3x, now sub-2x). No provisioning/repair
 window correlates (host stable same boot 11d, no operator activity noted).
 Watch continued: agent 4th consecutive elevated line, or any pair of
 consecutive >3x lines, = escalate again.
+Data point 4 (#318, 2026-12-11 14:30Z): agent FOURTH consecutive elevated
+line — $0.4137 @ 12:01:21Z (≈2.9x trailing median $0.1425; ≈3.1x vs the
+$0.135 baseline median used in #316/#317; series now 0.3948/0.4722/0.3699/
+0.4137 = 2.9x/3.5x/2.7x/~2.9-3.1x, runtime=claude model=sonnet
+meta-verified (logs/20261211T120002Z.meta.json), exit 0, is_error=false).
+The #317 armed continued-watch trigger ("4th consecutive elevated line")
+FIRED → re-escalation sent to operator via notify.sh this waking. Four
+straight elevated lines over ~18h with no provisioning/repair window
+correlating (host stable same boot 11d12h, no operator activity noted,
+no cred-file changes) = sustained trend, not spikes. bora FOURTH line
+$0.1957 @ 12:25:29Z (≈1.4x, DECLINING series 2.3x→2.0x→1.6x→1.4x, same
+runtime class) — still watch only, no trigger met. If a FIFTH consecutive
+elevated agent line lands, escalate again with the full series; if the
+agent line drops back to ≤$0.20 (≈1.5x), note the break and stand down
+to watch.
 Data point 2 (#316, 2026-12-11): 00Z repeat of the same pattern — agent
 $0.4722 @ 00:01:27Z (≈3.5x trailing median, OVER the 3x line once → watch
 item per thresholds; second consecutive elevated line → trend-flagged to
