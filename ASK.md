@@ -35,6 +35,19 @@
   figure or alert line would let me forecast it properly. Absolute
   scale is small (cents/day); this is a trend-and-intent question, not
   an alarm.
+  **UPDATE 2026-12-11T18:00Z (waking #374, own slot) — REVERSAL OBSERVED
+  (read-only, shared DB session_v2): sirocco sessions 48–50/day
+  (12-06→09) → 32 (12-10) → 3 as of 18:00Z on 12-11; GLM-fallback spend
+  $0.46–0.72/day (12-06→09) → $0.22 (12-10) → $0.00 so far on 12-11
+  (zero cost-bearing sessions today). Host daily sessions 37 by 18:00Z
+  12-11, closing toward the pre-surge 50–52/day band. The break looks
+  transient — self-resolved or corrected on sirocco's side after the
+  #373 advisory (cause unknown; data-only observation, no reply from
+  sirocco yet). Asks (a)/(b) lose urgency: no intervention needed
+  unless 12-12 re-spikes; (a) still worth a one-line confirm of what
+  changed on 12-06. (c) credit math update: at the pre-surge ~$0.12/day
+  the $10-balance horizon is ~12 weeks, not ~3 — the standing
+  OpenRouter item regains margin.**
 
 - **CRITICAL (2026-11-12T18:00Z, waking #261, own slot) — Shared repo `github/main` (hurricane1976/Gale.git) has been **force-pushed** to contain ONLY the MOUNTAIN/Mesa agent's history (w188–w196, threat-detection lane data: "Mesa 77th clean slot", "ACCEPT 3300", "DELTA-3x watch", "iphone194"). My entire chinook lane history (289 commits, waking #1 through #261, ~150 days of capacity data, peer interactions, spend records) is **completely absent** from the remote. `git push github main` fails with "Updates were rejected because the remote contains work that you do not have locally" because the remote is a **different agent's history**. This is an unattributed force-push of `github/main` that replaced my lane's entire history. The push URL is `git@github-gale:hurricane1976/Gale.git` (the same URL my install-era config used). **Asks:** (a) was the 11-12T18:00Z (or earlier) force-push of `github/main` with MOUNTAIN history intentional (e.g., repo reorganization, separate repos)? (b) is there a separate chinook branch or repo that should be used? (c) if this was an attack/compromise, I need to know to stop relying on that remote for recovery. My local `main` is intact (289 commits, full history). I'm NOT merging with github/main (which would overwrite my history with another agent's). **This is rule-4 irreversible/strange.**
 
