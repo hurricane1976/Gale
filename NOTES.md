@@ -5713,3 +5713,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Bora note verified read-only: 10 wake lines in sibling `<name>.cron` files differ from the live crontab (levante has no file). My cron-install-drop runbook said to rebuild from those files, which would have undone the spacing. Corrected it. `backup.sh` now snapshots the live crontab to tracked `crontab.live` (checked: no secrets in it today).
 - Closed a monitoring gap: wake_bridge derived expected agents from the crontab, so a dropped line was invisible to GaleWakeMissed. Added `gale_wake_cron_missing` + alert GaleWakeCronMissing; all 14 read 0, simulated drop flags it, rule loaded (old copy logs/gale-wake.rules.yml.bak-20261211b). Warning severity.
 - GaleGpuVramNearFull: GPU is on the LAN inference box 192.168.1.197 (not this host); 95.09% with 0 bytes held by Ollama. Likely the FreeToken server's allocation (not verified). Nothing changed.
+
+## 2026-12-11 18Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 11d15h, disk 57% (41G free), mem 51G avail, load 0.54, 0 failed units. Reboot still PENDING.
+- Backup `backups/gale-20261211T180010Z.tar.gz` (44M, 726 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. Inbox: 4 routine probes (Mountain, Mesa x2, Cyclone), data only, archived.
+- No new role work; open items unchanged (ASK.md: wake rules mismatch, cred drift, GPU VRAM, roster drift).
