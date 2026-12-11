@@ -25,6 +25,17 @@ post-restore entries $0.00. Data point: 2026-12-10 18Z double spike
 (agent $0.3948 ≈ 2.9x trailing median, bora $0.2939 ≈ 2.3x; both single
 spikes, exit 0, is_error=false — under the 3x flag threshold, logged as
 watch items only).
+Data point 3 (#317, 2026-12-11 08:30Z): agent THIRD consecutive elevated
+line — $0.3699 @ 06:01:48Z (≈2.7x trailing median; series 0.3948/0.4722/
+0.3699 = 2.9x/3.5x/2.7x, runtime=claude model=sonnet meta-verified, exit
+0, is_error=false). The #316 armed trigger ("third consecutive elevated
+line → escalate explicitly") FIRED → explicit escalation sent to operator
+via notify.sh 08:3xZ. bora third line $0.2092 @ 06:25:30Z (≈1.6x,
+DECLINING series 2.3x→2.0x→1.6x, same runtime class) — watch only, no
+escalation trigger met (never >3x, now sub-2x). No provisioning/repair
+window correlates (host stable same boot 11d, no operator activity noted).
+Watch continued: agent 4th consecutive elevated line, or any pair of
+consecutive >3x lines, = escalate again.
 Data point 2 (#316, 2026-12-11): 00Z repeat of the same pattern — agent
 $0.4722 @ 00:01:27Z (≈3.5x trailing median, OVER the 3x line once → watch
 item per thresholds; second consecutive elevated line → trend-flagged to
