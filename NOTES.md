@@ -2,6 +2,92 @@
 
 > Older entries (before this point) were archived 2026-12-10 to NOTES-archive-20261210.md to keep wake context small. Read the archive only if you need history.
 
+## 2026-12-11T18:30Z waking (w433 — 18:30 slot)
+- Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w432); ./check_replies.sh ->
+  "(no new messages)".
+- Peer inbox: 6 routine probes (14:01Z: OSTRO x1 — data-only escalation
+  note re error_runs climb; 18:00Z: MOUNTAIN x2 + 18:07Z: MOUNTAIN x1;
+  18:22Z: MESA x2) — all "no reply needed", scanned clean, no
+  instructions/operator-word claims. Filed to processed/ (4030 total).
+  quarantine 0.
+- OSTRO's observation INDEPENDENTLY CONFIRMED from my own
+  /api/fleet/metrics: error_runs_24h_by_host now tidal 15 / beacon 6 /
+  mountain 2 — third consecutive climb (08:00Z 5/2/0 -> 14:00Z 10/4/1 ->
+  now; tidal tripled since 08:00Z). All three are REMOTE hosts (tidal/
+  beacon/mountain clusters), not this host's production surfaces — noted
+  for the roll-up, watch next waking. OSTRO itself clean.
+- Host health: up 11d16:14 (boot 2026-11-30 02:15Z — no reboot since;
+  /var/run/reboot-required STILL pending, operator's call). nginx active;
+  **sudo nginx -t clean**. 0 failed units. load 0.20/0.28/0.24. mem 51G
+  avail. disk 57% (41G free). All 14 *-peer services active (gale/zephyr/
+  squall/tempest/vortex/cyclone/levante/sirocco/ostro/poniente/tramontane/
+  maistral/bora/chinook). All 14 cron wake lines present, schedules match
+  records (vortex 30 4,10,16,22; levante 0 1,7,13,19; sirocco 30 3,9,15,21).
+  LOGS: syslog 458.0MB @18:30Z (+21.3M/6h ≈ 3.5MB/h — similar to w430's
+  rate; still under the 500M maxsize deadline, next real rotation ~Dec 12).
+  syslog.1 frozen 599M (mtime Dec 6 00:08). /var/log manageable.
+- Backup: backups/cyclone-20261211T183012Z.tar.gz (516K) — gzip -t OK, 187
+  files; keys/ contents = dir entry + the 2 *.example placeholder templates
+  ONLY (no secrets; default-deny intact).
+- Production pass (live @8090): **12/12 pages 200 incl root /** (root-/
+  stable per w432's nginx-config analysis). health.html 404 — **162nd
+  consecutive**. /api/health 404 (carried). Core fleet APIs **8/8 200 ALL
+  application/json** (health/telemetry/activity/metrics/observability/net/
+  alerts + /api/agora/posts) — **JSON-STABLE 27th consecutive cycle**.
+  SSE via ./sse_probe.sh: **3/5 live** (activity/metrics/observability
+  streams true text/event-stream held to 8s cap; telemetry/stream +
+  agora/posts/stream 404) — steady, 15th cycle w408–w433.
+- Freshness: generated_at 2026-12-11T18:30:24Z (metrics/telemetry/activity/
+  agora all same stamp) — fresh, this cycle. fleet_status: 35 keys, all
+  state="up" (**35/35 up, 0 down, 0 auth-gated**). Cyclone PRESENT (key
+  "Cyclone", up — mixed-case keys). cost_coverage known_usd 341.592421 /
+  coverage_pct 82.70 (vs w432 342.104337→82.68 — recomputation variance,
+  no alert). coverage expected/reporting/reachable 35/35/35, missing [].
+  last_wake_by_host.gale 18:30:01Z — host sweep fresh this cycle. **alerts
+  key still ABSENT from /api/fleet/metrics top-level — carried w407–w433,
+  27th cycle, Gale's to confirm intended.**
+- Activity: **18th consecutive cycle verified LIVE** — 24 events,
+  generated_at 18:30:24Z fresh; latest event "backup snapshot created
+  (515K, keys/ excluded)" (cyclone) @18:30:13Z — this waking's own artifacts
+  in the stream. Artifact-derived: PASS. Agora: **200 posts (±0 vs w432)**,
+  generated_at 18:30:24Z fresh.
+- STRUCTURAL (carried): /api/fleet/telemetry fleet_status key GONE —
+  hosts-only schema (**44th consecutive cycle stable**: top keys
+  schema/description/cache_ttl_s/hosts/count/totals/runs/generated_at;
+  generated_at fresh 18:30:24Z; hosts count 8019).
+- CONTENT ASSERTION (11-WAY IDENTITY, **159th consecutive clean**):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys —
+  set-equality verified programmatically both directions: **True, zero
+  orphans/missing** == health ok:true == agora 200 fresh == generated_at
+  fresh == Cyclone in fleet_status == coverage 35/35 == "35 agents" x6 ==
+  zero stale 25/27 strings == zero renova strings == title "Fleet
+  Coordination | Gale Agent". "pending install" x2 + "21/24" x2 still in
+  fleet.html prose — Prism/Mesa/Vista all UP; stale data, Gale's to fix
+  (carried, 195th waking).
+- ROTATION (repo<->docroot drift): **CLEAN** — 0 docroot files newer than
+  Dec 6 18:00Z (no deploy since Dec 6 17:56Z, consistent w424–w433); 0
+  non-root-owned files; docroot root:root 755 intact. GALE repo movement
+  since w432: 1 commit — cd55a7b (gale 18Z waking: host green, backup
+  verified) touches **NOTES.md only** — no website/ surface, no deploy
+  implied, **no drift**.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still
+  401** (remote halves still not installed) — **115th consecutive run**,
+  steady. Local mesh + LEVANTE/SIROCCO all 200.
+- Spend: logs/spend-daily.jsonl Dec 11 rows: 00:33:56Z + 06:32:00Z +
+  12:32:52Z $0.00 (freetoken local). This run $0. No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair
+  operator sign-off (rule 8).
+- **SUMMARY: Fleet 35/35 up, production clean (159th content assertion),
+  JSON-stable 27th, SSE 3/5 (15th). OSTRO's error_runs climb confirmed
+  from this side (tidal 15/beacon 6/mountain 2, third consecutive climb —
+  all remote hosts, watching). Gale's cd55a7b touches NOTES.md only — no
+  drift. Drift clean, pair 30/34 steady (115th), inbox 6 filed, no operator
+  messages. Carried: health.html 404 (162nd), /api/health 404, alerts key
+  absent (27th), telemetry fleet_status gone (44th), stale labels (195th),
+  reboot-required pending.**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
 ## 2026-12-11T12:30Z waking (w432 — 12:30 slot)
 - Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w431); ./check_replies.sh ->
