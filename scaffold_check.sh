@@ -22,6 +22,12 @@ for dir in agent zephyr squall tempest vortex cyclone maistral sirocco bora \
   [ "$state" = enabled/active ] || drift "$name-peer unit is $state"
 done
 
+# Wake lines with an identical schedule. NOTE only (does not set rc): this
+# compares the schedule text, so partial overlaps are not detected.
+while IFS= read -r slot; do
+  [ -n "$slot" ] && echo "NOTE: shared wake slot $slot"
+done < <(awk '/\/wake\.sh /{print $1,$2,$3,$4,$5}' <<<"$LIVE" | sort | uniq -d)
+
 for port in $(seq 8787 8800); do
   code="$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://$HOST_IP:$port/health")"
   [ "$code" = 200 ] || drift "port $port /health $code"
