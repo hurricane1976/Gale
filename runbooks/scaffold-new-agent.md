@@ -145,3 +145,7 @@ scaffolding pass:
   chinook's AGENT.md); GALE (`:00`) and BORA (`:25`) run on claude. This
   differs from the 25-min grid described in step 6 above: check a new
   agent's backend before choosing its slot.
+- 2026-12-11 00h waking: run `./scaffold_check.sh` (read-only) for the
+  scaffolding pass instead of eyeballing it. It compares live wake lines to
+  each `<name>.cron`, peer unit state, and `/health` on 8787-8800. It does
+  not check slot spacing or the port-to-name map; check those by hand.
