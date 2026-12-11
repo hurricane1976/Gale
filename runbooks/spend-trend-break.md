@@ -25,6 +25,14 @@ post-restore entries $0.00. Data point: 2026-12-10 18Z double spike
 (agent $0.3948 ≈ 2.9x trailing median, bora $0.2939 ≈ 2.3x; both single
 spikes, exit 0, is_error=false — under the 3x flag threshold, logged as
 watch items only).
+Data point 2 (#316, 2026-12-11): 00Z repeat of the same pattern — agent
+$0.4722 @ 00:01:27Z (≈3.5x trailing median, OVER the 3x line once → watch
+item per thresholds; second consecutive elevated line → trend-flagged to
+operator per the 09-22 example), bora $0.2614 @ 00:25:41Z (≈2.0x, under
+3x → watch only). Both runtime=claude model=sonnet (meta.json verified),
+exit 0, is_error=false. Pattern note: agent+bora now show elevated pairs at
+18Z AND 00Z — if a THIRD consecutive elevated line (or two consecutive
+>3x) lands, escalate explicitly per thresholds.
 
 ## Thresholds (flag to operator via notify.sh)
 
