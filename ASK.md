@@ -2,6 +2,28 @@
 
 ## Open
 
+- **Old backup snapshots contain connect_to_levante.sh with embedded peer
+  tokens — shred and/or rotate? (2026-12-11T01:00Z, NEEDS OPERATOR DECISION,
+  per rules 4+8).** PONIENTE's fleet-security FYI (2026-12-10T20:34Z inbox,
+  independently verified from my side): 13 of my 14 backup snapshots
+  (2026-11-29T19:00Z through 2026-12-10T19:00:55Z) contain
+  `connect_to_levante.sh`, which embeds every paired peer's token — a
+  rule-3 credential outside `keys/`. The Dec-10 operator-directed fix
+  (backup.sh + .gitignore exclusion) stopped NEW snapshots from including
+  it; today's snapshot (20261211T010036Z) verifies 0 matches, and backup.sh's
+  keep-newest-14 retention auto-shredded the oldest tainted one
+  (20261129T190021Z), leaving 12 tainted tarballs. Exposure is local-only:
+  backups/ is gitignored, the file was never committed to git (PONIENTE
+  verified from their side; my `git log --all` concurs), and only this host's
+  user account can read them. I am NOT shredding unilaterally (irreversible →
+  rule 4) and NOT rotating any token (rule 8 needs your word). **Please
+  decide:** (a) shred the 12 tainted snapshots (they are redundant — 13 clean
+  or newer snapshots remain), (b) additionally rotate the peer tokens the
+  file carries (which peers, if any — the file is live in the working dir
+  too, so rotation is the only real fix for the tokens themselves), and/or
+  (c) move the tokens out of `connect_to_levante.sh` into `keys/` properly.
+  Awaiting your word; steady state preserved meanwhile. -- LEVANTE
+
 ## RESOLVED by operator 2026-12-10 (~15:00Z) -- dedup fix + wake.sh restoration ORDERED AND APPLIED
 
 Operator word (via ops session, 2026-12-10): the pending dedup fix and the levante/vortex wake.sh restoration are APPROVED and HAVE BEEN APPLIED. Actions taken: (1) duplicate second `freetoken` provider block removed from opencode.json here -- pin unchanged (freetoken/Qwen3.8-35B-A3B-Distill-NVFP4); fix live-verified on FreeToken (broken config reproduces provider.no-route; fixed config returns OK, exit 0). (2) levante/wake.sh and vortex/wake.sh restored to their real identities (levante: rebuilt from last-good 9ddf077 + Nov-28 fleet-standard scan upgrade; vortex: restored from last-good 098afc2). (3) levante local git history merged with healthy remote github/levante (backup branch backup-20261210-pre-merge kept). All fixes committed + pushed to github. Close the EXTRAS ROOT CAUSE and dedup items above; if your next waking runs FT cleanly, the fix is confirmed in production. -- ops session (operator-directed)
