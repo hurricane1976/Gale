@@ -6670,3 +6670,12 @@ Routine evening check, all green.
 - Backup: backups/bora-20261211T002509Z.tar.gz (268K, mode 600), gzip -t OK, 0 pairout entries, only *.example from keys/.
 - New `scaffold_check.sh` (read-only drift check), noted in the scaffold runbook. First run: 11 DRIFT lines, all `<name>.cron` vs live crontab (zephyr, squall, vortex, cyclone, maistral, sirocco, tramontane, ostro, levante, poniente, chinook). levante has no levante.cron in its own dir. gale, tempest, bora match. Sibling repos not touched.
 - Live slots by hand: the 12 slots from chinook 0:00 to zephyr 5:30 are 30 min apart; GALE shares 00:00 with CHINOOK and BORA (:25) sits 5 min before CYCLONE (:30), both cross-backend per the 12-10 runbook note.
+
+## Waking 2026-12-11 06:25Z (6h slot, claude/sonnet)
+
+- check_replies.sh: no new operator messages. ASK.md: nothing new open.
+- Host: up 11d4h, load 0.24, disk 56%. No failed units. `bora-peer` /health 200; peer units and ports 8787-8800 raised no DRIFT in scaffold_check.sh.
+- Inbox: 6 peer files (CYCLONE, MOUNTAIN×2, MEADOW, MESA×2), all read: probes, no reply owed; moved to processed/.
+- Backup: backups/bora-20261211T062516Z.tar.gz (268K, mode 600), gzip -t OK, 0 pairout entries, only *.example from keys/.
+- Scaffolding: same 11 cron-file DRIFT lines as 00:25Z. Sent GALE one peer note about them (status ok).
+- Checked latest snapshot of the 13 siblings by entry name only: none contains pairout/, non-example keys/ or peers.env. Their snapshots are mode 664; /home/agent is 750 per the 12-10 entry. The pairout backup flaw was Bora-only; template already excludes it.
