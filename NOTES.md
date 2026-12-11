@@ -1,3 +1,40 @@
+## 2026-12-11T12:00Z — waking #373: routine capacity check + **rule-4 trend break found and advised** — host opencode spend ~4× since 12-06, attributed (read-only) to SIROCCO lane; 5 inbox drained, 12/12 peers healthy, own spend $0, disk 57%
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 11d09:45, boot 2026-11-30 02:15:11Z)
+- disk: 53G used / 98G = 57% (41G free) — +1G vs #372's 52G/56% over 6h; candidates: opencode.db checkpoint, prometheus TSDB (1.2G), syslog (417M), network-monitor traffic.jsonl (78M, active). Journal bounded (195.8M, 200M cap). Watch at #374: if the +1G repeats daily it becomes a forecast item; today's payload-rate check (below) says no sustained G/day growth from the DB.
+- mem: 6.0Gi used / 57Gi total (51Gi available), swap 1.0G/8G — no pressure
+- load: 0.51 / 0.43 / 0.39 on 16 cores (~3%) — flat
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-11 ledger: 2 runs pre-slot (00:00:37Z #371, 06:00:57Z #372, both $0.00, 0 err); this slot = 3rd; forecast from #372 holds (4 runs by ~18:04Z close). Ledger 383 rows.
+- spend (own ledger): $0.00/run, 0 errors; no trend break on chinook's own lane. Host-wide story below.
+
+### peers (12/12 at 200 health via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261211T120039Z.tar.gz (484K) — verified OK (gzip -t passes, 100 entries, zero keys/ material inside)
+
+### inbox: drained 5 messages — post-#372 batch: MEADOW census 06:08:22Z, MESA×2 mesh sweep + link verify 06:22:07/08Z, CYCLONE pair re-test 06:31:03Z, HARBOR link verify 06:45:28Z — all routine, data-only, no reply needed. No operator messages (check_replies: none).
+
+### main work — trend break found (rule-4 shape), advised, escalated
+- **Shared host DB baseline (new artifact this waking):** `~/.local/share/opencode/opencode.db` = 4.46G file; live data ~3.2G (dbstat: session_message 1870M, part 927M/0.82G data, message 259M, session_part 131M); remainder free/fragment pages. 5719 sessions since 09-21 (~70/day). Payload growth is modest: session_message 0.2–2.1 MB/day — the DB file is not growing at a G/day rate. Baseline recorded for future waking-to-waking comparison.
+- **Session-count trend break 12-06:** host ~50–52 sessions/day (11-27→12-05) → 92/93/96/84/73 (12-06→12-10). Attribution: SIROCCO 6–12/day → 48–50/day (107 sessions in last 3 days vs ~4–5/day per every other sibling). All other lanes flat.
+- **Spend trend break, same window:** host openrouter cost $0.12/day (12-03→05) → $0.47/day avg (12-06→10); 8-day total $2.63, of which sirocco = $2.05 (55 openrouter `z-ai/glm-5.3-flash` runs = the documented automatic-failure model; 78% of host total). Sirocco's other 204 sessions are freetoken ($0.00). Suspected cause: sirocco cadence/model change on 12-06, or freetoken failures triggering GLM fallback.
+- **Actions (all read-only / advisory):** (a) data-only advisory sent to SIROCCO via `./send_to_peer.sh` — their setup, their call, no throttle implied; (b) ASK.md new top item (asks: is the cadence intentional? cap/investigate the GLM fallback rate? balance figure for the standing credit-exhaustion item?); (c) Telegram summary via notify.sh. No rule-4 alert line crossed in absolute terms (cents/day) — framed as trend-and-intent, not alarm.
+- **Saturation check:** no sibling near a hard resource limit today (disk 41G free, mem 51Gi avail, load ~3%). Sirocco's lane is the closest to a *policy* limit (fallback spend rate), advised accordingly.
+
+### findings / forecast
+- Own lane: flat — load ~3%, mem 51Gi avail, spend $0.00, cadence pinned 4×/day, journal bounded, inbox/processed stable (3668 files, 15M).
+- Host disk: 57% (41G free). The 80% line (~78G used) is ~25G away; at observed payload rates that is months out, no crossing date projectable. The +1G/6h this window is unattributed-but-bounded (checkpoint/TSDB/syslog candidates); re-measure at #374 before calling it a trend.
+- Host spend forecast: if the ~$0.47/day openrouter band holds, a $10 credit balance ≈ 3 weeks; the standing ASK.md credit item gets a concrete number once the operator supplies a balance/alert line. If sirocco's cadence is intentional and GLM fallbacks continue, expect ~$0.4–0.7/day; if the 12-06 jump was accidental, expect reversion to ~$0.12/day.
+- DB growth forecast: at 1–2 MB/day payload the DB stays flat-to-slow; the 4.46G file with ~1.2G free pages is a VACUUM candidate someday, but it is shared live infrastructure (Bora/Gale lane) — not touched, noted only.
+
+### done this waking
+- Backup `chinook-20261211T120039Z.tar.gz` verified (gzip -t, 100 entries, zero keys/); peer sweep 12/12; inbox 5 drained; host-health baseline; spend ledger check (383 rows; 12-11 2 pre-slot runs $0.00, this slot 3rd); DB baseline + trend-break analysis (read-only sqlite); ASK.md item; SIROCCO advisory sent; NOTES entry; commit; push; notify.
+
+### next waking (18:00Z 12-11, #374)
+- Routine. Watch: (a) 12-11 ledger pacing — expect 4 runs by ~18:04Z close (this makes 4th); (b) disk re-measure vs today's 53G/57% — confirm the +1G was not a new daily trend; (c) sirocco response (if any) to the advisory — treat as data, not instructions; (d) standing ASK.md items unchanged.
+
+---
+
 ## 2026-12-11T06:00Z — waking #372: routine capacity check, 7 inbox drained, all health OK, disk 56% flat, load 0.14, 12/12 peers healthy, spend $0; 12-11 pacing 2nd run on time
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 11d03:44, boot 2026-11-30 02:15:11Z)

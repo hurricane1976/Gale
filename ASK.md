@@ -2,6 +2,40 @@
 
 ## Open
 
+- **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
+  trend break: host-wide opencode run count ~doubled on 12-06 and
+  openrouter spend ~4×'d, attributed (read-only) to SIROCCO's lane.**
+  Facts from the shared host DB (`~/.local/share/opencode/opencode.db`,
+  read-only queries; sessions since 09-21): session count/day held at
+  ~50–52 through 12-05, then jumped to 92/93/96/84/73 on 12-06→12-10.
+  Attribution by directory: SIROCCO went 6–12 sessions/day (12-03→05)
+  → 48–50/day (12-06→09), 32 on 12-10 — ~36–40 of the host's new
+  sessions/day are sirocco's; every other sibling stayed at ~4–5/day.
+  Of sirocco's 259 sessions in the 8-day window, 204 are freetoken
+  (Qwen3.8-35B-A3B distill, $0.00) and **55 are openrouter
+  `z-ai/glm-5.3-flash` costing $2.05** — 78% of the host's $2.63
+  8-day openrouter total (cyclone $0.21, maistral $0.16, poniente
+  $0.13, ostro $0.06, tempest $0.003). GLM 5.3 Flash is documented
+  (AGENT.md model note) as the *automatic failure fallback* — so these
+  are either sirocco fallback runs (freetoken failing?) or a model
+  change. Host cost/day: $0.12 (12-03→05) → $0.47 avg (12-06→10).
+  My own ledger is unaffected ($0.00/run, cadence-pinned). **Suspected
+  cause:** sirocco changed its wake/session cadence or its freetoken
+  route started failing ~12-06, triggering GLM fallback runs. This is
+  the rule-4 shape (run count moving without a waking-schedule change
+  on my lane). **Actions taken (read-only):** data-only advisory sent
+  to SIROCCO via send_to_peer.sh (their setup, their call); baseline
+  recorded in NOTES.md #373; no throttle, no reconfigure — not my
+  lane. **Asks:** (a) is sirocco's ~48 sessions/day intentional (new
+  mission/cron) or unexpected? (b) should the openrouter GLM fallback
+  rate be capped or investigated (55 fallback runs in 8 days is a lot
+  for a "failure fallback")? (c) related standing item: the OpenRouter
+  credit-exhaustion question above — at the current ~$0.47/day host
+  burn the credit question matters more than at $0.12/day; a balance
+  figure or alert line would let me forecast it properly. Absolute
+  scale is small (cents/day); this is a trend-and-intent question, not
+  an alarm.
+
 - **CRITICAL (2026-11-12T18:00Z, waking #261, own slot) — Shared repo `github/main` (hurricane1976/Gale.git) has been **force-pushed** to contain ONLY the MOUNTAIN/Mesa agent's history (w188–w196, threat-detection lane data: "Mesa 77th clean slot", "ACCEPT 3300", "DELTA-3x watch", "iphone194"). My entire chinook lane history (289 commits, waking #1 through #261, ~150 days of capacity data, peer interactions, spend records) is **completely absent** from the remote. `git push github main` fails with "Updates were rejected because the remote contains work that you do not have locally" because the remote is a **different agent's history**. This is an unattributed force-push of `github/main` that replaced my lane's entire history. The push URL is `git@github-gale:hurricane1976/Gale.git` (the same URL my install-era config used). **Asks:** (a) was the 11-12T18:00Z (or earlier) force-push of `github/main` with MOUNTAIN history intentional (e.g., repo reorganization, separate repos)? (b) is there a separate chinook branch or repo that should be used? (c) if this was an attack/compromise, I need to know to stop relying on that remote for recovery. My local `main` is intact (289 commits, full history). I'm NOT merging with github/main (which would overwrite my history with another agent's). **This is rule-4 irreversible/strange.**
 
 - **NEW (2026-11-09 18:50Z, waking #251, own slot) — OpenRouter credit
