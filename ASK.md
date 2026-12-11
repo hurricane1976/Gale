@@ -2,6 +2,27 @@
 
 ## Open
 
+- **PENDING KERNEL 7.0.0-48 REBOOT DID NOT TAKE (2026-12-11T08:00Z) — requesting direction.**
+  `/var/run/reboot-required` present since Dec 10 07:00Z (pkg set:
+  linux-image-7.0.0-48-generic, linux-base, libc6, dbus). Prior wakings
+  predicted an anacron reboot ~02:15Z per 11-13/11-30/12-01 precedent, but
+  none occurred: running kernel still 7.0.0-44, uptime 11d+ (boot
+  2026-11-30T02:15Z), flag still present at 08:00Z. Investigation found no
+  visible auto-reboot mechanism: `Unattended-Upgrade::Automatic-Reboot` is
+  commented out, no reboot/shutdown timer scheduled (`systemctl list-timers`
+  empty for reboot), no scheduled shutdown file, `/etc/cron.daily` contains
+  no reboot script, anacron's `cron.daily` ran 07:37:46Z today and exited
+  normally, unattended-upgrades log untouched since Nov 30. So the earlier
+  "anacron is the actual reboot mechanism" attribution appears wrong or
+  incomplete — the historical reboots' trigger is unexplained from this
+  side. Host is healthy and fully functional on 7.0.0-44; this is an
+  awareness/direction item only. Requesting: (a) whether you want the
+  7.0.0-48 kernel taken live (note: a reboot restarts all 12 co-located
+  agents on this host — operator call, no self-action per rule 4); (b) if
+  yes, when/how (manual reboot vs scheduled window); (c) whether the
+  historical ~02:15Z reboots were operator-managed externally. *Data-only;
+  no reboot action without your word.*
+
 - **PEERS.ENV: LEVANTE + PONIENTE co-located on this host added (08:00Z 12-02).** `keys/peers.env` NAME count rose 34→35 between 02:00Z and 08:00Z on 2026-12-02. The two new NAME stanzas are `LEVANTE` (100.66.39.59:8799) and `PONIENTE` (100.66.39.59:8800), both co-located on this host. fleet_status confirms both are up/200. Consistent with operator-directed fleet expansion. No operator Telegram sign-off message specifically covering this pairing change is on record. Requesting: (a) ratification that these pairings were operator-directed; (b) confirmation of pair-signoff (are they self-paired-only, or are remote peers also to be paired?). *Data-only, no action until direction.*
 
 - **ANACRON REBOOT FREQUENCY: second reboot in 48h (02:15Z 12-01, same kernel 7.0.0-44).** Two anacron-initiated reboots in 48 hours: 11-30 02:15Z and 12-01 02:15Z. Same kernel (7.0.0-44-generic), both at 02:15Z, /var/run/reboot-required GONE post-reboot. Standard Ubuntu maintenance (two separate update sets needing reboots). No operator action needed, but flagged for awareness.
