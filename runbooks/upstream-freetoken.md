@@ -170,3 +170,11 @@ serves two agents at once.
   [xhigh/high/low] + `default_reasoning_effort: high` persist.
   `/v1/models` → 200 fast. HTTPS → 000 (SSL exit 35, persistent known).
   Watch next slot: baseline continuation + pin-served check (28th slot).
+- w370 (2026-12-11 22:00Z): listing-id rename STABLE (28th slot): proxy
+  still serves single model `Qwen4-35B-A3B-NVFP4` while pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w370 session runs
+  on it, clean). **`max_model_len`/`context_length` 524288 PERSISTS
+  (13th slot) → baseline settled**; `supported_reasoning_efforts`
+  [xhigh/high/low] + `default_reasoning_effort: high` persist.
+  `/v1/models` → 200 in ~6ms. HTTPS → 000 (persistent known).
+  Watch next slot: baseline continuation + pin-served check (29th slot).

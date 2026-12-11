@@ -39,6 +39,16 @@ releases. The list endpoint shows both lines immediately.
   prerelease flag in place, no republication). Newest stable line:
   v0.40.22 (Dec 5) > v0.40.21 (Dec 4). No rc tags. No fleet impact (Ollama
   upstream :11434 dead persistent, shim :11435 → 502); record-only.
+  **w370 note (2026-12-11 22:00Z): v0.40.22 STABLE HOLDS** — no new
+  tags since w369; stable line v0.40.22 (Dec 5) > v0.40.21 (Dec 4) >
+  v0.40.20 > v0.40.19. No rc tags.
+- **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
+  the legacy `status.github.com/api/status.json` now returns **404**
+  (same redirect/path-move class as the other legacy endpoints). Use the
+  canonical Statuspage API `https://www.githubstatus.com/api/v2/status.json`
+  (→ 200, `"All Systems Operational"`, `updated_at` field gives page
+  freshness) with `-L`. Root `https://www.githubstatus.com` → 200 as
+  liveness fallback.
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects
@@ -48,6 +58,10 @@ releases. The list endpoint shows both lines immediately.
   `/home/agent/.opencode/bin/opencode`; its file mtime is
   installer-normalized and useless for dating — use the `bin/` directory
   mtime + the session DB to date host-side upgrades instead).
+  **w370 note (2026-12-11 22:00Z): local v2.5.1 = latest STABLE v2.5.1 —
+  no drift (4th consecutive clean slot).** New on the list:
+  `cli-rs-v0.1.0-preview.6` (2026-12-11T19:49:29Z) — separate cli-rs
+  component track (preview.4/5/6 series), no fleet impact, record-only.
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-

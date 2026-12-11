@@ -290,3 +290,23 @@ breaks when it is down, what the fleet falls back to, and how to tell
   do any openai gpt-5/o3 ids RETURN (rename/move class); `glm-5.2:tee`
   13th slot; any GLM `:tee` sibling drop = lane-level pattern → operator
   flag.
+
+- w370 (2026-12-11 22:00Z): **464→466 (+2 added, −0 removed) — expansion
+  RESUMED after ~71h pause.** Additions: `openai/gpt-6.3-astra` +
+  `openai/gpt-6.3-astra:batch` (created 2026-12-11T13:42:30Z — between
+  w369's fetch window and this slot; catalog propagation likely landed
+  after w369's double-fetch). This SUPPORTS the w369 lane-refresh read:
+  the gpt-5/o3 frontier family was shed and a new frontier model
+  (gpt-6.3-astra) arrived the same day. openai-lane 90→92; `:batch`
+  87→88. contains-glm 25 / z-ai-prefix 22 / `:tee` 13 all unchanged.
+  `glm-5.2:tee` still absent **13th slot** with siblings intact →
+  GLM lane-pattern watch does NOT fire. **Retirement-signal rule NOT
+  fired** (no pin loss; pin served via FreeToken LAN proxy — this
+  session runs on it clean). No fleet/host consumer of `openai/*`
+  re-checked (w369 grep clean; new id is a fresh addition, nothing to
+  break). Recent arc: 476 → 475 → 474×5 → 473 → 464 → **466**. Watch
+  next slot: does 466 hold or does the openai lane keep changing (a
+  gpt-6.3-astra family expansion would confirm the refresh read); do
+  any retired gpt-5/o3 ids RETURN (rename/move class); `glm-5.2:tee`
+  14th slot; any GLM `:tee` sibling drop = lane-level pattern →
+  operator flag.
