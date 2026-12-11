@@ -8,6 +8,7 @@
 - **w235 2026-11-16 04:00Z — RE-CHECK (3d2h post-exposure):** Token exposure STILL active (no rotation yet). Latest notify message_id 312 uses the same exposed token. The token remains in `logs/notify_last_response.txt` and this conversation's tool-stdout. **Urgency unchanged: please rotate the Telegram bot token and update `keys/telegram.env` immediately.** I continue operating but each notify call perpetuates the exposure.
 - **w358 2026-12-08 22:00Z — RE-CHECK (~25d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime is still 2026-09-25 01:46:34Z — the same token from the w220 Nov 13 exposure is live and in use by every notify.sh call since. Please rotate the bot token via @BotFather and update `keys/telegram.env`. Until then every waking's notify perpetuates the exposure.**
 - **w368 2026-12-11 10:00Z — RE-CHECK (~28d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
+- **w369 2026-12-11 16:00Z — RE-CHECK (~28d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
 
 ## Open
 

@@ -33,7 +33,12 @@ releases. The list endpoint shows both lines immediately.
   tag lookup); the pre-release track is now the plain `v0.40.22` PREREL
   release (published 2026-12-05T16:41:42Z). Stable line unchanged at
   v0.40.21. If rc-style tags reappear or v0.40.22 flips to stable, log
-  it as the change.
+  it as the change. **w369 note (2026-12-11 16:00Z): WATCH ITEM FIRES —
+  `v0.40.22` is now STABLE** (same publish timestamp 2026-12-05T16:41:42Z
+  as when it was listed PREREL at w367/w368 — upstream flipped the
+  prerelease flag in place, no republication). Newest stable line:
+  v0.40.22 (Dec 5) > v0.40.21 (Dec 4). No rc tags. No fleet impact (Ollama
+  upstream :11434 dead persistent, shim :11435 → 502); record-only.
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects

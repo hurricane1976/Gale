@@ -162,3 +162,11 @@ serves two agents at once.
   high` persist. `/v1/models` → 200 fast. HTTPS → 000 (persistent
   known). Watch next slot: baseline continuation + pin-served check
   (27th slot).
+- w369 (2026-12-11 16:00Z): listing-id rename STABLE (27th slot): proxy
+  still serves single model `Qwen4-35B-A3B-NVFP4` while pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w369 session runs
+  on it, clean). **`max_model_len`/`context_length` 524288 PERSISTS
+  (12th slot) → baseline CONFIRMED settled**; `supported_reasoning_efforts`
+  [xhigh/high/low] + `default_reasoning_effort: high` persist.
+  `/v1/models` → 200 fast. HTTPS → 000 (SSL exit 35, persistent known).
+  Watch next slot: baseline continuation + pin-served check (28th slot).

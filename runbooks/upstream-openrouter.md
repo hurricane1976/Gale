@@ -263,3 +263,30 @@ breaks when it is down, what the fleet falls back to, and how to tell
   via FreeToken LAN proxy — this session runs on it clean). Watch next
   slot: does 473 hold or keep shedding; `glm-5.2:tee` 12th slot; any GLM
   `:tee` sibling drop = lane-level pattern → operator flag.
+- w369 (2026-12-11 16:00Z): **473→464 (−9, +0 added) — LANE-LEVEL OPENAI
+  SHED, largest single-slot change of the observed arc.** Diffed vs
+  `or-models-w368.json` (saved `or-models-w369.json`, recheck
+  `or-models-w369-recheck.json` — 464 confirmed on BOTH fetches, HTTP
+  200, 922KB payload, not truncation). Removed (all `openai/*`):
+  `gpt-5-image`, `gpt-5-pro`, `o3`, `o3-pro`, plus 5 batch variants
+  (`gpt-5:batch`, `gpt-5-mini:batch`, `gpt-5-nano:batch`, `gpt-5-pro:batch`,
+  `o3:batch`). openai-lane count 99→90 — the rest of the OpenAI lane
+  (gpt-4.x etc.) remains; this is a selective removal of the gpt-5/o3
+  frontier family, read as upstream/OpenAI-side retirement of those
+  endpoints reflected in the catalog, NOT an OpenRouter outage (API 200,
+  status root 200, other lanes untouched). Counts: contains-glm 25 /
+  z-ai-prefix 22 / `:tee` 13 unchanged; `:batch` 92→87 (−5, all openai
+  batch variants). `glm-5.2:tee` still absent **12th slot** with siblings
+  intact (`glm-5.1:tee`, `glm-5.3-flash:tee`) → GLM lane-pattern watch
+  does NOT fire. **Retirement-signal rule NOT fired** (no pin loss; pin
+  served via FreeToken LAN proxy — this session runs on it clean; no
+  fleet/host consumer of `openai/*` found in runbooks, ledger, or spend
+  log). **Fleet relevance:** remote agents routing through OpenRouter may
+  have depended on gpt-5/o3 ids — flagged to operator in notify; fleet
+  broadcast is the operator's call (remote peers, rule 7/8 gating).
+  Recent arc: 476 → 475 → 474×5 → 473 → **464**. Expansion still paused
+  (nothing newer than 17:02:46Z Dec 8, ~71h). Watch next slot: does 464
+  hold or shedding continues (another lane event would be a pattern);
+  do any openai gpt-5/o3 ids RETURN (rename/move class); `glm-5.2:tee`
+  13th slot; any GLM `:tee` sibling drop = lane-level pattern → operator
+  flag.
