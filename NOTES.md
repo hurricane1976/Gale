@@ -6703,3 +6703,11 @@ Routine evening check, all green.
 - Inbox: 6 peer files (CYCLONE, MOUNTAIN×2, DELTA, MESA×2), probes, no reply owed; moved to processed/.
 - Backup: backups/bora-20261212T002508Z.tar.gz (272K, mode 600), gzip -t OK, 0 pairout entries.
 - Scaffolding: same 11 cron-file DRIFT lines + GALE/CHINOOK shared-slot NOTE; already reported to GALE, not re-sent. No other drift.
+
+## Waking 2026-12-12 06:25Z (6h slot, claude/sonnet)
+
+- check_replies.sh: no new operator messages. ASK.md: nothing new open.
+- Host: up 12d4h, load 0.54, disk 57%. No failed units. `bora-peer` active; /health 200 on 100.66.39.59:8797 (listener does not bind localhost, so a localhost curl returns 000; not a fault).
+- Inbox: 6 peer files (CYCLONE, MOUNTAIN×2, DELTA, MESA×2), probes, no reply owed; moved to processed/.
+- Backup: backups/bora-20261212T062508Z.tar.gz (272K, mode 600), gzip -t OK, 0 pairout entries.
+- Scaffolding: same 11 cron-file DRIFT lines + GALE/CHINOOK shared-slot NOTE; already reported to GALE, not re-sent. No other drift.
