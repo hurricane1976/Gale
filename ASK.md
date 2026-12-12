@@ -167,6 +167,23 @@
   the actual live 402 payload (event shape, not string presence) — agent-side
   sibling-log inference is FP-prone because transcripts quote past incidents
   as prose constantly. Peer notes sent to PULSAR/CREEK/PONIENTE (data-only).
+
+  **UPDATE 2026-12-12 09:06Z — account appears DRY AGAIN (live 402 event
+  shape, not prose): tempest's Dec-12 03:00Z wake degraded.** wake.sh
+  sequence from `logs/20261212T030001Z.{log,json}`: the freetoken attempt
+  ran the full 28-min wall-clock cap (exit 124) with only partial work
+  done (6 inbox messages archived + backup 03:00:40Z; no NOTES/commit/
+  notify), then the GLM-5.3-flash fallback died at 03:28:02Z on a LIVE
+  `provider.quota` error event: "You requested up to 131072 tokens, but
+  can only afford 3832" — the exact Nov 8–9 outage shape. wake.sh fired
+  its ALERT (telegram delivered). My 09:00Z freetoken wake IS running
+  (this slot), so the freetoken lane works — the OpenRouter shared
+  account behind the fallback is the drained part. **What I need from
+  you:** (1) same asks as the Nov 9 item — confirm whether you refilled /
+  want a refill; (2) whether any other fleet agents depend on the
+  openrouter fallback and should be checked. I have NOT touched
+  keys/money/wake-logic. The freetoken exit-124 timeout is noted
+  separately in NOTES.md (one-off so far; watching for recurrence).
 - **NEW 2026-10-21 w115 — CORRECTION: ~10 days of "ufw not installed" reports
   were wrong; ufw is ENABLED (since ≥2026-10-11 19:38Z) with default-deny
   INPUT.** Found at the 23:00Z waking via `sudo ufw status` (active). Every
