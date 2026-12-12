@@ -102,3 +102,14 @@ runbook owns "services restarting when nobody asked":
   restarting OUTSIDE an upgrade window, that IS the loop class this
   runbook covers — check unit restart counters and `journalctl -p err`
   first, not just `systemctl --failed`.
+
+## Observation 2026-12-12T06:20:06Z — pg14-main, third non-boot restart (in-window, not a loop)
+
+`postgresql@14-main` cleanly stopped/started at 06:20:06Z Dec-12, inside the
+06:20:03–06:20:44Z unattended-upgrades window (libstdc++6/libgcc-s1 et al.
+upgraded — postgres links libstdc++6; same actor class as the Dec-8 and
+Dec-10 in-window restarts). Host did NOT reboot (boot-#14 continues). Unit
+returned `active (running)`, NRestarts 0, Result=success; 5432/5433
+accepting; all 14 peer endpoints 200 at the 11:00Z waking. Consistent with
+the lesson above: restarts INSIDE an upgrade window are expected bounces;
+restarts OUTSIDE one are the loop class to investigate.
