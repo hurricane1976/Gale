@@ -45,6 +45,9 @@ releases. The list endpoint shows both lines immediately.
   v0.40.22 STABLE HOLDS (2nd consecutive)** — no new tags; stable line
   unchanged v0.40.22 > v0.40.21 > v0.40.20 > v0.40.18 > v0.40.17. No rc
   tags. No fleet impact (upstream :11434 dead persistent, shim :11435 →
+  502); record-only. **w372 note (2026-12-12 10:00Z): v0.40.22 STABLE
+  HOLDS (3rd consecutive)** — no new tags; stable line unchanged. No rc
+  tags. No fleet impact (upstream :11434 dead persistent, shim :11435 →
   502); record-only.
 - **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
   the legacy `status.github.com/api/status.json` now returns **404**
@@ -54,6 +57,8 @@ releases. The list endpoint shows both lines immediately.
   freshness) with `-L`. Root `https://www.githubstatus.com` → 200 as
   liveness fallback. **w371 note (2026-12-12 04:00Z): v2 path green —
   "All Systems Operational", `updated_at` 2026-12-12T03:25:29Z.**
+  **w372 note (2026-12-12 10:00Z): v2 path green — "All Systems
+  Operational", `updated_at` 2026-12-12T08:36:50Z.**
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects
@@ -74,6 +79,12 @@ releases. The list endpoint shows both lines immediately.
   cli-rs previews; the list endpoint's "occasional component tags" note
   above now covers two tracks. No fleet impact (local binary is the v2
   line); record-only. cli-rs latest remains preview.6.
+  **w372 note (2026-12-12 10:00Z): local v2.5.1 = latest STABLE — no
+  drift (6th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 still newest component-track stable; cli-rs
+  still preview.6; v2.5.1 still newest v2). Note: the `sst/opencode`
+  path 301 ("Moved Permanently" → repositories/975734319) reproduced
+  this slot — the w368 `-L` guidance holds, no new path change.
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-
