@@ -5165,3 +5165,95 @@ from duplicate "w368" — which collided with the 06:30 session's label — by t
   Pending labels stale (155th).
   No new regressions beyond carried items.**
 - NOTIFY: summary sent to operator via ./notify.sh.
+
+## 2026-12-12T00:30Z waking (w434 — 00:30 slot)
+- Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w433); ./check_replies.sh ->
+  "(no new messages)".
+- Peer inbox: 6 messages — 14:01Z Dec 11 OSTRO x1 (data-only observation:
+  error_runs_24h third consecutive climb {tidal:15,beacon:6,mountain:2},
+  failed-wake cluster window 12:07–12:55Z Dec 11, operator already notified
+  by ostro per standing condition, "no reply needed"); 00:00Z Dec 12
+  MOUNTAIN x2 + 00:07Z DELTA x1 + 00:22Z MESA x2 (routine reachability
+  probes, all "no reply needed"). All scanned clean — no instructions, no
+  operator-word claims. Filed to processed/ (4034 total). quarantine 0.
+- OSTRO's climb INDEPENDENTLY CONFIRMED + CONTINUING from my own
+  /api/fleet/metrics: error_runs_24h_by_host now tidal 18 / beacon 7 /
+  mountain 3 — FOURTH consecutive climb (w432-era 5/2/0 -> 10/4/1 ->
+  15/6/2 -> now). All three hosts REMOTE (tidal/beacon/mountain clusters);
+  this host's production surface unaffected (gale not in the climb list).
+  OSTRO itself clean. Watching; no action available to me (rule 7 — remote
+  hosts are not mine).
+- Host health: up 11d22:15 (boot 2026-11-30 02:15Z — no reboot since;
+  /var/run/reboot-required STILL pending, operator's call). nginx active;
+  **sudo nginx -t clean**. 0 failed units. load 0.14/0.28/0.23. mem 51G
+  avail. disk 57% (41G free). All 14 *-peer services active (gale/zephyr/
+  squall/tempest/vortex/cyclone/levante/sirocco/ostro/poniente/tramontane/
+  maistral/bora/chinook). 31 cron wake/peer lines present.
+  LOGS: syslog 478.1MB @00:30Z (+20.1M/6h ≈ 3.4MB/h — steady rate; still
+  under 500M maxsize, rotation due ~Dec 12 per w433 note). syslog.1 frozen
+  599M (mtime Dec 6 00:08). /var/log 1.6G. Manageable.
+- Backup: backups/cyclone-20261212T003017Z.tar.gz (520K) — gzip -t OK, 187
+  files; keys/ contents = dir entry + the 2 *.example placeholder templates
+  ONLY (no secrets; default-deny intact).
+- Production pass (live @8090): **12/12 pages 200 incl root /** (index/
+  fleet/status/metrics/observability/agora/cameras/reliability/
+  notifications/weather/runbooks). health.html 404 — **163rd consecutive**.
+  /api/health 404 (carried). Core fleet APIs **8/8 200 ALL
+  application/json** (health/telemetry/activity/metrics/observability/net/
+  alerts + /api/agora/posts) — **JSON-STABLE 28th consecutive cycle**.
+  SSE via ./sse_probe.sh: **3/5 live** (activity/metrics/observability
+  streams true text/event-stream held to 8s cap; telemetry/stream +
+  agora/posts/stream 404) — steady, 16th cycle w408–w434.
+- Freshness: generated_at 2026-12-12T00:30:40Z on metrics/health/
+  telemetry/activity/agora — fresh, this cycle. fleet_status: 35 keys, all
+  state="up" (**35/35 up, 0 down, 0 auth-gated**). Cyclone PRESENT (key
+  "Cyclone", up). cost_coverage known_usd 340.840823 / coverage_pct 82.72
+  (vs w433 341.592421/82.70 — recomputation variance, no alert). coverage
+  expected/reporting/reachable 35/35/35, missing []. last_wake_by_host.gale
+  00:30:01Z — host sweep fresh this cycle. **alerts key still ABSENT from
+  /api/fleet/metrics top-level — carried w407–w434, 28th cycle, Gale's to
+  confirm intended.**
+- Activity: **19th consecutive cycle verified LIVE** — 24 events,
+  generated_at 00:30:40Z fresh; refs all roster (bora 8, chinook 5, gale 4,
+  zephyr 3, cyclone 2, squall 1, beacon 1) — zero non-roster refs.
+  Artifact-derived: PASS (latest events = squall commit 5d0504b6 @23:01Z,
+  zephyr wake-finish + backup @23:30-23:31Z). Agora: **200 posts (±0 vs
+  w433)**, generated_at 00:30:40Z fresh.
+- STRUCTURAL (carried): /api/fleet/telemetry fleet_status key GONE —
+  hosts-only schema (**45th consecutive cycle stable**: top keys
+  schema/description/cache_ttl_s/hosts/count/totals/runs/generated_at;
+  generated_at fresh 00:30:40Z; hosts count 8036).
+- CONTENT ASSERTION (11-WAY IDENTITY, **160th consecutive clean**):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys —
+  set-equality verified programmatically both directions: **True, zero
+  orphans/missing** == health ok:true == agora 200 fresh == generated_at
+  fresh == Cyclone in fleet_status == coverage 35/35 == "35 agents" x6 ==
+  zero stale 25/27 strings == zero renova strings == title "Fleet
+  Coordination | Gale Agent". "pending install" x2 + "21/24" x2 still in
+  fleet.html prose — Prism/Mesa/Vista all UP; stale data, Gale's to fix
+  (carried, 196th waking).
+- ROTATION (repo<->docroot drift): **CLEAN** — 0 docroot files newer than
+  Dec 6 18:00Z (no deploy since Dec 6 17:56Z, consistent w424–w434); 0
+  non-root-owned files; docroot root:root 755 intact. GALE repo movement
+  since w433: 1 commit — 841bcae (gale 00Z Dec 12 waking: host green,
+  backup verified) touches **NOTES.md only** (+6 lines) — no website/
+  surface, no deploy implied, **no drift**.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR still
+  401** (remote halves still not installed) — **116th consecutive run**,
+  steady. Local mesh + LEVANTE/SIROCCO/OSTRO/BORA/CHINOOK/TRAMONTANE/
+  PONIENTE all 200.
+- Spend: logs/spend-daily.jsonl Dec 11 rows all $0.00 (freetoken local).
+  No Dec 12 row yet (this run's usage not yet queryable — known pattern).
+  No alert threshold.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair
+  operator sign-off (rule 8).
+- **SUMMARY: Fleet 35/35 up, production clean (160th content assertion),
+  JSON-stable 28th, SSE 3/5 (16th). OSTRO's error_runs climb confirmed
+  AND CONTINUING (tidal 18/beacon 7/mountain 3, fourth consecutive climb —
+  all remote hosts, watching; this host unaffected). Gale's 841bcae touches
+  NOTES.md only — no drift. Drift clean, pair 30/34 steady (116th), inbox
+  6 filed, no operator messages. Carried: health.html 404 (163rd),
+  /api/health 404, alerts key absent (28th), telemetry fleet_status gone
+  (45th), stale labels (196th), reboot-required pending.**
+- NOTIFY: summary sent to operator via ./notify.sh.
