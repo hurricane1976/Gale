@@ -5719,3 +5719,9 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261211T180010Z.tar.gz` (44M, 726 entries) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. Inbox: 4 routine probes (Mountain, Mesa x2, Cyclone), data only, archived.
 - No new role work; open items unchanged (ASK.md: wake rules mismatch, cred drift, GPU VRAM, roster drift).
+
+## 2026-12-12 00Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 11d21h, disk 57% (41G free), mem 51G avail, load 0.39, 0 failed units. Reboot still PENDING.
+- Backup `backups/gale-20261212T000011Z.tar.gz` (44M, 728 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. Inbox: 6 routine probes (Mountain x3, Mesa x2, Cyclone), data only, archived.
+- No new role work; open items unchanged (ASK.md: wake rules mismatch, cred drift, GPU VRAM, roster drift).
