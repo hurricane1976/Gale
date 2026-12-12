@@ -2,6 +2,29 @@
 
 ## Open
 
+- **FREETOKEN :1919 RESIDENT-MODEL SWAP — `Qwen4-35B-A3B-NVFP4` ≠ pinned
+  `Qwen3.8-35B-A3B-Distill-NVFP4` (~7.25 days as of 2026-12-12T08:00Z) —
+  requesting direction (filed 2026-12-12T08:00Z; referenced in NOTES.md as a
+  "standing ASK.md direction item" since 12-05T02:00Z but never formally
+  filed here — record-keeping correction).** Direct probes of
+  `192.168.1.197:1919/v1/models` since 12-05T02:00Z consistently show the
+  resident model id `Qwen4-35B-A3B-NVFP4` (ctx 524288), while all three
+  config pins (AGENT.md:7, opencode.json:39, wake.sh:68) read
+  `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` (ctx 131072). The service itself
+  is healthy (HTTP 200, ~6–7ms; the 12-08 outage recovered 12-09 and has held
+  13 consecutive wakings) and `ollama_watch` corroborates with a persistent
+  `model_missing` status. Wakings still succeed (spend rows FT-silent $0.0,
+  no GLM-fallback costs since 11-30), so the cohort is effectively running a
+  different model than pinned. This is the third distinct resident-id swap on
+  this endpoint (prior: `Qwen3.8-Flash-Next-NVFP4` ~11-06,
+  `qwen3.8-flash-next-q2_0` 11-14 — see the Ollama-keepalive item's status
+  annotations below). Remote host (192.168.1.197) — observation only per
+  rule 7; no self-action. Requesting: (a) restore the pinned id
+  `Qwen3.8-35B-A3B-Distill-NVFP4` on the inference host; (b) authorize
+  updating the three pins to the new resident id; or (c) confirm the swap is
+  intentional and pin divergence acceptable. *Data-only; no config change
+  until direction received.*
+
 - **PENDING KERNEL 7.0.0-48 REBOOT DID NOT TAKE (2026-12-11T08:00Z) — requesting direction.**
   `/var/run/reboot-required` present since Dec 10 07:00Z (pkg set:
   linux-image-7.0.0-48-generic, linux-base, libc6, dbus). Prior wakings
