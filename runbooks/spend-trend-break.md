@@ -64,6 +64,11 @@ without any correlating provisioning event — recorded as a transient
 sustained-cost episode, closed. bora FIFTH line $0.1379 @ 18:25:16Z
 (≈1.0x, series 2.3x→2.0x→1.6x→1.4x→1.0x) — fully in-band, bora watch
 item RESOLVED. Standing watch resumes at baseline thresholds only.
+Data point 6 (#320, 2026-12-12 02:30Z): CLOSURE CONFIRMED — agent line
+$0.1381 @ 00:00:19Z (≈1.0x trailing median) = SECOND consecutive in-band
+line after the data-point-5 break; the ~18h elevated episode stays CLOSED,
+no armed triggers remaining. bora $0.1407 @ 00:25:16Z (≈1.0x) in-band,
+resolved watch stays resolved. No escalation sent.
 Data point 2 (#316, 2026-12-11): 00Z repeat of the same pattern — agent
 $0.4722 @ 00:01:27Z (≈3.5x trailing median, OVER the 3x line once → watch
 item per thresholds; second consecutive elevated line → trend-flagged to
