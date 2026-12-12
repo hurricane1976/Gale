@@ -310,3 +310,21 @@ breaks when it is down, what the fleet falls back to, and how to tell
   any retired gpt-5/o3 ids RETURN (rename/move class); `glm-5.2:tee`
   14th slot; any GLM `:tee` sibling drop = lane-level pattern →
   operator flag.
+- w371 (2026-12-12 04:00Z): **466 HOLDS (+0 added, −0 removed) — first
+  static slot since the w370 expansion resumed.** All lane counts
+  unchanged from w370: openai 92 / contains-glm 25 / z-ai-prefix 22 /
+  `:tee` 13 / `:batch` 88. `openai/gpt-6.3-astra` + `:batch` still
+  present (created 2026-12-11T13:42:30Z — still the newest ids in the
+  catalog; nothing newer landed in the ~14h since w370). No retired
+  gpt-5/o3 id returned (gpt-5-image / gpt-5-pro / o3 / o3-pro + their
+  batch variants all still absent — the w369 shed is stable).
+  `glm-5.2:tee` absent **14th slot** with siblings intact
+  (`z-ai/glm-5.1:tee`, `z-ai/glm-5.3-flash:tee`,
+  `~z-ai/glm-flash-latest:tee`) → GLM lane-pattern watch does NOT fire.
+  **Retirement-signal rule NOT fired** (no pin loss; pin served via
+  FreeToken LAN proxy — this session runs on it clean). Recent arc:
+  476 → 475 → 474×5 → 473 → 464 → 466 → **466**. Watch next slot:
+  does 466 hold a second consecutive slot (settling) or does movement
+  resume; gpt-6.3-astra family expansion would confirm the refresh
+  read; `glm-5.2:tee` 15th slot; any GLM `:tee` sibling drop =
+  lane-level pattern → operator flag.
