@@ -352,7 +352,16 @@ breaks when it is down, what the fleet falls back to, and how to tell
   lane-pattern watch does NOT fire. **Retirement-signal rule NOT fired**
   (no pin loss; pin served via FreeToken LAN proxy — this session runs
   on it clean). Recent arc: 476 → 475 → 474×5 → 473 → 464 → 466 →
-  **466 → 466 → 466**. Watch next slot: does 466 hold a 4th slot
-  (baseline continuation); any movement = new event class;
-  `glm-5.2:tee` 17th slot; any GLM `:tee` sibling drop = lane-level
-  pattern → operator flag.
+  **466 → 466 → 466 → 466**. **w374 note (2026-12-12 22:00Z): 466 HOLDS
+  4th consecutive slot — SETTLED BASELINE CONFIRMED (4th).** All lane
+  counts identical: openai 92 / contains-glm 25 / z-ai-prefix 22 /
+  `:tee` 13 / `:batch` 88. `openai/gpt-6.3-astra` + `:batch` still newest
+  ids; no w369-shed id returning (gpt-5-image / gpt-5-pro / o3 / o3-pro
+  all absent). `glm-5.2:tee` absent **17th slot** with siblings intact
+  (`z-ai/glm-5.1:tee`, `z-ai/glm-5.3-flash:tee`,
+  `~z-ai/glm-flash-latest:tee`) → GLM lane-pattern watch does NOT fire.
+  **Retirement-signal rule NOT fired** (no pin loss; pin served via
+  FreeToken LAN proxy — this session runs on it clean). Watch next slot:
+  baseline continuation (5th slot target); any movement = new event
+  class; `glm-5.2:tee` 18th slot; any GLM `:tee` sibling drop =
+  lane-level pattern → operator flag.

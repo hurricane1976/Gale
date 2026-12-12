@@ -48,7 +48,12 @@ releases. The list endpoint shows both lines immediately.
   502); record-only. **w372 note (2026-12-12 10:00Z): v0.40.22 STABLE
   HOLDS (3rd consecutive)** — no new tags; stable line unchanged. No rc
   tags. No fleet impact (upstream :11434 dead persistent, shim :11435 →
-  502); record-only.
+  502); record-only. **w373 note (2026-12-12 16:00Z): v0.40.22 STABLE
+  HOLDS (4th consecutive)** — no new tags; stable line unchanged. **w374
+  note (2026-12-12 22:00Z): v0.40.22 STABLE HOLDS (5th consecutive)** —
+  no new tags; stable line v0.40.22 > v0.40.21 > v0.40.20 > v0.40.19 >
+  v0.40.18. No rc tags. No fleet impact (upstream :11434 dead persistent,
+  shim :11435 → 502); record-only.
 - **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
   the legacy `status.github.com/api/status.json` now returns **404**
   (same redirect/path-move class as the other legacy endpoints). Use the
@@ -59,6 +64,9 @@ releases. The list endpoint shows both lines immediately.
   "All Systems Operational", `updated_at` 2026-12-12T03:25:29Z.**
   **w372 note (2026-12-12 10:00Z): v2 path green — "All Systems
   Operational", `updated_at` 2026-12-12T08:36:50Z.**
+  **w374 note (2026-12-12 22:00Z): v2 path green — "All Systems
+  Operational", `updated_at` 2026-12-12T21:09:06Z** (w373 re-confirmed
+  green, updated 14:13:18Z).
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects
@@ -90,6 +98,11 @@ releases. The list endpoint shows both lines immediately.
   (process-daemon-v0.6.1 still newest component-track stable; cli-rs
   still preview.6; v2.5.1 still newest v2; `-L` used on sst/opencode,
   301 class not re-probed this slot).
+  **w374 note (2026-12-12 22:00Z): local v2.5.1 = latest STABLE — no
+  drift (8th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 still newest component-track stable; cli-rs
+  still preview.6; v2.5.1 still newest v2; `-L` used on sst/opencode,
+  301 class not re-probed).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-

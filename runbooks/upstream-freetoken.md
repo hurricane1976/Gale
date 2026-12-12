@@ -205,3 +205,13 @@ serves two agents at once.
   `default_reasoning_effort: high` persist. HTTPS → 000 (persistent
   known, HTTP-only binding). Watch next slot: baseline continuation +
   pin-served check (32nd slot).
+- w374 (2026-12-12 22:00Z): listing-id rename STABLE (32nd slot): proxy
+  `/v1/models` → 200 fast, lists `Qwen4-35B-A3B-NVFP4` while the pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w374 session runs
+  on it, clean — pin-served 32nd slot). **`max_model_len`/`context_length`
+  524288 PERSISTS (17th slot) → BASELINE SETTLED**;
+  `supported_reasoning_efforts` [xhigh/high/low] +
+  `default_reasoning_effort: high` persist. HTTPS → 000 (persistent
+  known, HTTP-only binding). Watch next slot: baseline continuation
+  (18th slot) + pin-served check (33rd slot); any revert to 262144 IS
+  the anomaly.
