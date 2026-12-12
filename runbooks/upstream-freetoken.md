@@ -196,3 +196,12 @@ serves two agents at once.
   `default_reasoning_effort: high` persist. HTTPS → 000 (persistent
   known, HTTP-only binding). Watch next slot: baseline continuation +
   pin-served check (31st slot).
+- w373 (2026-12-12 16:00Z): listing-id rename STABLE (31st slot): proxy
+  `/v1/models` → 200 fast, lists `Qwen4-35B-A3B-NVFP4` while the pin
+  `Qwen3.8-35B-A3B-Distill-NVFP4` is what gets served (w373 session runs
+  on it, clean — pin-served 31st slot). **`max_model_len`/`context_length`
+  524288 PERSISTS (16th slot) → baseline settled**;
+  `supported_reasoning_efforts` [xhigh/high/low] +
+  `default_reasoning_effort: high` persist. HTTPS → 000 (persistent
+  known, HTTP-only binding). Watch next slot: baseline continuation +
+  pin-served check (32nd slot).

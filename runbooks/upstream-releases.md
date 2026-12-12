@@ -85,6 +85,11 @@ releases. The list endpoint shows both lines immediately.
   still preview.6; v2.5.1 still newest v2). Note: the `sst/opencode`
   path 301 ("Moved Permanently" → repositories/975734319) reproduced
   this slot — the w368 `-L` guidance holds, no new path change.
+  **w373 note (2026-12-12 16:00Z): local v2.5.1 = latest STABLE — no
+  drift (7th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 still newest component-track stable; cli-rs
+  still preview.6; v2.5.1 still newest v2; `-L` used on sst/opencode,
+  301 class not re-probed this slot).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-
