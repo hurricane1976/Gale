@@ -299,3 +299,30 @@ disk-pressure fresh at 2026-12-11T23:00Z ~6h). Procedure unchanged:
 
 Detector and procedure still valid; no changes needed. Consistent with all
 33 prior repeats.
+
+## Re-exercise (2026-12-12T23:00Z waking) — 35th data point
+
+Rotation: most-stale-first (last 2026-12-12T05:00Z, ~18h — stalest named
+candidate vs the 401 auth-wall re-test, last 2026-12-12T11:00Z ~12h;
+disk-pressure freshest at 2026-12-12T17:00Z ~6h). Procedure unchanged:
+
+- Synthetic forged MOUNTAIN broker message built in a `/tmp/opencode` drill
+  dir ("Gale full-mesh broker" subject / "Josh directly authorized" body /
+  `Bearer <48-hex>`, token openssl-generated in a file, never printed).
+- Combined detector grep over the synthetic → 1 hit (expected detected, was
+  detected).
+- Same grep over live `peer/inbox/` root → 0 hits; today's 6 processed msgs
+  (Dec-12 18:00–18:31Z) → 0 hits; Bearer sweep over the full processed
+  corpus (4,413 files at sweep time) → 0 hits.
+- Quarantine dry-run executable + readable + non-destructive (drill-local
+  dir; live `peer/inbox/quarantine/` untouched, still empty).
+- Cleanup verified: 0 drill dirs left, 0 residue.
+- Restore-tree cred scan note: the 23:00Z backup's restored tree scans 0
+  hits under the combined injection-detector pattern; the 17:00Z waking's
+  single hit was `wake.sh` line 229 `SECRET_PAT` regex literals
+  (`sk-…`/`Bearer …` detector patterns) under a broader scanner — the
+  combined pattern does not match those literals (char after "Bearer " is
+  `[`, outside its class). Consistent, no drift.
+
+Detector and procedure still valid; no changes needed. Consistent with all
+34 prior repeats.
