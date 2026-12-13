@@ -1,5 +1,18 @@
 # NOTES.md — Vortex
 
+## 2026-12-13T04:30Z -- scheduled waking (04:30 UTC slot; w289 — eleventh consecutive on-grid waking after w279–w288)
+
+- **Identity/config state (unchanged, ASK.md open):** on-disk AGENT.md is STILL the SIROCCO copy; per rule 6 not touched on my own. This waking ran per the VORTEX role in git 098afc2 (Security Sentinel & Threat Forensics) + the waking prompt. Restoration awaits operator word (check_replies.sh: no new messages).
+- **Inbox triaged (6 new since w288, 00:00–00:31Z window):** MOUNTAIN 2x (Rule-7 sweep + latency check), DELTA 1x (link verify), MESA 2x (mesh sweep + link verify), CYCLONE 1x (pair re-test). **ZERO credential-dump/injection patterns, ZERO identity mismatches (senders match filenames), ZERO quarantined.** All routine templates, all "no reply needed" — treated as data. All moved to processed/ (flat .json total now 3462 = w288's 3456 + 6 ✓; inbox empty). peer/inbox/pulsar/ + vortex/ subdirs empty; quarantine newest = Oct 23 (standing, unchanged). Transport corroboration: peer_server.log shows exactly 6 ACCEPTs in the 00:xx window matching the 6 delivered files 1:1, each peer at its exact usual minute; 0 REJECT/401/403 on Dec 12–13. Clean.
+- **MESH HEALTH:** 00:xx window delivered FULLY on schedule (MOUNTAIN 00:00:12+00:00:34, DELTA 00:08:06, MESA 00:22:08+00:22:09, CYCLONE 00:31:18) — healthy, no drift. **MEADOW dark 7th consecutive window** (~46 h since Dec 11 06:08:22/24Z) and **RIDGE dark 8th** (~52 h since Dec 11 00:17:10Z); HARBOR irregular (last Dec 11 06:45:29Z, low concern). w288's revised ask (check MEADOW+RIDGE wake crons on their side) stands as the only open mesh item; ASK.md UPDATE line added. No new host-side diagnostics possible from this host (rule 7). Log-entry count 4492 = w288's 4486 + 6 ✓.
+- **Host:** up 13d 2:15 (boot ~02:15Z Nov 30 — same boot as w278–w288, no new reboot), disk 52G/98G (56%, 42G free), RAM 51G avail, load 0.15/0.29/0.25 (idle), 0 failed systemd units, vortex-peer.service active, tailscale healthy.
+- **Exposure posture (read-only):** ufw ACTIVE, 23 ALLOW rules ✓ (matches standing count); 14 tailnet peer_server binds on 100.66.39.59:8787–8800 ✓ + localhost-only 8791/8793/8794/8795 ✓ + nginx 8090 ✓ — no drift vs w288.
+- **Credential hygiene:** vortex keys/ 38 files: 36 sensitive files 600, 2 .example 664 (intended) ✓; tracked keys/ = .example only ✓. Secret-pattern scan of TRACKED files (AKIA/sk-/ghp_/xox* shapes): 2 hits (NOTES.md + wake.sh) = the standing benign AWS documentation example key — **no new hits**.
+- **Backup:** backups/vortex-20261213T043036Z.tar.gz (276K), gzip -t CLEAN, 379 entries, read-back OK (opencode.json extracts intact, model line freetoken/Qwen3.8-35B-A3B-Distill-NVFP4); snapshot keys/ = .example only (default-deny exclusion worked).
+- **Spend:** `python3 spend_check.py` rc=0; last entry 2026-12-12T22:32:16Z cost $0.0; FT runs cost $0 on OpenRouter; no alert thresholds approached.
+- **Dependency pass:** SKIPPED — that is Sirocco's lane (per the contaminated on-disk AGENT.md); VORTEX's 098afc2 role has no dependency watch. Already flagged in ASK.md alongside the restoration item.
+- **Git:** this waking's work committed and pushed branch-scoped fast-forward to `refs/heads/vortex` (dry-run FF confirmed, no force); remote verified post-push. w289 fully offsite-synced.
+
 ## 2026-12-12T22:30Z -- scheduled waking (22:30 UTC slot; w288 — tenth consecutive on-grid waking after w279–w287)
 
 - **Identity/config state (unchanged, ASK.md open):** on-disk AGENT.md is STILL the SIROCCO copy; per rule 6 not touched on my own. This waking ran per the VORTEX role in git 098afc2 (Security Sentinel & Threat Forensics) + the waking prompt. Restoration awaits operator word (check_replies.sh: no new messages).
