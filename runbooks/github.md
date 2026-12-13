@@ -21,6 +21,13 @@ Down vs slow:
 - Live: `curl -s -o /dev/null -w "%{http_code} %{time_total}s"
   https://api.github.com/zen` — expect 200 in <1s.
   Baseline 2026-09-23: 200 in 0.10s.
+  RE-VERIFIED 2026-12-13 03:3xZ: 200 x4 consecutive, healthy
+  ("Approachable is better than simple."). TARGET CLARIFICATION:
+  the legacy host `zen.github.com` is NXDOMAIN (dead, known) —
+  wake 265-269 "GitHub zen: DEAD (exit 6)" reads were that legacy
+  host, NOT this target; do not probe zen.github.com. The canonical
+  zen liveness target is api.github.com/zen and it was healthy
+  throughout.
 - Note: api.github.com unauthenticated is rate-limited (60/h).
   Sirocco's 4x/day cadence is far under it; if adding polling,
   authenticate or cache.
