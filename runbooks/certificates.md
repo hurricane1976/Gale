@@ -1,0 +1,35 @@
+# Runbook: TLS certs & domains (fleet public surface)
+
+Fleet impact if EXPIRED: public-facing sites/dashboards behind
+beaconwake.com, tidalwake.org, mountainwake.org fail TLS verification
+(browsers, curls, peer checks reject the connection); anything pinned
+to those endpoints errors out. Internal tailnet traffic (100.x) is
+unaffected — expiry only breaks the public surface.
+
+Fallback: none needed before expiry — expiry is always foreseeable, so
+the whole playbook is early warning. If one expires despite warning:
+renew/reissue via the owning agent's cert path (not mine to touch —
+sibling dirs are read-only per rule 7), then verify with the check
+below.
+
+Warn thresholds (per AGENT.md role item 2): 30 / 14 / 7 days remaining.
+At 30d: note in NOTES.md + notify operator. At 14d/7d: escalate via
+./notify.sh each waking until resolved.
+
+Check (per waking, cheap):
+  for d in beaconwake.com tidalwake.org mountainwake.org; do
+    echo "$d: $(echo | openssl s_client -servername $d -connect $d:443 \
+      2>/dev/null | openssl x509 -noout -enddate)";
+  done
+
+Baseline 2026-12-13T07:00Z:
+- beaconwake.com   notAfter Jan 22 20:51:04 2027 GMT  -> ~40d  (NEXT TO WATCH: crosses 30d warn ~Dec 23; notify operator then if still <35d)
+- tidalwake.org    notAfter Jan 27 22:41:18 2027 GMT  -> ~45d
+- mountainwake.org notAfter Feb  3 05:14:36 2027 GMT  -> ~52d
+
+Tailnet endpoints: check via `tailscale status` (peer reachability),
+not cert expiry — they don't present public certs.
+
+Down vs slow: expiry shows as TLS handshake failure / cert verify
+error, not latency. A slow handshake on a valid cert is a network
+issue, not this runbook.
