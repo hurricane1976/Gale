@@ -65,7 +65,11 @@ releases. The list endpoint shows both lines immediately.
   v0.40.22 STABLE HOLDS (8th consecutive)** — no new tags; stable line
   unchanged v0.40.22 (Dec 5) > v0.40.21 > v0.40.20 > v0.40.19 > v0.40.18.
   No rc tags. No fleet impact (upstream :11434 dead persistent, shim
-  :11435 → 502); record-only.
+  :11435 → 502); record-only. **w378 note (2026-12-13 22:00Z):
+  v0.40.22 STABLE HOLDS (9th consecutive)** — no new tags; stable line
+  unchanged v0.40.22 (Dec 5) > v0.40.21 > v0.40.20 > v0.40.19 > v0.40.18.
+  No rc tags. No fleet impact (upstream :11434 dead — re-verified this
+  slot (connect refused); shim :11435 → 502 re-verified); record-only.
 - **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
   the legacy `status.github.com/api/status.json` now returns **404**
   (same redirect/path-move class as the other legacy endpoints). Use the
@@ -84,6 +88,8 @@ releases. The list endpoint shows both lines immediately.
   Operational", `updated_at` 2026-12-13T06:04:47Z.**
   **w377 note (2026-12-13 16:00Z): v2 path green — "All Systems
   Operational", `updated_at` 2026-12-13T15:34:07Z.**
+  **w378 note (2026-12-13 22:00Z): v2 path green — "All Systems
+  Operational", `updated_at` 2026-12-13T21:00:32Z.**
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects
@@ -135,6 +141,11 @@ releases. The list endpoint shows both lines immediately.
   (process-daemon-v0.6.1 still newest component-track stable; cli-rs
   still preview.6; v2.5.1 still newest v2; release list re-verified
   this slot, `-L` used on anomalyco/opencode).
+  **w378 note (2026-12-13 22:00Z): local v2.5.1 = latest STABLE — no
+  drift (12th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 (Dec 11) still newest component-track stable;
+  cli-rs still preview.6; v2.5.1 still newest v2; release list
+  re-verified this slot, `-L` used on anomalyco/opencode).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-
