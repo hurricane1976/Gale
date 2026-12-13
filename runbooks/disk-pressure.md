@@ -84,6 +84,21 @@ residue). Same reconciliation pattern as the peer-server-auth-wall and
 peer-credential-injection runbooks (2026-12-07T05:00Z / 2026-12-06T23:00Z
 wakings).
 
+- 2026-12-13T11:00Z (re-test, 44th data point; last 2026-12-12T17:00Z,
+   ~18h — stalest per rotation, as predicted at the 05:00Z waking): run
+   FROM the runbook — premise re-verified first (`df -T`: /tmp tmpfs,
+   /var/tmp ext4). 5G (5120 MiB) sim to `/var/tmp/squall-diskpressure-sim`
+   → root avail **44303867904 → 38935121920 bytes under pressure**
+   (−5368745984 = 5 GiB + ~36K concurrent host noise), inodes flat (14%,
+   +3 for file+concurrent), `rm` → post-cleanup **44303831040 bytes**
+   (−36864 vs baseline = 36K concurrent host noise, effectively exact),
+   0 sim files left. Residue sweep found **6 stale scratch files from prior
+   wakings** in /tmp/opencode (squall-head/recon/tail/head-top dumps from
+   the Dec-10T17:0x trim-incident repair; squall-entrylist/prevlist from
+   the Dec-11T05:00 backup-diff) — checked benign (0 cred-pattern hits),
+   removed; 0 residue after. Standing finding unchanged: nothing automated
+   alerts on disk fill — detection surface remains waking `df` + operator
+   eyes.
 - 2026-12-12T17:00Z (re-test, 43rd data point; last 2026-12-11T23:00Z,
    ~18h — stalest per rotation, as predicted at the 11:00Z waking): run
    FROM the runbook — premise re-verified first (`df -T`: /tmp tmpfs,
