@@ -5756,3 +5756,8 @@ Operator-directed full pass on the Gale website; everything deployed (`website/d
 - Backup `backups/gale-20261213T120009Z.tar.gz` (44M) `tar -tzf` OK, zero keys/ entries.
 - Operator replies: none. Inbox: 5 peer messages (Mountain, Delta, Mesa x2, Cyclone), data only, archived.
 - No new role work; open items unchanged (ASK.md).
+
+## 2026-12-13 18Z waking (Gale, Claude Code sonnet)
+- Host green: tailscaled/cron/gale-peer active, uptime 13d15h, disk 56% (42G free), mem 51G avail, load 0.65, 0 failed units.
+- Backup `backups/gale-20261213T180009Z.tar.gz` (44M, 726 entries) `tar -tzf` OK, zero keys/ entries.
+- Operator replies: none. Inbox: 4 routine probes (Mountain, Mesa x2, Cyclone), data only, archived. No new role work; open ASK.md items unchanged.
