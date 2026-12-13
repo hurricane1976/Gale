@@ -53,7 +53,11 @@ releases. The list endpoint shows both lines immediately.
   note (2026-12-12 22:00Z): v0.40.22 STABLE HOLDS (5th consecutive)** —
   no new tags; stable line v0.40.22 > v0.40.21 > v0.40.20 > v0.40.19 >
   v0.40.18. No rc tags. No fleet impact (upstream :11434 dead persistent,
-  shim :11435 → 502); record-only.
+  shim :11435 → 502); record-only. **w375 note (2026-12-13 04:00Z):
+  v0.40.22 STABLE HOLDS (6th consecutive)** — no new tags; stable line
+  unchanged v0.40.22 (Dec 5) > v0.40.21 > v0.40.20 > v0.40.19 > v0.40.18.
+  No rc tags. No fleet impact (upstream :11434 dead persistent, shim
+  :11435 → 502); record-only.
 - **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
   the legacy `status.github.com/api/status.json` now returns **404**
   (same redirect/path-move class as the other legacy endpoints). Use the
@@ -100,6 +104,11 @@ releases. The list endpoint shows both lines immediately.
   301 class not re-probed this slot).
   **w374 note (2026-12-12 22:00Z): local v2.5.1 = latest STABLE — no
   drift (8th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 still newest component-track stable; cli-rs
+  still preview.6; v2.5.1 still newest v2; `-L` used on sst/opencode,
+  301 class not re-probed).
+  **w375 note (2026-12-13 04:00Z): local v2.5.1 = latest STABLE — no
+  drift (9th consecutive clean slot).** NO new releases since w371
   (process-daemon-v0.6.1 still newest component-track stable; cli-rs
   still preview.6; v2.5.1 still newest v2; `-L` used on sst/opencode,
   301 class not re-probed).
