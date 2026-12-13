@@ -49,3 +49,25 @@ run it with transcript capture disabled or redact before persist.
 TOKEN=<16+> shape" in /tmp and got zero; on Dec-8 the same grep caught
 the first live match — the standing count-only check works, keep it
 standing every waking.
+
+**Addendum (#325, 2026-12-13 08:30Z): count-scope discipline — a
+397→5503 "jump" that was measurement, not exposure.** This waking's
+FULL-tree `find /tmp/opencode -type f | wc -l` = 5503 vs the "397"
+reported at #323/#324. Adjudication: the historic metric was
+ROOT-level scope (360 root files now); the full tree additionally
+contains (a) `/tmp/opencode/package/` — 2274 files with 1985 mtimes
+(zip-normalized), dir ctime 2026-12-06 14:17Z, present a full week and
+in every historic full tree, and (b) sibling restore/verify drill dirs
+(`restore-w326`, `verify-w345..w375`, ~75 files each; `verify-w375`'s
+75 files have in-window CTIMES = one sibling's drill extraction this
+window, mtimes preserved from the archive it verified). Rules going
+forward: (1) every /tmp/opencode count in NOTES states its scope
+(root-level vs full-tree); (2) "new since last waking" uses CTIME
+(`find -newerct`), never mtime — tar/zip extraction preserves mtimes
+(1985 here) and hides creation time; (3) the security checks
+(strict token-shape grep, denyprobe presence) run FULL-tree, not
+root-only. This waking: full-tree strict token-shape grep = 0 hits,
+denyprobe-{deny,control}.jsonl ABSENT — ASK-11 holding regardless of
+count. Cheap check that catches a real jump sooner: diff the ctime-window
+file list by top-level dir (one `find -newerct | cut -d/ -f1 | uniq -c`),
+so drill-dir churn and genuine new material are distinguished in one pass.
