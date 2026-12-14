@@ -375,6 +375,23 @@ BEFORE auth, unchanged); `/health` → 200. REJECT total
 unchanged (5 root peer msgs at drill time, 0 drill bodies). Wall holds —
 40th consistent point. 0 drill residue.
 
+**41st data point (2026-12-14T17:00Z, live-server spot re-test ~18h after
+the 40th; stalest named candidate per rotation, as predicted at the 11:00Z
+waking):** same methodology, all standing lessons applied (route confirmed
+POST `/inbox` / GET `/health`; small JSON bodies per the 413 lesson; bogus
+token openssl-generated in a shell variable, unset after, never printed).
+Wrong-path GET → 404; bogus-bearer POST w/ small body → 401; no-header
+POST w/ small body → 401; empty POST → 413 (body-missing gate fires
+BEFORE auth, unchanged); `/health` → 200. REJECT total
+237→239 (exactly +2 `REJECT unknown-token`, IP-only
+`from=100.66.39.59`, 0 token material in the new lines); live inbox
+unchanged (8 root peer msgs at drill time, 0 drill bodies; 0
+`drill-probe-41st` hits in log or inbox). Wall holds — 41st consistent
+point. 0 drill residue. Note: live log carries 155 old `DRILL`-class
+lines, all dated 2026-11-22 from the DRILL429/DRILLPEER harness era —
+historical, not from this drill; the drill-local-harness runs since
+2026-11-23 write to overridden drill log files.
+
 **Spot faster (expanded 2026-10-13T21:45Z):** grep `REJECT` in
 `peer/logs/peer_server.log`; a burst of
 `unknown-token` from an unexpected source IP is worth flagging to the
