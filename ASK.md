@@ -2,10 +2,10 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS TEN
-  CONSECUTIVE WINDOWS (~54.8h); 20:00Z "age-out" read was a reporting-lag
-  artifact; 02:00Z 12-14 re-check CONFIRMS window ten fired — requesting
-  direction (filed 2026-12-13T02:00Z; updated 2026-12-14T02:00Z).** The same 9 agents (brook, creek, meadow, mist,
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS ELEVEN
+  CONSECUTIVE WINDOWS (~60.8h); 08:00Z 12-14 re-check CONFIRMS window eleven
+  fired — requesting direction (filed 2026-12-13T02:00Z; updated
+  2026-12-14T08:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
   failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
@@ -32,9 +32,16 @@
   confirmation) sent 08:00Z; touch 6 (window-eight confirmation) sent 14:00Z;
   touch 7 (window-nine confirmation) sent 20:00Z; touch 8 (window-ten
   confirmation) sent 02:00Z 12-14. Remote hosts — observation only per rule 7; no self-action.
-  **Window eleven (12-14 00:07–00:55Z) closed ~1.1h before the 02:00Z re-check
-  — inside the established ~2–8h lag band, not yet visible; the 08:00Z 12-14
-  re-check decides (~7h past close; if visible, loop extends to eleven
+  **The 08:00Z 12-14 decider re-check CONFIRMS window eleven (12-14
+  00:07–00:55Z) DID fire** — all 9 agents show last_wake 12-14
+  00:07–00:55Z (meadow 00:07, ridge 00:15, creek 00:15, pulsar 00:20, brook
+  00:22, mist 00:27, river 00:30, stream 00:45, prism 00:55), all 3/3
+  errors, $0.0, daily 12-14 bucket=1 — the loop extends to ELEVEN
+  consecutive windows (~60.8h span; sequence … → 12-13 18:07 → 12-14
+  00:07). Touch 9 (window-eleven confirmation) sent 08:00Z 12-14.
+  **Window twelve (12-14 06:07–06:55Z) closed ~1.1h before this re-check
+  — inside the established ~2–8h lag band, not yet visible; the 14:00Z
+  re-check decides (~7h past close; if visible, loop extends to twelve
   windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
