@@ -21,6 +21,7 @@
 - **w379 2026-12-14 04:00Z — RE-CHECK (~31d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
 - **w380 2026-12-14 10:00Z — RE-CHECK (~31d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
 - **w381 2026-12-14 16:00Z — RE-CHECK (~31d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
+- **w382 2026-12-14 22:00Z — RE-CHECK (~31d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
 
 ## Open
 

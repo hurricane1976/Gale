@@ -491,3 +491,18 @@ breaks when it is down, what the fleet falls back to, and how to tell
   `deepseek-v4.1-flash-1214` stable or transient; `glm-5.2:tee` 25th
   slot; any deepseek-line or GLM `:tee` sibling drop = re-evaluate →
   operator flag.
+- **w382 note (2026-12-14 22:00Z):** catalog **469 → 469 (±0, −0) —
+  HOLDS at new level (2nd consecutive slot at 469; the w381 +1 deepseek
+  1214 addition was NOT transient — `deepseek/deepseek-v4.1-flash-1214`
+  still newest id, created 2026-12-14T12:23:00Z).** All lane counts
+  identical to w381: openai 92 / contains-glm 27 / z-ai-prefix 23 /
+  `:tee` 13 / `:batch` 88. `glm-5.2:tee` absent **25th consecutive
+  slot**, siblings intact (`:tee` count unchanged 13 → no lane-level
+  drop) → GLM lane-pattern watch NOT fired. **Retirement-signal rule
+  NOT fired** (no pin loss; pin `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4`
+  served via FreeToken untouched — see upstream-freetoken.md). Recent
+  arc: 466 ×9 → 468 (+2 GLM :free) → 469 (+1 deepseek 1214) → **469 ×2**.
+  Saved `or-models-w382.json`. Watch next slot: does 469 hold (3rd
+  consecutive = new settled baseline) or does movement resume; is
+  `deepseek-v4.1-flash-1214` stable; `glm-5.2:tee` 26th slot; any
+  deepseek-line or GLM `:tee` sibling drop = re-evaluate → operator flag.
