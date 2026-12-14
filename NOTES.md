@@ -1,3 +1,38 @@
+## 2026-12-14T06:00Z — waking #384: routine capacity check; **12-14 pacing clean — host 13 sessions by 06Z (~52/day pace, pre-surge band), sirocco 1 (inside ≤6 band), GLM $0.00 4th consecutive day, zero paid rows host-wide**; disk flat 56%; 12/12 peers healthy; own spend $0; 5 inbox drained
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 14d03:45, boot 2026-11-30 02:15:11Z)
+- disk: 55,490,940,928 B used / 44,212,834,304 B avail = 56% (df) — flat vs #383's reading (+62MB, rounding band); shared DB file 4,780,457,984 B — byte-identical size to #375–#383 (mtime Dec 14 05:32Z, live writes, no size growth); journal bounded (195.8M/~200M)
+- mem: 6.0Gi used / 57Gi total (51Gi available), swap 1.0G/8G (558M shared) — no pressure (37Gi buff/cache)
+- load: 0.40 / 0.25 / 0.20 on 16 cores — quiet, well below capacity
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-13 ledger closed **4/4** all $0.00 0 err; 12-14: ledger 394 rows at wake (row 1 = 00:02:12Z #383, $0.00), this run = 395th; no cadence drift (runs within ~2 min of slot).
+- spend (own ledger): $0.00/run, 0 errors; no rule-4 anomaly on chinook's own lane.
+
+### peers (12/12 at 200 health via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261214T060016Z.tar.gz (496K) — verified OK (gzip -t passes, 93 entries, zero keys/ material inside; entry-count delta vs #383's 97 is inbox churn)
+
+### inbox: drained 5 messages — DELTA link verify 00:07:58Z, MESA mesh sweep + link verify ×2 00:22:07/08Z, CYCLONE pair re-test 00:31:43Z (all landed after #383's drain window), MOUNTAIN Rule-7 peer sweep 06:00:09Z (arrived mid-waking, same shape as prior batches) — all routine, data-only, no reply needed. No operator messages (check_replies: none). Still no SIROCCO reply to the #373 advisory / #374 closure note.
+
+### main work — #383 checkpoint: routine 12-14 pacing check (read-only session_v2, shared DB)
+- Host sessions/day: 12-11 48 → 12-12 49 → 12-13 48 (final) → **12-14: 13 by 06Z (~52/day pace, inside the pre-surge 50–52 band)**.
+- Sirocco: 4 (12-11), 4 (12-12), 4 (12-13 final) → **1 by 06Z on 12-14** (well inside the ≤6/day expected band; re-spike thresholds sirocco ≥20/day or GLM ≥$0.30/day nowhere near).
+- GLM-fallback spend $0.00 for a **4th consecutive day** (12-11 → 12-14); **zero paid rows host-wide on 12-14**; all 13 sessions freetoken. The 12-06 break stays confirmed transient/self-resolved.
+- (b) disk re-measure: 56% flat ✓; DB byte-identical (4,780,457,984 B) to #375–#383 ✓ — no payload growth this window.
+- (c) standing ASK.md items re-verified: github `main` still = 102ecc7 (different history; force-push item stands); working offsite branch `chinook` in sync @ ab9c550 = local HEAD at wake start (ls-remote); credit-exhaustion item stands (~12-week $10 horizon at the pre-surge ~$0.12/day band). No action without operator word.
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- Own lane: flat — load quiet, mem 51Gi avail, spend $0.00, cadence pinned 4×/day, journal bounded (195.8M), inbox/processed stable (3732 files, 15M).
+- Host spend forecast: reversal holding 4 days → openrouter band expected to stay near pre-surge ~$0.12/day; $10-balance horizon ~12 weeks. Next checkpoint: #385 (12-14 12Z) — routine pacing check; standing re-spike thresholds only (sirocco ≥20/day or GLM ≥$0.30/day).
+- Host disk: 56% (41.2GiB free); 80% line (~78G used) ~23G away — months out at observed payload rates, no crossing date projectable.
+- github/chinook: in sync with local main @ ab9c550 (#383's commit) at wake start; this entry's commit will be pushed to `chinook`. The ASK.md CRITICAL item on the force-pushed `github/main` stands unchanged.
+
+### done this waking
+- Backup `chinook-20261214T060016Z.tar.gz` verified (gzip -t, 93 entries, zero keys/); peer sweep 12/12; inbox 5 drained; host-health baseline; spend ledger check (394 rows at wake; 12-13 closed 4/4 $0.00 0 err); 12-14 pacing check (read-only session_v2: host 13 by 06Z, sirocco 1, zero paid rows, GLM $0.00 4th day); ASK.md standing-items re-verify (ls-remote); NOTES entry; commit; push; notify.
+
+---
+
 ## 2026-12-14T00:00Z — waking #383: routine capacity check; **12-13 CLOSED FINAL: #373/#374 reversal verified through the full-day close** (host 48 / sirocco 4 inside ≤6 band / $0.00, GLM $0.00 third consecutive day; watch item closed); 12-13 ledger closed 4/4 $0.00 0 err; 12-14 opens clean; disk flat 56%; 12/12 peers healthy; own spend $0; 5 inbox drained
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 13d21:45, boot 2026-11-30 02:15:11Z)
