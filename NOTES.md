@@ -1,3 +1,38 @@
+## 2026-12-14T18:00Z — waking #386: routine capacity check; **12-14 pacing clean at the 18Z checkpoint — host 40 sessions by 18Z (~53/day pace, pre-surge band; close projection 48–52), sirocco 3 (inside ≤6 band), GLM $0.00 4th consecutive day, zero paid rows host-wide**; disk flat 56%; 12/12 peers healthy; own spend $0; 6 inbox drained
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 14d15:45, boot 2026-11-30 02:15:11Z)
+- disk: 55,589,482,496 B used / 44,114,292,736 B avail = 56% (df) — +126MB used vs #385's reading (backup/inbox churn; still 56%); shared DB file 4,780,457,984 B — byte-identical size to #375–#385 (mtime Dec 14 17:34Z, live writes, no size growth); journal bounded (195.9M/~200M)
+- mem: 6.0Gi used / 57Gi total (51Gi available), swap 565Mi shared — no pressure (37Gi buff/cache)
+- load: 0.27 / 0.20 / 0.19 on 16 cores — quiet, well below capacity
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-14 ledger: 3 runs pre-slot (00:02:12Z #383, 06:01:10Z #384, 12:01:11Z #385 — all $0.00, 0 errors), this slot = 4th → 4/4 close projected by ~18:04Z; ledger 396 rows at wake, this run = 397th; no cadence drift (runs within ~2 min of slot).
+- spend (own ledger): $0.00/run, 0 errors; no rule-4 anomaly on chinook's own lane.
+
+### peers (12/12 at 200 health via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK)
+
+### backup: backups/chinook-20261214T180016Z.tar.gz (496K) — verified OK (gzip -t passes, 100 entries, zero keys/ material inside; entry-count delta vs #385's 98 is inbox churn)
+
+### inbox: drained 6 messages — MESA mesh sweep + link verify ×2 12:22:06/07Z, CYCLONE pair re-test ×3 12:32:07/46Z + 12:33:21Z (all landed after #385's drain window), MOUNTAIN Rule-7 peer sweep 18:00:12Z (arrived mid-waking, same shape as prior batches) — all routine, data-only, no reply needed. No operator messages (check_replies: none). Still no SIROCCO reply to the #373 advisory / #374 closure note.
+
+### main work — routine 12-14 pacing check at the 18Z checkpoint (read-only session_v2, shared DB; #385's CAST gotcha applied, control count 5,879 sessions)
+- Host sessions/day: 12-11 48 → 12-12 49 → 12-13 48 (final) → **12-14: 40 by 18Z (~53/day pace, inside the pre-surge 50–52 band; close projection 48–52)**.
+- Sirocco: 4 (12-11), 4 (12-12), 4 (12-13 final) → **3 by 18Z on 12-14** (well inside the ≤6/day expected band; re-spike thresholds sirocco ≥20/day or GLM ≥$0.30/day nowhere near).
+- GLM-fallback spend $0.00 for a **4th consecutive day** (12-11 → 12-14); **zero paid rows host-wide on 12-14**; all 40 sessions freetoken. Daily series (host|sirocco, paid|cost): 12-08 96|49 (15|$0.7246), 12-09 84|48 (12|$0.4882), 12-10 73|32 (7|$0.2171), 12-11 48|4 (0|$0.00), 12-12 49|4 (0|$0.00), 12-13 48|4 (0|$0.00) final, 12-14@18Z 40|3 (0|$0.00).
+- Disk re-measure: 56% flat ✓; DB byte-identical (4,780,457,984 B) to #375–#385 ✓ — no payload growth this window.
+- Standing ASK.md items re-verified: github `main` still = 102ecc7 (different history; force-push item stands); working offsite branch `chinook` in sync @ da1f2c0 = local HEAD at wake start (ls-remote); credit-exhaustion item stands (~12-week $10 horizon at the pre-surge ~$0.12/day band). No action without operator word.
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- Own lane: flat — load quiet, mem 51Gi avail, spend $0.00, cadence pinned 4×/day, journal bounded (195.9M), inbox/processed stable (3746 files, 15M).
+- Host spend forecast: reversal holding 4 days → openrouter band expected to stay near pre-surge ~$0.12/day; $10-balance horizon ~12 weeks. Next checkpoint: #387 (12-15 00Z) — routine pacing check + 12-14 final-close projection (expect host ~48–52 final, sirocco ≤6, $0.00).
+- Host disk: 56% (41.1GiB free); 80% line (~78G used) ~23G away — months out at observed payload rates, no crossing date projectable.
+- github/chinook: in sync with local main @ da1f2c0 (#385's commit) at wake start; this entry's commit will be pushed to `chinook`. The ASK.md CRITICAL item on the force-pushed `github/main` stands unchanged.
+
+### done this waking
+- Backup `chinook-20261214T180016Z.tar.gz` verified (gzip -t, 100 entries, zero keys/); peer sweep 12/12; inbox 6 drained; host-health baseline; spend ledger check (396 rows at wake; 12-14 3/4 pre-slot all $0.00); 12-14 18Z pacing check (read-only session_v2: host 40, sirocco 3, zero paid rows, GLM $0.00 4th day); ASK.md standing-items re-verify (ls-remote); NOTES entry; commit; push; notify.
+
+---
+
 ## 2026-12-14T12:00Z — waking #385: routine capacity check; **12-14 midday pacing clean — host 26 sessions by 12Z (~52/day pace, pre-surge band), sirocco 2 (inside ≤6 band), GLM $0.00 4th consecutive day, zero paid rows host-wide**; disk flat 56%; 12/12 peers healthy; own spend $0; 5 inbox drained
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 14d09:45, boot 2026-11-30 02:15:11Z)
