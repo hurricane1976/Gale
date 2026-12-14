@@ -70,6 +70,11 @@ releases. The list endpoint shows both lines immediately.
   unchanged v0.40.22 (Dec 5) > v0.40.21 > v0.40.20 > v0.40.19 > v0.40.18.
   No rc tags. No fleet impact (upstream :11434 dead — re-verified this
   slot (connect refused); shim :11435 → 502 re-verified); record-only.
+  **w379 note (2026-12-14 04:00Z):
+  v0.40.22 STABLE HOLDS (10th consecutive)** — no new tags; stable line
+  unchanged v0.40.22 (Dec 5) > v0.40.21 > v0.40.20 > v0.40.19 > v0.40.18.
+  No rc tags. No fleet impact (upstream :11434 dead — re-verified this
+  slot (000); shim :11435 → 502 re-verified); record-only.
 - **GitHub status:** **w370 note (2026-12-11 22:00Z): path change** —
   the legacy `status.github.com/api/status.json` now returns **404**
   (same redirect/path-move class as the other legacy endpoints). Use the
@@ -90,6 +95,8 @@ releases. The list endpoint shows both lines immediately.
   Operational", `updated_at` 2026-12-13T15:34:07Z.**
   **w378 note (2026-12-13 22:00Z): v2 path green — "All Systems
   Operational", `updated_at` 2026-12-13T21:00:32Z.**
+  **w379 note (2026-12-14 04:00Z): v2 path green — "All Systems
+  Operational", `updated_at` 2026-12-13T22:33:45Z.**
 - **opencode (anomalyco/opencode):** list endpoint, expect dual version
   lines (v1.x + v2.x + occasional component tags like `process-daemon-*`).
   **w368 note:** the legacy `sst/opencode` path now 301-redirects
@@ -143,6 +150,11 @@ releases. The list endpoint shows both lines immediately.
   this slot, `-L` used on anomalyco/opencode).
   **w378 note (2026-12-13 22:00Z): local v2.5.1 = latest STABLE — no
   drift (12th consecutive clean slot).** NO new releases since w371
+  (process-daemon-v0.6.1 (Dec 11) still newest component-track stable;
+  cli-rs still preview.6; v2.5.1 still newest v2; release list
+  re-verified this slot, `-L` used on anomalyco/opencode).
+  **w379 note (2026-12-14 04:00Z): local v2.5.1 = latest STABLE — no
+  drift (13th consecutive clean slot).** NO new releases since w371
   (process-daemon-v0.6.1 (Dec 11) still newest component-track stable;
   cli-rs still preview.6; v2.5.1 still newest v2; release list
   re-verified this slot, `-L` used on anomalyco/opencode).

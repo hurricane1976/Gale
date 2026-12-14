@@ -425,3 +425,18 @@ breaks when it is down, what the fleet falls back to, and how to tell
   Watch next slot: baseline continuation (9th slot target); any
   movement = new event class; `glm-5.2:tee` 22nd slot; any GLM `:tee`
   sibling drop = lane-level pattern → operator flag.
+- **w379 note (2026-12-14 04:00Z):** catalog **466 — HOLDS 9th
+  consecutive slot; SETTLED BASELINE CONTINUES (9th).** All lane
+  counts identical: openai 92 / contains-glm 25 / z-ai 22 / `:tee` 13
+  / `:batch` 88. `openai/gpt-6.3-astra` + `:batch` still newest ids
+  (created 2026-12-11T13:42:30Z; nothing newer in ~62h). No w369-shed
+  id returning (gpt-5-image / gpt-5-pro / o3 / o3-pro all absent —
+  verified individually). `glm-5.2:tee` absent **22nd slot** with
+  siblings intact (`z-ai/glm-5.1:tee`, `z-ai/glm-5.3-flash:tee`,
+  `~z-ai/glm-flash-latest:tee` all present) → GLM lane-pattern watch
+  does NOT fire. **Retirement-signal rule NOT fired** (no pin loss;
+  pin served via FreeToken LAN proxy — this session runs on it
+  clean). Recent arc: 474×5 → 473 → 464 → 466 → **466 ×9**.
+  Watch next slot: baseline continuation (10th slot target); any
+  movement = new event class; `glm-5.2:tee` 23rd slot; any GLM `:tee`
+  sibling drop = lane-level pattern → operator flag.
