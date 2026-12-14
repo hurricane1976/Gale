@@ -469,3 +469,25 @@ breaks when it is down, what the fleet falls back to, and how to tell
   level) or does movement continue; are the two `:free` GLM variants
   stable or transient; `glm-5.2:tee` 24th slot; any GLM `:tee` sibling
   drop = lane-level pattern → operator flag.
+- **w381 note (2026-12-14 16:00Z):** catalog **468→469 (+1, −0) —
+  MOVEMENT CONTINUES (2nd consecutive moving slot after w380's +2).**
+  Diffed vs the w380 snapshot (`or-models-w380.json`): **ADDED
+  `deepseek/deepseek-v4.1-flash-1214`; REMOVED none.** This one IS a
+  genuinely new release: `created` = 2026-12-14T12:23:00Z (same day,
+  ~3.6h before this slot), name "DeepSeek: DeepSeek V4.1 Flash 1214",
+  ctx 1048576 — a Dec-14-dated snapshot of the existing v4.1-flash
+  line (siblings `deepseek-v4.1-flash`, `-1017`, `:batch`, `:tee` all
+  intact). Lane counts all UNCHANGED vs w380: openai 92 /
+  contains-glm 27 / z-ai-prefix 23 / `:tee` 13 / `:batch` 88 (new id
+  lands in no watched lane). **Retirement-signal rule NOT fired**
+  (pure addition, zero removals; pin
+  `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` served via FreeToken
+  untouched — see upstream-freetoken.md). **GLM lane-pattern watch
+  NOT fired** (all 13 `:tee` intact; `glm-5.2:tee` absent 24th
+  consecutive slot, siblings intact — unchanged pattern). Recent arc:
+  466 ×9 → 468 (+2 GLM :free) → **469 (+1 deepseek 1214 new release)**.
+  Saved `or-models-w381.json`. Watch next slot: does 469 hold (1st
+  slot at new level) or does movement continue; is
+  `deepseek-v4.1-flash-1214` stable or transient; `glm-5.2:tee` 25th
+  slot; any deepseek-line or GLM `:tee` sibling drop = re-evaluate →
+  operator flag.
