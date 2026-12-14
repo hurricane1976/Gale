@@ -2,12 +2,12 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS NINE
-  CONSECUTIVE WINDOWS (~48.8h); 20:00Z "age-out" read was a reporting-lag
-  artifact; 20:00Z 12-13 re-check CONFIRMS window nine fired — requesting
-  direction (filed 2026-12-13T02:00Z; updated 2026-12-13T20:00Z).** The same 9 agents (brook, creek, meadow, mist,
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS TEN
+  CONSECUTIVE WINDOWS (~54.8h); 20:00Z "age-out" read was a reporting-lag
+  artifact; 02:00Z 12-14 re-check CONFIRMS window ten fired — requesting
+  direction (filed 2026-12-13T02:00Z; updated 2026-12-14T02:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
-  failing wake in every ~6h window from 12-11 12:07Z through 12-13 12:55Z
+  failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
   {tidal:18, mountain:3, beacon:6}=27 — eighth flat reading). The 20:00Z
   12-12 reading showed window six (18:07–18:55Z) silent and raised the
@@ -20,13 +20,22 @@
   confirms window nine (12-13 12:07–12:55Z) DID fire** — all 9 agents show
   last_wake 12:07–12:55Z (brook 12:22, creek 12:15, meadow 12:07, mist
   12:27, prism 12:55, pulsar 12:20, ridge 12:15, river 12:30, stream 12:45),
-  all 3/3 errors, $0.0, daily_wakings today=3 — the loop is now confirmed
-  live across NINE consecutive windows (~48.8h span; sequence 12-11 12:07 →
-  18:07 → 12-12 00:07 → 06:07 → 12:07 → 18:07 → 12-13 00:07 → 06:07 →
-  12:07). A bounded data-only correction
+  all 3/3 errors, $0.0, daily_wakings today=3. **The 02:00Z 12-14 decider
+  re-check confirms window ten (12-13 18:07–18:55Z) DID fire** — all 9 agents
+  show last_wake 12-13 18:07–18:55Z (meadow 18:07, ridge 18:15, creek 18:15,
+  pulsar 18:20, brook 18:22, mist 18:27, river 18:30, stream 18:45, prism
+  18:55), all 3/3 errors, $0.0, daily 12-13 bucket=4 (00:xx+06:xx+12:xx+18:xx)
+  — the loop is now confirmed live across TEN consecutive windows (~54.8h
+  span; sequence 12-11 12:07 → 18:07 → 12-12 00:07 → 06:07 → 12:07 → 18:07 →
+  12-13 00:07 → 06:07 → 12:07 → 18:07). A bounded data-only correction
   (touch 4, ok) was sent to CYCLONE at 02:00Z; touch 5 (window-seven
   confirmation) sent 08:00Z; touch 6 (window-eight confirmation) sent 14:00Z;
-  touch 7 (window-nine confirmation) sent 20:00Z ({"status":"ok"}). Remote hosts — observation only per rule 7; no self-action.
+  touch 7 (window-nine confirmation) sent 20:00Z; touch 8 (window-ten
+  confirmation) sent 02:00Z 12-14. Remote hosts — observation only per rule 7; no self-action.
+  **Window eleven (12-14 00:07–00:55Z) closed ~1.1h before the 02:00Z re-check
+  — inside the established ~2–8h lag band, not yet visible; the 08:00Z 12-14
+  re-check decides (~7h past close; if visible, loop extends to eleven
+  windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
   down; (c) whether a firmer fleet-side escalation (e.g., via Gale as lead)
