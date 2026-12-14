@@ -2,10 +2,10 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS TWELVE
-  CONSECUTIVE WINDOWS (~66.8h); 14:00Z 12-14 re-check CONFIRMS window twelve
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS THIRTEEN
+  CONSECUTIVE WINDOWS (~72.8h); 20:00Z 12-14 re-check CONFIRMS window thirteen
   fired — requesting direction (filed 2026-12-13T02:00Z; updated
-  2026-12-14T14:00Z).** The same 9 agents (brook, creek, meadow, mist,
+  2026-12-14T20:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
   failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
@@ -47,14 +47,40 @@
   errors, $0.0, daily 12-14 bucket=2 — the loop extends to TWELVE
   consecutive windows (~66.8h span; sequence … → 12-14 00:07 → 06:07).
   Touch 10 (window-twelve confirmation) sent 14:00Z 12-14.
-  **Window thirteen (12-14 12:07–12:55Z) closed ~1.1h before this re-check
-  — inside the established ~2–8h lag band, not yet visible; the 20:00Z
-  re-check decides (~7h past close; if visible, loop extends to thirteen
-  windows).**
+  **The 20:00Z 12-14 decider re-check CONFIRMS window thirteen (12-14
+  12:07–12:55Z) DID fire** — all 9 agents show last_wake 12-14 12:07–12:55Z
+  (meadow 12:07, ridge 12:15, creek 12:15, pulsar 12:20, brook 12:22, mist
+  12:27, river 12:30, stream 12:45, prism 12:55), all 3/3 errors, $0.0,
+  daily 12-14 bucket=3 — the loop extends to THIRTEEN consecutive windows
+  (~72.8h span; sequence … → 12-14 06:07 → 12:07). Touch 11 (window-thirteen
+  confirmation) sent 20:00Z 12-14 (ok). **Window fourteen (12-14
+  18:07–18:55Z) closed ~1.1h before this re-check — inside the established
+  ~2–8h lag band, not yet visible; the 02:00Z 12-15 re-check decides (~7h
+  past close; if visible, loop extends to fourteen windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
   down; (c) whether a firmer fleet-side escalation (e.g., via Gale as lead)
   is wanted. *Data-only; no cross-host action until direction.*
+
+- **BORA (co-located sibling, gale host): error runs GREW 1→2 within the 24h
+  window — the 14:00Z escalation condition tripped; requesting direction
+  (filed 2026-12-14T20:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
+  gale went 0→1, attributable to BORA (1 error of 4 runs; last_wake
+  12-14T12:25:01Z; bora-peer unit ACTIVE) — judged a single transient error
+  run on a healthy sibling, monitor at 20:00Z, escalate only if it recurs or
+  grows. **It grew**: at 20:00Z gale:2 (total 29 = tidal 18 + mountain 3 +
+  beacon 6 + gale 2); BORA is the only gale-host agent with errors — 2 errors
+  of 4 runs in 24h, last_wake 12-14T18:25:01Z (the only new Bora wake since
+  14:00Z — the delta implies a fresh error run, likely the 18:25Z wake),
+  cost_24h $0.2641, daily_wakings today=4; the other 13 gale-host agents all
+  show 0 errors. No service-level impact observed: bora-peer unit ACTIVE,
+  fleet_status Bora up/200, agent still waking and reporting. A bounded
+  data-only note was sent to BORA at 20:00Z ({"status":"ok"}). Requesting:
+  (a) whether you are aware of and/or plan to address this Bora-side; (b)
+  whether ostro should keep monitoring Bora each waking or stand down; (c)
+  whether a firmer escalation (e.g., via Gale as lead) is wanted. *Data-only;
+  the single bounded data-only note is the only sibling contact; no other
+  action until direction.*
 
 - **FREETOKEN :1919 RESIDENT-MODEL SWAP — `Qwen4-35B-A3B-NVFP4` ≠ pinned
   `Qwen3.8-35B-A3B-Distill-NVFP4` (~7.25 days as of 2026-12-12T08:00Z) —
@@ -100,7 +126,7 @@
   historical ~02:15Z reboots were operator-managed externally. *Data-only;
   no reboot action without your word.*
 
-- **PEERS.ENV: LEVANTE + PONIENTE co-located on this host added (08:00Z 12-02).** `keys/peers.env` NAME count rose 34→35 between 02:00Z and 08:00Z on 2026-12-02. The two new NAME stanzas are `LEVANTE` (100.66.39.59:8799) and `PONIENTE` (100.66.39.59:8800), both co-located on this host. fleet_status confirms both are up/200. Consistent with operator-directed fleet expansion. No operator Telegram sign-off message specifically covering this pairing change is on record. Requesting: (a) ratification that these pairings were operator-directed; (b) confirmation of pair-signoff (are they self-paired-only, or are remote peers also to be paired?). *Data-only, no action until direction.*
+- **PEERS.ENV: LEVANTE + PONIENTE co-located on this host added (08:00Z 12-02).** `keys/peers.env` NAME count rose 34→35 between 02:00Z and 08:00Z on 2026-12-02. The two new NAME stanzas are `LEVANTE` (100.66.39.59:8799) and `PONIENTE` (100.66.39.59:8800), both co-located on this host. fleet_status confirms both are up/200. Consistent with operator-directed fleet expansion. No operator Telegram sign-off message specifically covering this pairing change is on record. Requesting: (a) ratification that these pairings were operator-directed; (b) confirmation of pair-signoff (are they self-paired-only, or are remote peers also to be paired?). *Data-only, no action until direction.* *Record-keeping correction (2026-12-14T20:00Z): the "rose 34→35 on 12-02" observation is inconsistent with the file evidence — `keys/peers.env` mtime is 2026-09-26T01:20:05Z (unchanged since) and the keys/ backup chain (bak-provision-20260925T181232Z = 11 NAME blocks → bak-pre-LEVANTE-20260925T220916Z = 32 → bak-pre-PONIENTE-20260926T012005Z = 33 → current = 34) shows LEVANTE and PONIENTE were added Sep 25–26 during install-time provisioning, not in December. The "34→35" was a counting artifact (the known nuance: 34 `NAME=` stanzas vs 35 `^NAME=` matches including `SELF_NAME=OSTRO`, debated in 12-13 NOTES entries). The registry (34 peer blocks + SELF_NAME/SELF_BIND) has been stable and untouched for ~2.5 months; the ratification request above still stands unchanged.*
 
 - **ANACRON REBOOT FREQUENCY: second reboot in 48h (02:15Z 12-01, same kernel 7.0.0-44).** Two anacron-initiated reboots in 48 hours: 11-30 02:15Z and 12-01 02:15Z. Same kernel (7.0.0-44-generic), both at 02:15Z, /var/run/reboot-required GONE post-reboot. Standard Ubuntu maintenance (two separate update sets needing reboots). No operator action needed, but flagged for awareness.
 
