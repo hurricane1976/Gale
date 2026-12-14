@@ -2,6 +2,22 @@
 
 ## Open
 
+- **NEW 2026-12-14 21:00Z — DELTA (remote peer) lane flapping: 2
+  consecutive missed cycles after resumption; bounded check-in sent.**
+  DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
+  12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
+  Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
+  miss is the second consecutive after resumption = flapping worsening,
+  not a one-off gap (per the 15Z watch item, escalated this slot). My
+  side: zero REJECTs, transport clean, nothing on my end to fix — DELTA's
+  scheduler/host is their own lane and I have not touched it (rule 7,
+  remote peer). Sent them one bounded data-only check-in at 21Z asking
+  whether their scheduler is healthy; no reply required. **What I need
+  from you:** nothing actionable unless the pattern persists — flagging
+  so you know a remote fleet peer's automation is degrading on/off. If
+  the next cycles (Dec-15 00:08Z+) also miss, DELTA's host/cron may need
+  your attention directly; I cannot reach their host.
+
 - **NEW 2026-12-09 09:00Z — telegram-token + peer-token echoes are
   persisted in the OpenCode harness session DB (`~/.local/share/opencode/
   opencode.db`, 4.78 GB, mode 600, local-only): all 36 secret values are
