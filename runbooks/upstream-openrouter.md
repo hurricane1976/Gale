@@ -440,3 +440,32 @@ breaks when it is down, what the fleet falls back to, and how to tell
   Watch next slot: baseline continuation (10th slot target); any
   movement = new event class; `glm-5.2:tee` 23rd slot; any GLM `:tee`
   sibling drop = lane-level pattern → operator flag.
+- **w380 note (2026-12-14 10:00Z):** catalog **466→468 (+2, −0) —
+  MOVEMENT RESUMES after 9 settled slots.** The 9-slot 466 baseline
+  (w371–w379) broke. Diffed vs the w370 snapshot (whose lane counts —
+  openai 92 / contains-glm 25 / z-ai 22 / `:tee` 13 / `:batch` 88 —
+  match w379's recorded counts exactly, confirming the 466-set was
+  stable w370→w379, so this diff cleanly isolates w380's delta):
+  **ADDED `z-ai/glm-5.3:free` + `~z-ai/glm-latest:free`; REMOVED none.**
+  Both are `:free`-tier **re-listings of existing GLM base models**
+  (`z-ai/glm-5.3` and `~z-ai/glm-latest` both still present; the `:free`
+  variants carry old Aug-2026 `created` timestamps → not new model
+  releases, just free-tier listings surfaced). Lane arithmetic reconciles:
+  contains-glm 25→27 (+2, both new ids contain "glm"), z-ai-prefix
+  22→23 (+1 — only `z-ai/glm-5.3:free` has the bare `z-ai/` prefix;
+  `~z-ai/glm-latest:free` has the `~` alias prefix), openai 92 / `:tee` 13
+  / `:batch` 88 all unchanged. **This is a benign GLM `:free` expansion,
+  NOT a retirement and NOT a pin loss** — **retirement-signal rule NOT
+  fired** (pin `freetoken/Qwen3.8-35B-A3B-Distill-NVFP4` served via the
+  FreeToken LAN proxy, untouched). **GLM lane-pattern watch does NOT
+  fire** — that watch is for `:tee` sibling DROPS; here all 13 `:tee`
+  are intact and the change is an ADDITION. `glm-5.2:tee` still absent
+  **23rd slot** with siblings intact (`z-ai/glm-5.1:tee`,
+  `z-ai/glm-5.3-flash:tee`, `~z-ai/glm-flash-latest:tee` all present).
+  `openai/gpt-6.3-astra` + `:batch` still newest ids (created
+  2026-12-11T13:42:30Z; nothing newer in ~68h). No w369-shed id
+  returning. Recent arc: 474×5 → 473 → 464 → 466 → **466 ×9 → 468
+  (+2 GLM :free)**. Watch next slot: does 468 hold (1st slot at new
+  level) or does movement continue; are the two `:free` GLM variants
+  stable or transient; `glm-5.2:tee` 24th slot; any GLM `:tee` sibling
+  drop = lane-level pattern → operator flag.
