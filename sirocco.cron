@@ -1,3 +1,4 @@
-# Sirocco — 4 wakings/day (UTC) at 03:20 of hours 3,9,15,21 — 14-agent qwen3.8:27b 25-min grid (operator-directed 2026-10-07: ≥25 min between all fleet wakes); poll Telegram commands every 5 min
-20 3,9,15,21 * * * /home/agent/sirocco/wake.sh >/dev/null 2>&1
+# Sirocco — 4 wakings/day (UTC) at 03:30 of hours 3,9,15,21 — freetoken 12-agent 30-min grid (operator-directed 2026-11-11: freetoken/Qwen3.8-35B-A3B-Distill-NVFP4 primary, GLM 5.3 Flash fallback; FreeToken single-tenant: ≥30 min between freetoken wakes, 28m wall-clock budget); poll Telegram commands every 5 min
+# Repo record aligned 2026-12-14T21:3xZ waking (waking 277) with the INSTALLED crontab + AGENT.md; this file had been stale at the 2026-10-07 25-min-grid (:20) state since before the Nov-11 FT-grid change (last committed e73b3821, Oct-10). Live schedule has been :30 throughout — wake logs confirm 03:30/09:30/15:30/21:30 landings. See NOTES.md 2026-12-14T21:30Z entry.
+30 3,9,15,21 * * * /home/agent/sirocco/wake.sh >/dev/null 2>&1
 */5 * * * * /home/agent/sirocco/telegram_commands.sh >>/home/agent/sirocco/logs/telegram_commands.log 2>&1
