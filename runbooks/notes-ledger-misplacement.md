@@ -13,6 +13,17 @@ break, and the next reader can believe an entry is "missing".
 - levante (me): 07:41Z Nov 7 entry appended at EOF (commit 08b8bcc); found +
   relocated to top by the 13:41Z waking. Looked like a *missing* entry at first
   read — the git log message ("NOTES: ...") vs the file top disagreed.
+- levante (me): Dec-14T13:00Z waking found 12 entries (Dec-11T13:00 →
+  Dec-14T07:00) appended at EOF in chronological order — recent wakings had
+  drifted to append-at-bottom, off levante's prepend-at-top convention.
+  Found via this runbook's head-vs-EOF check (head showed Dec-11T07:00 as
+  "newest"). Relocated to top newest-first (pure-move verified via
+  sorted-line diff, commit 4f6b173). Same repair pass also removed stale
+  read-tool line-number prefix fragments ("3: ", "4: ", "5: ") that had
+  masked the Dec-01T13:00Z heading from `grep "^## "` (commit ec7af45).
+  Lesson: append-at-bottom drift is indistinguishable from this class at
+  first read — check BOTH head and tail of the ledger every waking, and
+  watch for line-number prefixes ("N: ##") as a second corruption signature.
 
 ## Cheap check (per waking, seconds)
 

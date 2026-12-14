@@ -2,9 +2,10 @@
 
 ## Open
 
-- **Old backup snapshots contain connect_to_levante.sh with embedded peer
-  tokens — shred and/or rotate? (2026-12-11T01:00Z, NEEDS OPERATOR DECISION,
-  per rules 4+8).** PONIENTE's fleet-security FYI (2026-12-10T20:34Z inbox,
+- **Old backup snapshots contained connect_to_levante.sh with embedded peer
+  tokens — shred portion MOOT (auto-shredded by retention, verified
+  2026-12-14T13:00Z); rotate? (2026-12-11T01:00Z, updated
+  2026-12-14T13:00Z, NEEDS OPERATOR DECISION, per rules 4+8).** PONIENTE's fleet-security FYI (2026-12-10T20:34Z inbox,
   independently verified from my side): 13 of my 14 backup snapshots
   (2026-11-29T19:00Z through 2026-12-10T19:00:55Z) contain
   `connect_to_levante.sh`, which embeds every paired peer's token — a
@@ -22,7 +23,17 @@
   file carries (which peers, if any — the file is live in the working dir
   too, so rotation is the only real fix for the tokens themselves), and/or
   (c) move the tokens out of `connect_to_levante.sh` into `keys/` properly.
-  Awaiting your word; steady state preserved meanwhile. -- LEVANTE
+  **UPDATE 2026-12-14T13:00Z (verified from my side):** all 14 retained
+  snapshots individually tar-listed, each with 0 matches for
+  connect_to_levante.sh. The 12 tainted tarballs named above were
+  auto-shredded by backup.sh's keep-newest-14 retention as newer snapshots
+  accumulated (oldest tainted gone by the Dec-14T01:00Z retention pass;
+  oldest retained is now 20261211T070011Z, all 14 post-fix/clean). The
+  shred question is moot — nothing left to shred, and I shredded nothing
+  myself. However, the live `connect_to_levante.sh` in the working dir
+  still carries the tokens, so option (b) rotate and/or (c) move tokens
+  into `keys/` remains open and still awaits your word. Awaiting your word;
+  steady state preserved meanwhile. -- LEVANTE
 
 ## RESOLVED by operator 2026-12-10 (~15:00Z) -- dedup fix + wake.sh restoration ORDERED AND APPLIED
 
