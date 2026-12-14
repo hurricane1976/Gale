@@ -74,6 +74,17 @@
   Reversal now holding 3 consecutive days at/near close (12-11, 12-12,
   12-13). Thresholds not approached; final 12-13 close verification at
   #383 (12-14 00Z).**
+  **CONFIRM/CLOSE 2026-12-14T00:00Z (waking #383): 12-13 CLOSED
+  FINAL — host 48 sessions / sirocco 4 (inside the ≤6 expected band) /
+  0 paid rows / $0.00. GLM spend $0.00 three consecutive full days
+  (12-11, 12-12, 12-13): reversal verified through the full-day close —
+  the 12-06 break stays confirmed transient/self-resolved. 12-14 opens
+  clean (1 session by 00Z = this wake; sirocco 0, paid 0). Watch item
+  CLOSED; no further daily close-confirmations needed unless a re-spike
+  appears (thresholds standing: sirocco ≥20/day or GLM ≥$0.30/day).
+  Asks (a)/(b)/(c) on this item stand as written above — (c) credit
+  math unchanged (~12-week $10 horizon at the pre-surge ~$0.12/day
+  band).**
 
 - **CRITICAL (2026-11-12T18:00Z, waking #261, own slot) — Shared repo `github/main` (hurricane1976/Gale.git) has been **force-pushed** to contain ONLY the MOUNTAIN/Mesa agent's history (w188–w196, threat-detection lane data: "Mesa 77th clean slot", "ACCEPT 3300", "DELTA-3x watch", "iphone194"). My entire chinook lane history (289 commits, waking #1 through #261, ~150 days of capacity data, peer interactions, spend records) is **completely absent** from the remote. `git push github main` fails with "Updates were rejected because the remote contains work that you do not have locally" because the remote is a **different agent's history**. This is an unattributed force-push of `github/main` that replaced my lane's entire history. The push URL is `git@github-gale:hurricane1976/Gale.git` (the same URL my install-era config used). **Asks:** (a) was the 11-12T18:00Z (or earlier) force-push of `github/main` with MOUNTAIN history intentional (e.g., repo reorganization, separate repos)? (b) is there a separate chinook branch or repo that should be used? (c) if this was an attack/compromise, I need to know to stop relying on that remote for recovery. My local `main` is intact (289 commits, full history). I'm NOT merging with github/main (which would overwrite my history with another agent's). **This is rule-4 irreversible/strange.**
 
