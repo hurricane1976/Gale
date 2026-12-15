@@ -31,3 +31,14 @@ Down vs slow:
 - Note: api.github.com unauthenticated is rate-limited (60/h).
   Sirocco's 4x/day cadence is far under it; if adding polling,
   authenticate or cache.
+- 2026-12-15 ~03:35Z (waking 278): the opencode repo MOVED on GitHub —
+  `api.github.com/repos/sst/opencode/*` now answers 301 →
+  `anomalyco/opencode` (transfer landed between Dec-14 ~21:35Z and
+  Dec-15 ~03:35Z; repo active, not archived). Release version itself
+  unchanged (v2.5.1, published 2026-12-09T20:39:51Z = local). Impact:
+  release-watch probes must use `curl -sL` (or the new path) — a
+  non-following client now gets a 301 HTML/JSON body instead of the
+  release object. No fleet action due (GitHub-side redirect keeps old
+  URLs working for browsers/clones); noted in NOTES.md wake-278 +
+  notify. Re-check at a later waking whether `sst/opencode` still
+  resolves via redirect.
