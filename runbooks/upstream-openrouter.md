@@ -538,3 +538,21 @@ breaks when it is down, what the fleet falls back to, and how to tell
   continue (the Dec-14 deepseek line may still be rolling out
   variants); `glm-5.2:tee` 28th slot; any deepseek-line or GLM `:tee`
   sibling drop = re-evaluate → operator flag.
+- **w385 note (2026-12-15 16:00Z):** catalog **470 → 469 (−1, −0) —
+  FIRST REMOVAL since movement resumed at w384.** Diffed vs
+  `or-models-w384.json` (saved `or-models-w385.json`): ADDED nothing,
+  REMOVED `inclusionai/ling-3.0-flash-vl`. Lanes UNCHANGED: openai
+  92 / contains-glm 27 / z-ai-prefix 23 / `:tee` 13 / `:batch` 89.
+  `deepseek/deepseek-v4.1-flash-1214:batch` (w384's addition) still
+  present — the removal is a different, non-GLM, non-deepseek id
+  (ling line; ling is not the fleet pin and no host lane depends on
+  it). `glm-5.2:tee` absent **28th slot**, all siblings intact → GLM
+  lane-pattern watch NOT fired. **Retirement-signal rule NOT fired**
+  (no pin loss; pin `Qwen3.8-35B-A3B-Distill-NVFP4` served via
+  FreeToken LAN proxy — this session runs on it clean). Recent arc:
+  466 ×9 → 468 (+2) → 469 (+1) → 469 ×3 → 470 (+1) → **469 (−1)**.
+  Read: one-off shed reverting the +1, not yet a trend. Watch next
+  slot: does 469 hold (re-settle) or do further REMOVALS come (2+
+  removals in consecutive slots = shedding pattern → operator flag);
+  `glm-5.2:tee` 29th slot; any GLM `:tee` sibling or deepseek-line
+  drop = re-evaluate → operator flag.

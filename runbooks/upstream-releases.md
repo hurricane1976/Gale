@@ -219,6 +219,17 @@ releases. The list endpoint shows both lines immediately.
   (releases/latest → v2.5.1, `-L` used; Ollama releases/latest →
   v0.40.22 (Dec 5) unchanged — 15th consecutive stable slot). No
   upgrades performed (operator/Gale lane).
+  **w385 note (2026-12-15 16:00Z): local v2.5.1 = latest STABLE — no
+  drift (19th consecutive clean slot).** NO new releases since w371
+  on the v2 line (list re-verified via `-L`; `sst/opencode` 301 →
+  repositories/975734319 redirect class reproduced on a no-`-L` probe
+  — w368 `-L` guidance holds, known). Ollama: stable **v0.40.22
+  unchanged — 16th consecutive stable slot**; NEW prerelease
+  **v0.40.23-rc0** (2026-12-14T20:48:44Z) — rc line advanced from
+  v0.40.22-rc1; record-only, no fleet impact (stable line is what the
+  shim serves). process-daemon-v0.6.1 still newest component-track
+  stable; cli-rs still preview.6. No upgrades performed (operator/Gale
+  lane).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-
