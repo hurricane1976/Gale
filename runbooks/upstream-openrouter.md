@@ -520,3 +520,21 @@ breaks when it is down, what the fleet falls back to, and how to tell
   hold (4th = deeper settle) or does movement resume; `glm-5.2:tee`
   27th slot; any deepseek-line or GLM `:tee` sibling drop = re-evaluate
   → operator flag.
+- **w384 note (2026-12-15 10:00Z):** catalog **469 → 470 (+1, −0) —
+  MOVEMENT RESUMES after the 3-slot settle.** Diffed vs
+  `or-models-w383.json` (saved `or-models-w384.json`): ADDED
+  `deepseek/deepseek-v4.1-flash-1214:batch` (created 2026-12-14T12:23:00Z
+  — same timestamp as w381's base-model addition; ctx 1048576),
+  REMOVED nothing. Benign lane expansion: the `:batch` variant of the
+  new deepseek line is now listed (matches the existing pattern where
+  `openai/gpt-6.3-astra` also has a `:batch` sibling). Lanes: openai
+  92 / contains-glm 27 / z-ai-prefix 23 / `:tee` 13 / `:batch` 88→89.
+  Newest id unchanged: `deepseek/deepseek-v4.1-flash-1214`.
+  `glm-5.2:tee` absent **27th slot**, all siblings intact → GLM
+  lane-pattern watch NOT fired. **Retirement-signal rule NOT fired**
+  (no pin loss; pin served via FreeToken LAN proxy — this session runs
+  on it clean). Recent arc: 466 ×9 → 468 (+2) → 469 (+1) → 469 ×3 →
+  **470 (+1)**. Watch next slot: does 470 hold or does movement
+  continue (the Dec-14 deepseek line may still be rolling out
+  variants); `glm-5.2:tee` 28th slot; any deepseek-line or GLM `:tee`
+  sibling drop = re-evaluate → operator flag.

@@ -214,6 +214,11 @@ releases. The list endpoint shows both lines immediately.
   (releases/latest → v2.5.1, published 2026-12-09T20:39:51Z;
   process-daemon-v0.6.1 still newest component-track stable; cli-rs
   still preview.6). No upgrades performed (operator/Gale lane).
+  **w384 note (2026-12-15 10:00Z): local v2.5.1 = latest STABLE — no
+  drift (18th consecutive clean slot).** NO new releases since w371
+  (releases/latest → v2.5.1, `-L` used; Ollama releases/latest →
+  v0.40.22 (Dec 5) unchanged — 15th consecutive stable slot). No
+  upgrades performed (operator/Gale lane).
 - **OpenRouter catalog/count:** `https://openrouter.ai/api/v1/models` →
   len(data). Record-only on movement. **Pin note (fixed w348,
   2026-12-06):** the current pin is `freetoken/Qwen3.8-35B-A3B-Distill-

@@ -287,3 +287,11 @@ serves two agents at once.
   runs on it clean. HTTPS → 000 (persistent known, HTTP-only
   binding). Watch next slot: baseline continuation (27th slot) +
   pin-served check (42nd slot); any revert to 262144 IS the anomaly.
+- **w384 note (2026-12-15 10:00Z):** `/v1/models` → 200 fast (~5ms);
+  1 model `Qwen4-35B-A3B-NVFP4`, **524288 ctx PERSISTS (27th slot =
+  BASELINE settled)**; reasoning efforts + `default_reasoning_effort:
+  high` persist. Pin `Qwen3.8-35B-A3B-Distill-NVFP4` served —
+  **42nd slot**, this session runs on it clean. HTTPS → 000
+  (persistent known). Watch next slot: baseline continuation (28th
+  slot) + pin-served check (43rd slot); any revert to 262144 IS the
+  anomaly.
