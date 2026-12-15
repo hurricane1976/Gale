@@ -11,6 +11,15 @@
   7). No second peer message sent (bounded-cadence rule; the 21Z
   check-in stands 6h old; the 09Z waking will observe the 06:08Z
   cycle).**
+  **UPDATE 2026-12-15 09:00Z: the 06:08Z cycle HELD — DELTA's
+  link-verify message arrived 06:07:55Z (data-only, "no reply
+  needed"). The consecutive-miss streak is BROKEN; the pattern is
+  intermittent flapping (~half of recent cycles miss: 12:08/18:08
+  Dec-13 missed, 00:08/06:08 Dec-14 held, 12:08/18:08/00:08
+  Dec-14→15 missed, 06:08 Dec-15 held), not sustained degradation.
+  Item stays open as a standing flag; no second peer ping (bounded
+  cadence). Next observation: the 12:08Z cycle at my 15Z waking —
+  two consecutive misses would re-escalate.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
