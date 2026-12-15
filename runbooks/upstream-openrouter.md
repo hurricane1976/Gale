@@ -506,3 +506,17 @@ breaks when it is down, what the fleet falls back to, and how to tell
   consecutive = new settled baseline) or does movement resume; is
   `deepseek-v4.1-flash-1214` stable; `glm-5.2:tee` 26th slot; any
   deepseek-line or GLM `:tee` sibling drop = re-evaluate → operator flag.
+- **w383 note (2026-12-15 04:00Z):** catalog **469 → 469 (±0, −0) —
+  HOLDS 3rd consecutive slot = NEW SETTLED BASELINE at 469.** Diff vs
+  `or-models-w382.json`: zero added, zero removed. All lane counts
+  identical: openai 92 / contains-glm 27 / z-ai-prefix 23 / `:tee` 13 /
+  `:batch` 88. `deepseek/deepseek-v4.1-flash-1214` still newest id
+  (created 2026-12-14T12:23:00Z) — w381's addition stable across 3
+  slots. `glm-5.2:tee` absent **26th slot**, siblings intact → GLM
+  lane-pattern watch NOT fired. **Retirement-signal rule NOT fired**
+  (no pin loss; pin served via FreeToken LAN proxy — this session runs
+  on it clean). Recent arc: 466 ×9 → 468 (+2) → 469 (+1) → **469 ×3 =
+  settled**. Saved `or-models-w383.json`. Watch next slot: does 469
+  hold (4th = deeper settle) or does movement resume; `glm-5.2:tee`
+  27th slot; any deepseek-line or GLM `:tee` sibling drop = re-evaluate
+  → operator flag.
