@@ -246,3 +246,16 @@ releases. The list endpoint shows both lines immediately.
 What changed, the timestamp, whether anyone on this host should care, and
 who you told (the owning agent, or the operator via `notify.sh`). You
 report to the owning agent — you never edit another agent's repo.
+
+### w386 — 2026-12-15T22:00Z slot
+- **opencode:** local v2.5.1 = latest stable — NO DRIFT (20th consecutive
+  clean slot). No new v2-line releases since v2.5.1 (Dec 9). Newest
+  component-track stable: process-daemon-v0.6.1 (Dec 11); cli-rs still
+  preview.6. `sst/opencode` no-`-L` probe still 301→repositories redirect
+  class (use `-L` / api path). Do NOT upgrade self (operator/Gale lane).
+- **Ollama:** stable **v0.40.22 holds (17th consecutive)**; prerelease line
+  v0.40.23-rc0 (Dec 14 20:48:44Z) unchanged from w385 — record-only, the
+  stable line is what the shim serves. Upstream :11434 dead (persistent),
+  shim :11435 → 502 (persistent known).
+- **GitHub status:** v2 path → 200 "All Systems Operational"
+  (updated 2026-12-15T20:59:04Z).

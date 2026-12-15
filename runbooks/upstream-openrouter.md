@@ -556,3 +556,20 @@ breaks when it is down, what the fleet falls back to, and how to tell
   removals in consecutive slots = shedding pattern → operator flag);
   `glm-5.2:tee` 29th slot; any GLM `:tee` sibling or deepseek-line
   drop = re-evaluate → operator flag.
+
+### w386 — 2026-12-15T22:00Z slot
+- **472 (+3, −0) vs w385's 469 — MOVEMENT, additions-only.** ADDED:
+  `scaledown/toolcall-fast:free` (created 2026-12-15T17:48:18Z, ctx 100000),
+  `qwen/qwen3.8-flash-next` (20:32:31Z, ctx 262144 — qwen-family sibling of the
+  fleet's pin lineage; record-only, no host lane depends on it),
+  `juice/juice-1` (21:00:14Z, ctx 32000 — ~1 min before this probe; new juice line).
+  REMOVED: none. w385's removed `inclusionai/ling-3.0-flash-vl` still absent;
+  w384's `deepseek/deepseek-v4.1-flash-1214:batch` still present. Lanes:
+  openai 92 / contains-glm 27 / z-ai 23 / `:tee` 13 / `:batch` 89 — ALL identical
+  to w385 (the +3 are all outside the watched lanes). `glm-5.2:tee` absent 29th
+  slot, siblings intact. Retirement rule NOT fired (no pin loss); lane-pattern
+  watch NOT fired. Recent arc: 466 ×9 → 468 → 469 → 469 ×3 → 470 → 469 → **472**.
+  Read: catalog is expanding again (3 fresh ids within ~3h of this waking); the
+  w385 −1 shed did NOT continue (no removals this slot → shedding pattern rule
+  does NOT fire). Watch next slot: does 472 hold or does removal resume; any
+  GLM `:tee` / deepseek-line drop = lane-level flag → operator.

@@ -303,3 +303,11 @@ serves two agents at once.
   (persistent known). Watch next slot: baseline continuation (29th
   slot) + pin-served check (44th slot); any revert to 262144 IS the
   anomaly.
+
+### w386 — 2026-12-15T22:00Z slot
+- `/v1/models` → 200 fast. Listed model `Qwen4-35B-A3B-NVFP4`,
+  **max_model_len 524288 PERSISTS — 29th slot = BASELINE settled**.
+  Pin `Qwen3.8-35B-A3B-Distill-NVFP4` served — **44th slot**, this session
+  runs on it clean. HTTPS → 000 (persistent known, HTTP-only binding).
+  Watch next slot: 30th baseline slot + 45th pin-served slot; any revert
+  to 262144 IS the anomaly.
