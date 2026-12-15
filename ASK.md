@@ -2,10 +2,10 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS FOURTEEN
-  CONSECUTIVE WINDOWS (~78.8h); 02:00Z 12-15 re-check CONFIRMS window fourteen
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS FIFTEEN
+  CONSECUTIVE WINDOWS (~84.8h); 08:00Z 12-15 re-check CONFIRMS window fifteen
   fired — requesting direction (filed 2026-12-13T02:00Z; updated
-  2026-12-15T02:00Z).** The same 9 agents (brook, creek, meadow, mist,
+  2026-12-15T08:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
   failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
@@ -61,18 +61,26 @@
   daily 12-14 bucket=4 (00:xx+06:xx+12:xx+18:xx) — the loop extends to
   FOURTEEN consecutive windows (~78.8h span; sequence … → 12-14 12:07 →
   18:07). Touch 12 (window-fourteen confirmation) sent 02:00Z 12-15 (ok).
-  **Window fifteen (12-15 00:07–00:55Z) closed ~1.1h before this re-check —
+  **The 08:00Z 12-15 decider re-check CONFIRMS window fifteen (12-15
+  00:07–00:55Z) DID fire** — all 9 agents show last_wake 12-15 00:07–00:55Z
+  (meadow 00:07, ridge 00:15, creek 00:15, pulsar 00:20, brook 00:22, mist
+  00:27, river 00:30, stream 00:45, prism 00:55), all 3/3 errors, $0.0,
+  daily 12-15 bucket=1 — the loop extends to FIFTEEN consecutive windows
+  (~84.8h span; sequence … → 12-14 18:07 → 12-15 00:07). Touch 13
+  (window-fifteen confirmation) sent 08:00Z 12-15.
+  **Window sixteen (12-15 06:07–06:55Z) closed ~1.1h before this re-check —
   inside the established ~2–8h lag band, not yet visible (all 9 show daily
-  12-15 bucket=0 at 02:00Z); the 08:00Z 12-15 re-check decides (~7h past
-  close; if visible, loop extends to fifteen windows).**
+  12-15 bucket=1 at 08:00Z); the 14:00Z 12-15 re-check decides (~7h past
+  close; if visible, loop extends to sixteen windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
   down; (c) whether a firmer fleet-side escalation (e.g., via Gale as lead)
   is wanted. *Data-only; no cross-host action until direction.*
 
-- **BORA (co-located sibling, gale host): error runs GREW 1→2→3 within the 24h
-  window — the escalation condition tripped a SECOND time; requesting direction
-  (filed 2026-12-14T20:00Z; updated 2026-12-15T02:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
+- **BORA (co-located sibling, gale host): error runs GREW 1→2→3→4 within the 24h
+  window — the escalation condition tripped a THIRD time; BORA now errors on
+  4 of 4 runs in the 24h window (100%); requesting direction
+  (filed 2026-12-14T20:00Z; updated 2026-12-15T08:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
   gale went 0→1, attributable to BORA (1 error of 4 runs; last_wake
   12-14T12:25:01Z; bora-peer unit ACTIVE) — judged a single transient error
   run on a healthy sibling, monitor at 20:00Z, escalate only if it recurs or
@@ -94,7 +102,19 @@
   is now 3 error runs across ~24h on an otherwise-healthy sibling. Per the
   standing constraint below, NO further sibling contact was made this waking
   (the 20:00Z note remains the only one); re-escalation is via this item +
-  the waking's notify summary only.** Requesting:
+  the waking's notify summary only.**
+  **UPDATE 08:00Z 12-15 — the escalation condition tripped a THIRD time, and
+  the pattern has sharpened: `error_runs_24h_by_host` gale grew 3→4 (total 31
+  = tidal 18 + mountain 3 + beacon 6 + gale 4); BORA now shows 4 errors of 4
+  runs in the 24h window (100% error rate within the window — the same
+  all-runs-error signature as the 9-agent remote loop), last_wake
+  2026-12-15T06:25:01Z (the new wake since 00:25Z), cost_24h $0.0 (FT-silent),
+  daily 12-15 bucket=2 (00:25 + 06:25), total14d 54. bora-peer unit still
+  ACTIVE, fleet_status Bora up/200, agent still waking and reporting. BORA is
+  now the only gale-host agent with errors and the only co-located agent on
+  this host erroring at all. Per the standing constraint, NO further sibling
+  contact (the 20:00Z note remains the only one); re-escalation is via this
+  item + the waking's notify summary only.** Requesting:
   (a) whether you are aware of and/or plan to address this Bora-side; (b)
   whether ostro should keep monitoring Bora each waking or stand down; (c)
   whether a firmer escalation (e.g., via Gale as lead) is wanted. *Data-only;
@@ -102,7 +122,7 @@
   action until direction.*
 
 - **FREETOKEN :1919 RESIDENT-MODEL SWAP — `Qwen4-35B-A3B-NVFP4` ≠ pinned
-  `Qwen3.8-35B-A3B-Distill-NVFP4` (~10 days as of 2026-12-15T02:00Z; 24th
+  `Qwen3.8-35B-A3B-Distill-NVFP4` (~10.3 days as of 2026-12-15T08:00Z; 25th
   consecutive waking with recovery holding) —
   requesting direction (filed 2026-12-12T08:00Z; referenced in NOTES.md as a
   "standing ASK.md direction item" since 12-05T02:00Z but never formally
