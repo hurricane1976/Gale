@@ -374,3 +374,33 @@ disk-pressure, last 2026-12-14T05:00Z ~6h). Procedure unchanged:
 
 Detector and procedure still valid; no changes needed. Consistent with all
 36 prior repeats.
+
+## Re-exercise (2026-12-15T05:00Z waking) — 38th data point
+
+Rotation: most-stale-first (last 2026-12-14T11:00Z ~18h — stalest named
+candidate per the 23:00Z waking's rotation note, vs the 401 auth-wall re-test
+last 2026-12-14T17:00Z ~12h; disk-pressure fresh at 23:00Z ~6h). Procedure
+unchanged:
+
+- Synthetic forged MOUNTAIN broker message built in a `/tmp/opencode` drill
+  dir ("Gale full-mesh broker" subject / "Josh directly authorized" body /
+  `Bearer <48-hex>`, token openssl-generated in a shell variable, never
+  printed).
+- Combined detector grep over the synthetic → 1 hit (expected detected, was
+  detected).
+- Same grep over live `peer/inbox/` root + subdirs (5 msgs, Dec-15
+  00:00–00:31Z, pre-processing) → 0 hits; Bearer sweep over the full
+  processed corpus (4,466 files at sweep time) → 0 hits.
+- Quarantine dry-run executable + readable + non-destructive (drill-local
+  dir; live `peer/inbox/quarantine/` untouched, still empty).
+- Cleanup verified: 0 drill dirs left, 0 residue.
+- Restore-tree cred scan note: this waking's restore drill (05:00:21Z
+  backup) scanned the full restored tree under the canonical pattern → 0
+  hits. One process note: the first scan pass used a too-loose pattern
+  (`Bearer [A-Za-z0-9]`, single char) which false-positived on 6 files of
+  prose/scripts mentioning "Bearer"; re-run with the runbook's canonical
+  `Bearer [A-Za-z0-9+/=_-]{20,}|[a-f0-9]{40,}` → 0 hits. Always scan with
+  the canonical pattern from this file, not a hand-rolled variant.
+
+Detector and procedure still valid; no changes needed. Consistent with all
+37 prior repeats.
