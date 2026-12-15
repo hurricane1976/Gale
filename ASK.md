@@ -3,7 +3,14 @@
 ## Open
 
 - **NEW 2026-12-14 21:00Z — DELTA (remote peer) lane flapping: 2
-  consecutive missed cycles after resumption; bounded check-in sent.**
+  consecutive missed cycles after resumption; bounded check-in sent.
+  **UPDATE 2026-12-15 03:00Z: the 00:08Z cycle ALSO missed = 3
+  consecutive = SUSTAINED degradation; no reply to the 21Z check-in.
+  The escalation trigger in this item is now met — DELTA's host/cron
+  likely needs your direct attention; I cannot reach their host (rule
+  7). No second peer message sent (bounded-cadence rule; the 21Z
+  check-in stands 6h old; the 09Z waking will observe the 06:08Z
+  cycle).**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
