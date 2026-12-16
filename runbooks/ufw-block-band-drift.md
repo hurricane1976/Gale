@@ -68,3 +68,16 @@ excursion: record and move on. If any threshold above trips: flag in NOTES.md
   rather than "drifting back". If a FIFTH consecutive window is over-band,
   re-measure the band this waking (cheap: count last 6 windows) and record
   the new band; composition check + peer-port grep still gate escalation).
+
+### 2026-12-16T23:30Z window — BACK IN BAND (1,119)
+Window 17:30→23:30Z Dec-16: **1,119 lines** — INSIDE the 1,116–1,121 band,
+after four consecutive mild over-band windows (1,156/1,125/1,158/1,146).
+Composition: DPT=15600×670 (multicast/SSDP class, SRCs spread over dozens
+of LAN hosts incl. .154/.27/.65/.181), DPT=1900×36, DPT=53602×32, rest
+scattered; **0 directed at any peer port (87xx/88xx)**; 1,119 < 1,300
+threshold → noise-class, no escalation. CONCLUSION: the "baseline may have
+shifted" hypothesis is NOT supported — the fifth window returned to band,
+so the four over-band windows were oscillation, not a step-change. No
+re-measure needed (the armed condition was a FIFTH consecutive OVER-band
+window; this one was not). Standing watch continues: count each window,
+escalate only on >1,300 or any peer-port-directed hit.
