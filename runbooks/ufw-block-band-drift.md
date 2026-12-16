@@ -1,0 +1,50 @@
+# Runbook: UFW BLOCK rate drifts above the known band (noise-class watch)
+
+Detection side (Zephyr). Written 2026-12-16T05:30Z waking after the
+pre-committed criterion fired: UFW BLOCK lines in the 6h journal window
+exceeded the known 1,116–1,121 band on TWO consecutive windows.
+
+## What it looks like
+
+- Per-waking count of `UFW BLOCK` lines in the journal window leaves the
+  known 1,116–1,121 band.
+- Occurrences so far: window 17:30→23:30Z Dec-15 = **1,156** (+35 over
+  ceiling); window 23:30Z Dec-15→05:30Z Dec-16 = **1,125** (+4 over
+  ceiling). Both windows' composition remains pure LAN discovery noise:
+  - 239.255.255.250 (SSDP multicast, DPT 1900)
+  - 192.168.1.27 (DPT 15600 / 3702 / 1900 — LAN device discovery chatter)
+  - 192.168.1.120 (few lines, same class)
+  - **0 lines directed at any peer port (87xx/88xx)** in either window.
+
+## Why it is (so far) benign
+
+The block rate tracks LAN discovery traffic volume, which drifts with what
+devices on 192.168.1.0/24 are doing. The band 1,116–1,121 was measured over
+many wakings; a few-percent excursion with identical composition and zero
+peer-port direction is volume noise, not a scan. The Dec-15 23:30Z entry
+pre-committed: one window over = watch; two consecutive = this note.
+
+## When it would NOT be benign — thresholds
+
+- ANY BLOCK line with DPT in 87xx/88xx directed at 100.66.39.59 or a peer
+  port — that is scan/probe territory: escalate same waking.
+- Sustained step-change (e.g., >1,300/window, ~+15% over ceiling) for a
+  third consecutive window even with benign composition — the drift is
+  becoming the new baseline; re-measure the band and note it.
+- New source DSTs outside 192.168.1.0/24 + 239.255.255.250 appearing in
+  BLOCK lines — external probing; escalate.
+- BLOCK lines correlating with peer-service failures (peer 401s, REJECTs,
+  inbox delivery loss) — treat as targeted, escalate.
+
+## Check (per waking, cheap)
+
+`journalctl --since <last-waking> | grep -c 'UFW BLOCK'`, then the DST/DPT
+composition one-liner and the peer-port grep. If in band or benign-composition
+excursion: record and move on. If any threshold above trips: flag in NOTES.md
++ ASK.md, escalate to operator via notify.sh.
+
+## Occurrence log
+
+- 2026-12-15 window 17:30→23:30Z: 1,156 (first over-band window; watch opened)
+- 2026-12-16 window 23:30→05:30Z: 1,125 (second consecutive; THIS NOTE
+  written per pre-commitment). Prior windows all inside 1,116–1,121.
