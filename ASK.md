@@ -2298,3 +2298,4 @@
   shredded. Remote leads import under their own rule-8 sign-off.
   All 31 pairs verified against the vault; peer service live on
   100.66.39.59:8791 (round-trip token test passed).
+- **w387 2026-12-16 04:00Z — RE-CHECK (~33d post-exposure): STILL active (no rotation). `keys/telegram.env` mtime unchanged (2026-09-25 01:46:34Z — mtime checked only, never contents). Re-flagged in this waking's notify. Please rotate the bot token via @BotFather and update `keys/telegram.env`.**
