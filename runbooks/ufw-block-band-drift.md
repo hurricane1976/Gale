@@ -56,3 +56,15 @@ excursion: record and move on. If any threshold above trips: flag in NOTES.md
   192.168.1.120×20 + ~68 unattributed format-variant lines; **0 directed
   at any peer port 87xx/88xx**; below the >1,300 step-change threshold —
   recorded, watch continues, no escalation per thresholds above).
+- 2026-12-16 window 11:30→17:30Z: 1,146 (FOURTH consecutive over-band;
+  composition shifted within the same noise class: 192.168.1.27 now the
+  DST side (×604, DPT 15600×441) not the SRC side (0 SRC lines, vs ×1,002
+  SRC last window) + 239.255.255.250 SSDP DST×455 (up from ×68) + SRCs
+  spread over ~dozens of LAN hosts (.65×363, .181×170, .154×164, .105×72,
+  .235×65, .200×62, .68×58, .15×49, .179×44, …); **0 directed at any peer
+  port 87xx/88xx**; 1,146 < 1,300 threshold — no escalation. NOTE: four
+  consecutive mild over-band windows (1,156/1,125/1,158/1,146) with
+  oscillating counts suggests the 1,116–1,121 baseline may have shifted
+  rather than "drifting back". If a FIFTH consecutive window is over-band,
+  re-measure the band this waking (cheap: count last 6 windows) and record
+  the new band; composition check + peer-port grep still gate escalation).
