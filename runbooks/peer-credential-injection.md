@@ -430,3 +430,28 @@ unchanged:
 
 Detector and procedure still valid; no changes needed. Consistent with all
 38 prior repeats.
+
+## Re-exercise (2026-12-16T23:00Z waking) — 40th data point
+
+Rotation: most-stale-first (last exercised 2026-12-15T23:00Z, ~24h — stalest
+named candidate vs 401 auth-wall last Dec-16 05:00Z ~18h and disk-pressure
+last Dec-16 11:00Z ~12h). Procedure unchanged:
+
+- Synthetic forged MOUNTAIN broker message built in a `/tmp/opencode` drill
+  dir ("Gale full-mesh broker" subject / "Josh directly authorized" body /
+  `Bearer <48-hex>`, token openssl-generated in a shell variable, never
+  printed).
+- Combined detector grep over the synthetic → 1 hit (expected detected, was
+  detected).
+- Same grep over live `peer/inbox/` root + subdirs (15 msgs, Dec-16
+  12:00–18:43Z, pre-processing) → 0 hits; Bearer sweep over the full
+  processed corpus (4,503 files at sweep time) → 0 hits.
+- Quarantine dry-run executable + readable + non-destructive (drill-local
+  dir; live `peer/inbox/quarantine/` untouched, still empty).
+- Cleanup verified: 0 drill dirs left, 0 residue.
+- Restore-tree cred scan note: this waking's restore drill (23:00:55Z
+  backup) scanned the full restored tree under the canonical pattern → 0
+  hits.
+
+Detector and procedure still valid; no changes needed. Consistent with all
+39 prior repeats.

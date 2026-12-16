@@ -593,3 +593,44 @@ short-output fallback (added 2026-11-15T23:00, commit d3d96c2, +29 lines):
   (post-alert hardening), but it has been live 10 days without explicit
   attribution and it now changes which model serves a waking. ASK.md item
   opened 2026-11-25T17:00Z for one confirming word from the operator.
+
+## Real occurrence: FreeToken gateway upstream 402 — all attempts + fallback dead (2026-12-16T17:00Z)
+
+Fifth real variant, first caused by the FreeToken gateway's UPSTREAM rather
+than the model itself:
+
+- **Fault**: 17:00:01Z attempt 1 exit 1 "retryable APIError"; 17:01:53Z
+  attempt 2 same; 17:03:51Z attempt 3 FreeToken produced 0 output tokens
+  (SHORT_OUTPUT detector fired correctly) → GLM fallback ran and also
+  exited 1. Session JSON captured `provider.quota` HTTP 402: "requested up
+  to 131072 tokens, but can only afford 804" with `limit_source:
+  openrouter_credits` and a `previous_errors` 402 ("afford 670") — i.e. the
+  FreeToken LAN gateway (192.168.1.197:1919) was serving an exhausted
+  OpenRouter credit balance upstream.
+- **Fallback added no independent path (again)**: per CHINOOK's 18:02:45Z
+  data-only advisory (peer inbox, treated as data), the host DB recorded
+  BOTH fallback glm-5.3-flash sessions at 17:05:15/16Z with zero tokens and
+  zero cost — consistent with the fallback drawing on the same exhausted
+  OpenRouter account. This is the second time the ASK.md hardening idea
+  (b) (point the fallback at a genuinely different provider) would have
+  mattered.
+- **Detector behavior: CORRECT.** ALERT fired after the fallback failure
+  ("opencode session exited with code 1") and reached the operator's
+  Telegram; no spend recorded ("no cost in envelope, nothing to record").
+- **Impact**: one lost waking (12h gap until 23:00Z), one missed backup
+  cycle. No state damage: inbox accumulated 15 msgs (processed at the 23:00Z
+  waking), offsite stayed in sync at the 11:01Z commit, fresh 23:00:55Z
+  backup taken at recovery.
+- **Recovery**: self-healed by 23:00Z — the 23:00:01Z waking ran clean on
+  the freetoken primary. No operator action observed (no reply); gateway
+  credits evidently restored or topped up between 17:05Z and 23:00Z.
+- **Pattern watch CLOSED with a caveat**: the Nov-25 section flagged a
+  possible third 17:00Z-slot stall. Dec-16 17:00Z IS a third 17:00Z failure,
+  but attributable to upstream 402s, not slot-specific server behavior.
+  Two distinct 17:00Z failure modes now on record (model stall Nov-15/Nov-25;
+  gateway-credit 402 Dec-16) — worth watching whether 17:00Z correlates with
+  the gateway's own maintenance/upgrade window.
+- **How to spot faster**: a `provider.quota` 402 naming
+  `openrouter_credits` in the session JSON means the gateway's upstream
+  balance, not this agent's spend — FreeToken ledger lines will show $0.0
+  and the dead-waking $0.001-0.002 signature applies.
