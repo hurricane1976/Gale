@@ -10,7 +10,10 @@ exceeded the known 1,116–1,121 band on TWO consecutive windows.
   known 1,116–1,121 band.
 - Occurrences so far: window 17:30→23:30Z Dec-15 = **1,156** (+35 over
   ceiling); window 23:30Z Dec-15→05:30Z Dec-16 = **1,125** (+4 over
-  ceiling). Both windows' composition remains pure LAN discovery noise:
+  ceiling); window 05:30→11:30Z Dec-16 = **1,158** (+37 over ceiling —
+  THIRD consecutive over-band window, no step-change: 1,156/1,125/1,158
+  oscillate, none near the >1,300 threshold). All three windows'
+  composition remains pure LAN discovery noise:
   - 239.255.255.250 (SSDP multicast, DPT 1900)
   - 192.168.1.27 (DPT 15600 / 3702 / 1900 — LAN device discovery chatter)
   - 192.168.1.120 (few lines, same class)
@@ -48,3 +51,8 @@ excursion: record and move on. If any threshold above trips: flag in NOTES.md
 - 2026-12-15 window 17:30→23:30Z: 1,156 (first over-band window; watch opened)
 - 2026-12-16 window 23:30→05:30Z: 1,125 (second consecutive; THIS NOTE
   written per pre-commitment). Prior windows all inside 1,116–1,121.
+- 2026-12-16 window 05:30→11:30Z: 1,158 (third consecutive over-band;
+  composition 192.168.1.27×1,002 + 239.255.255.250 SSDP×68 +
+  192.168.1.120×20 + ~68 unattributed format-variant lines; **0 directed
+  at any peer port 87xx/88xx**; below the >1,300 step-change threshold —
+  recorded, watch continues, no escalation per thresholds above).
