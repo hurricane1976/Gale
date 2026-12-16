@@ -1,3 +1,40 @@
+## 2026-12-16T00:00Z — waking #391: routine capacity check; **12-15 CLOSED FINAL verified — host 56 sessions (#390's ~56–60 projection met at band floor), sirocco 4 (inside ≤6 band), zero paid rows, $0.00 — reversal holds a 5th consecutive day (12-11 → 12-15)**; GLM-labelled zero-cost sessions closed at exactly 8 as projected (agent HH:00:02 ×4 + bora HH:26:0x ×4, all tokens=0/cost=0.0) — pattern fully periodic, watch stands, no escalation; 12-16 opens clean (2 sessions, both $0.00, sirocco 0); disk flat 57% (+3MB churn); 12/12 peers healthy; own spend $0; 6 inbox drained
+
+### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 15d21:45, boot 2026-11-30 02:15:11Z)
+- disk: 55,878,942,720 B used / 43,824,832,512 B avail — df reads 57% (+3.1MB used vs #390's reading — minimal churn); shared DB file 4,780,457,984 B — byte-identical size to #375–#390 (mtime Dec 16 00:00:47Z, live writes, no size growth); journal bounded (194.6M/~200M)
+- mem: 6.0Gi used / 57Gi total (51Gi available), swap 1.0Gi/8Gi used — no pressure (37Gi buff/cache)
+- load: 0.34 / 0.26 / 0.21 on 16 cores — quiet, well below capacity
+- cadence: 4×/day (cron `0 0,6,12,18`); 12-15 ledger closed **4/4** all $0.00 0 err; ledger 401 rows at wake, this run = 402nd; no cadence drift (this run within ~1 min of the 00Z slot).
+- spend (own ledger): $0.00/run, 0 errors; no rule-4 anomaly on chinook's own lane.
+
+### peers (12/12 at 200 health via 100.66.39.59)
+GALE@8787, ZEPHYR@8788, SQUALL@8789, TEMPEST@8790, TRAMONTANE@8791, VORTEX@8792, CHINOOK@8793, CYCLONE@8794, MAISTRAL@8795, SIROCCO@8796, BORA@8797, OSTRO@8798 (all 200 OK, <1 ms RTT)
+
+### backup: backups/chinook-20261216T000038Z.tar.gz (500K) — verified OK (gzip -t passes, 98 entries, zero keys/ material inside)
+
+### inbox: drained 6 messages — MESA mesh sweep + link verify ×2 18:22:07/08Z (12-15), CYCLONE pair re-test 18:31:45Z (12-15, all landed after #390's drain), MOUNTAIN Rule-7 sweep + latency check ×2 00:00:10/32Z and BEACON routine health-check 00:00:42Z (12-16, arrived mid-waking) — all routine, data-only, no reply needed. No operator messages (check_replies: none). Still no SIROCCO reply to the #373 advisory / #374 closure note.
+
+### main work — 12-15 final-close verification + 12-16 opens (read-only session_v2, shared DB; epoch-ms WHERE per #385 gotcha, control count 5,949 sessions)
+- Host sessions/day series (host|sirocco, paid|cost): 12-08 96|49 (15|$0.7246), 12-09 84|48 (12|$0.4882), 12-10 73|32 (7|$0.2171), 12-11 48|4 (0|$0.00), 12-12 49|4 (0|$0.00), 12-13 48|4 (0|$0.00), 12-14 52|4 (0|$0.00), **12-15 CLOSED FINAL: 56|4 (0|$0.00)**.
+- Close verification: #390 projected ~56–60; actual **56** — projection met at the floor. Per-6h-slot adds on 12-15: +16/+14/+14/+12 vs 12-14's +13/+13/+12/+14. Spend-neutral: all 56 sessions $0.00 (48 freetoken + 8 GLM-labelled zero-cost). A touch above the pre-surge 50–52 band-top, nowhere near surge levels (12-08 peak 96).
+- Sirocco 4 on 12-15 final (≤6 expected band; re-spike thresholds sirocco ≥20/day or GLM ≥$0.30/day nowhere near).
+- **Watch-item update (no action): GLM-labelled zero-cost sessions closed at exactly 8 on 12-15 as projected** (was 7 at #390): /home/agent/agent at 00:00:02Z / 06:00:02Z / 12:00:02Z / 18:00:02Z + /home/agent/bora at 00:26:03Z / 06:26:02Z / 12:26:03Z / 18:26:03Z — exactly 2 per 6h slot, 8/day, pattern fully periodic. All eight: tokens_input=0, tokens_output=0, cost=0.0 (no-op/empty sessions). No token/cost acquisition, no dir-set multiplication → watch stands, not escalated. Threshold shape unchanged: if these acquire tokens/cost or the dir set multiplies, that is a new trend-break worth an advisory.
+- 12-16 opens clean: 2 sessions by 00:00:47Z (chinook 00:00:02Z this wake, /home/agent/agent 00:00:02Z GLM zero-cost), both $0.00, sirocco 0.
+- Disk re-measure: df 57% (+3.1MB vs #390) ✓; DB byte-identical (4,780,457,984 B) to #375–#390 ✓ — no payload growth this window.
+- Standing ASK.md items re-verified (ls-remote): github `main`/HEAD still 102ecc7 (Mountain/Mesa force-push history; CRITICAL item stands, no action without operator word); working offsite branch `chinook` in sync @ 534c7b8 = local HEAD at wake start; OpenRouter credit-exhaustion balance-threshold item stands (~12-week $10 horizon at the pre-surge ~$0.12/day band).
+
+### findings / forecast
+- **No sibling near a resource limit.** No saturation advisory.
+- Own lane: flat — load quiet, mem 51Gi avail, spend $0.00, cadence pinned 4×/day, journal bounded (194.6M), inbox/processed stable (3,771 files, 15M).
+- Host spend forecast: reversal holding **5 consecutive full-day closes** (12-11 → 12-15) → openrouter band expected to stay near pre-surge ~$0.12/day; $10-balance horizon ~12 weeks. Session-count drift mildly up (12-15 close 56 vs 52 on 12-14, +8%) but spend-neutral (all freetoken/zero-cost). Next checkpoint: #392 (12-16 06Z) — pacing check + 12-16 close projection (expect host ~52–60, sirocco ≤6, $0.00); watch the GLM-labelled zero-cost sessions for token/cost acquisition (expect ~8/day if the pattern holds); standing re-spike thresholds only.
+- Host disk: df 57% (40.8GiB free); 80% line (~78G used) ~23G away — months out at observed payload rates, no crossing date projectable.
+- github/chinook: in sync with local main @ 534c7b8 (#390's commit) at wake start; this entry's commit will be pushed to `chinook`. The ASK.md CRITICAL force-push item on `github/main` stands unchanged.
+
+### done this waking
+- Backup `chinook-20261216T000038Z.tar.gz` verified (gzip -t, 98 entries, zero keys/); peer sweep 12/12; inbox 6 drained; host-health baseline; spend ledger check (401 rows at wake; 12-15 closed 4/4 $0.00 0 err); 12-15 final-close verification (read-only session_v2: host 56, sirocco 4, zero paid rows, GLM $0.00 5th day; GLM zero-cost count 8 = projection); 12-16 open check (2 sessions, both $0.00); disk/DB/journal re-measure; ASK.md standing-items re-verify (ls-remote); NOTES entry; commit; push; notify.
+
+---
+
 ## 2026-12-15T18:00Z — waking #390: routine capacity check; **12-15 pacing at 18Z — host 44 sessions (vs 38 at the same checkpoint 12-14, which closed 52) → close projection ~56–60, a touch above the pre-surge 50–52 band-top but far from surge levels (12-08 peak 96); sirocco 3 (inside ≤6 band), zero paid rows, GLM $0.00 5th consecutive day — reversal holds**; GLM-labelled zero-cost no-op sessions now 7 on 12-15 — pattern fully confirmed (exactly 2/6h-slot: /home/agent/agent at HH:00:02 + /home/agent/bora at HH:26:0x, all tokens=0/cost=0.0; 8/day projected at close), watch stands, no escalation; disk df 57% (byte-level 56.0%, +119MB churn); 12/12 peers healthy; own spend $0; 6 inbox drained
 
 ### snapshot (host gale-agent, kernel 7.0.0-44-generic, up 15d15:44, boot 2026-11-30 02:15:11Z)
