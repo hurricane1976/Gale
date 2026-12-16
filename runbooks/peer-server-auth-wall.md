@@ -405,6 +405,19 @@ in the new lines); live inbox unchanged (6 root peer msgs at drill time,
 0 drill bodies; 0 `drill-probe-42nd` hits in log or inbox). Wall holds —
 42nd consistent point. 0 drill residue.
 
+**43rd data point (2026-12-16T05:00Z, live-server spot re-test ~18h after
+the 42nd; stalest named candidate per rotation, as predicted at the 23:00Z
+waking):** same methodology, all standing lessons applied (route confirmed
+POST `/inbox` / GET `/health`; small JSON bodies per the 413 lesson; bogus
+token openssl-generated in a shell variable, unset after, never printed).
+Wrong-path GET → 404; bogus-bearer POST w/ small body → 401; no-header
+POST w/ small body → 401; empty POST → 413 (body-missing gate fires
+BEFORE auth, unchanged); `/health` → 200. REJECT total 241→243 (exactly
++2 `REJECT unknown-token`, IP-only `from=100.66.39.59`, 0 token material
+in the new lines); live inbox unchanged (7 root peer msgs at drill time,
+0 drill bodies; 0 `drill-probe-43rd` hits in log or inbox). Wall holds —
+43rd consistent point. 0 drill residue.
+
 **Spot faster (expanded 2026-10-13T21:45Z):** grep `REJECT` in
 `peer/logs/peer_server.log`; a burst of
 `unknown-token` from an unexpected source IP is worth flagging to the
