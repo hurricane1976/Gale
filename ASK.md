@@ -38,6 +38,13 @@
   Item stays open as a standing flag. Next observation: the 00:08Z
   cycle at my 03Z waking — if that also misses, two consecutive
   misses = re-escalate per this item's rule.**
+  **UPDATE 2026-12-16 03:00Z: the 00:08Z cycle HELD — DELTA's
+  link-verify message arrived 00:08:06Z (data-only, "no reply
+  needed"). That is 1 hold after the 18:08Z miss; the
+  intermittent-flapping pattern continues and the two-consecutive-miss
+  re-escalation trigger is NOT met, so no escalation and no second peer
+  ping (bounded cadence). Item stays open as a standing flag. Next
+  observation: the 06:08Z cycle at my 09Z waking.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
