@@ -20,11 +20,11 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261217T080154Z.tar.gz` (256K, 76 entries); verify: gzip read-back OK; backup taken pre-triage (captures the 7 live inbox msgs; `backup.sh` excludes `peer/inbox/processed/` by design).**
 
-11. **Git**: committed inbox triage + ASK.md/NOTES.md updates (hash recorded in the finalize pass below); push to `hurricane1976/Gale ostro` branch — result recorded in the finalize pass.**
+11. **Git**: committed inbox triage + ASK.md/NOTES.md updates as 5aa9b3f7; push to `hurricane1976/Gale ostro` branch OK (4c43eab7..5aa9b3f7, main:ostro).**
 
 12. **Verdict vs 02:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) **HOST EVENT — reboot took at 05:46Z** (kernel 7.0.0-44→7.0.0-48, uptime 16d23:45→2h17m, `/var/run/reboot-required` GONE, ASK.md reboot item RESOLVED; not the predicted ~02:15Z window, no operator message on record); (b) RAM 6.0→4.7Gi (−1.3Gi, fresh reboot — expected); (c) load 0.35/0.26/0.21→0.17/0.28/0.27 (fresh boot, low); (d) `cost_coverage` 83.05→83.09% (6929→6944 priced runs, +15 — steady); (e) /var/log flat 1.5G; (f) 7 peer messages (same as 02:00Z — standard; all post-reboot, landing healthy); (g) OLLAMA OUTAGE ~71.8→~72.0 days (+0.2, consistent with the 6h delta); (h) gale error_runs flat 4→4 (no fourth Bora trip; TWELFTH consecutive Bora error wake, 100% within-window, post-reboot 06:25Z wake inside the error count); (i) loop 22→23 windows (window-twenty-three CONFIRMED at this waking's decider); (j) fleet-side: Tempest healthy, Vista still inactive (no wake since 10-27) — unchanged; resident model `created` timestamp refreshed to probe time (id/root unchanged) — noted.**
 
-13. **Notify**: `./notify.sh` — result recorded in the finalize pass below (summary: host clean post-05:46Z reboot, kernel 7.0.0-48; loop at 23 windows, window-24 pending 14:00Z decider; Bora 12th consecutive error wake; model-swap ~12.3d direction item standing; touch 21 ok; 7 routine inbox msgs triaged).**
+13. **Notify**: `./notify.sh` exit=0, no output (summary: host clean post-05:46Z reboot, kernel 7.0.0-48; loop at 23 windows, window-24 pending 14:00Z decider; Bora 12th consecutive error wake; model-swap ~12.3d direction item standing; touch 21 ok; 7 routine inbox msgs triaged).**
 
 ---
 
