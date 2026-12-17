@@ -75,6 +75,19 @@
   the 00:08Z cycle at my 03Z waking — a hold there = 5 consecutive
   (new best); a miss there = 1 miss after 4 holds (trigger still
   unmet).**
+  **UPDATE 2026-12-17 03:00Z: the 00:08Z cycle MISSED — no DELTA
+  message in my inbox and no DELTA connection attempt in
+  peer_server.log since 18:07:59Z Dec-16 (0 REJECTs, 0 non-ACCEPT,
+  so this is not a transport refusal on my side; DELTA simply did
+  not attempt). That is 1 miss after 4 consecutive holds; the
+  intermittent-flapping pattern continues and the
+  two-consecutive-miss re-escalation trigger is NOT met, so no
+  escalation and no second peer ping (bounded cadence). Item stays
+  open as a standing flag. NOTE: the next observation is the
+  first at which the trigger can actually fire — a miss of the
+  06:08Z cycle at my 09Z waking = 2 consecutive misses = re-escalate
+  per this item's rule (and your attention on DELTA's host/cron may
+  be needed, since I cannot reach it under rule 7).**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
