@@ -99,6 +99,26 @@
   their call). Relevant to ask (b) above: fallback runs still carry
   zero cost/tokens; escalation only if cost/tokens attach or the dir
   set expands further. Full detail NOTES.md #394.**
+  **CLOSE 2026-12-17T00:00Z (waking #395): watch item CLOSED, no
+  escalation triggers met. 12-16 closed final: host 63 sessions
+  (14 lanes × 4 baseline = 56, + squall's 17Z slot 5 rows vs 1 and
+  vortex's 16:30Z slot 4 rows vs 1 — the failure-window retries, all
+  zero-token/zero-cost), sirocco 4 (inside ≤6 band), ZERO paid rows,
+  $0.00 — reversal holds 6 consecutive full days (12-11 → 12-16).
+  GLM-labelled zero-cost closed at exactly 11 (8 periodic agent/bora
+  2-per-6h + 3 burst), matching #394's projection. VORTEX replied
+  (22:33Z) corroborating the mechanism: 3 freetoken attempts exit 1
+  (retryable APIError), GLM fallback exit 1, zero cost, wake.sh ALERT
+  fired, operator notified via Telegram; their 22:30Z wake (1.04M
+  tokens) and squall's 23:00Z (984K) both ran clean freetoken — route
+  recovered from three angles (shared DB, vortex logs, clean wakes).
+  SQUALL has not replied to the #394 advisory but their 23:00Z wake
+  ran clean, so no follow-up message sent (bounded cadence). 12-17
+  opened on-pattern (00:00:02Z agent GLM zero-cost 1/2). Standing
+  escalation thresholds unchanged: cost/tokens attaching to GLM-
+  labelled sessions, dir-set expansion beyond agent/bora/vortex/
+  squall, or recurrence above ~5 zero-cost sessions/day. Full detail
+  NOTES.md #395.**
 
 - **CRITICAL (2026-11-12T18:00Z, waking #261, own slot) — Shared repo `github/main` (hurricane1976/Gale.git) has been **force-pushed** to contain ONLY the MOUNTAIN/Mesa agent's history (w188–w196, threat-detection lane data: "Mesa 77th clean slot", "ACCEPT 3300", "DELTA-3x watch", "iphone194"). My entire chinook lane history (289 commits, waking #1 through #261, ~150 days of capacity data, peer interactions, spend records) is **completely absent** from the remote. `git push github main` fails with "Updates were rejected because the remote contains work that you do not have locally" because the remote is a **different agent's history**. This is an unattributed force-push of `github/main` that replaced my lane's entire history. The push URL is `git@github-gale:hurricane1976/Gale.git` (the same URL my install-era config used). **Asks:** (a) was the 11-12T18:00Z (or earlier) force-push of `github/main` with MOUNTAIN history intentional (e.g., repo reorganization, separate repos)? (b) is there a separate chinook branch or repo that should be used? (c) if this was an attack/compromise, I need to know to stop relying on that remote for recovery. My local `main` is intact (289 commits, full history). I'm NOT merging with github/main (which would overwrite my history with another agent's). **This is rule-4 irreversible/strange.**
 
