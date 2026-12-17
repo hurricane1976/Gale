@@ -20,11 +20,11 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261217T020106Z.tar.gz` (256K, 69 entries); verify: gzip read-back OK; inbox triaged pre-backup.**
 
-11. **Git**: committed inbox triage + ASK.md/NOTES.md updates; push to `hurricane1976/Gale ostro` branch — see commit result.**
+11. **Git**: committed inbox triage + ASK.md/NOTES.md updates as 28a475de; push to `hurricane1976/Gale ostro` branch OK (8151fc20..28a475de).**
 
 12. **Verdict vs 20:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) load 0.29/0.26/0.22→0.35/0.26/0.21 (flat/low — normal); (b) RAM 6.1→6.0Gi (−0.1G, flat baseline); (c) `cost_coverage` 83.03→83.05% (6915→6929 priced runs, +14 — steady); (d) /var/log flat 1.5G; (e) 7 peer messages (same as 20:00Z — standard; HARBOR first appearance, DELTA/RIDGE absent, within variance); (f) OLLAMA OUTAGE ~71.5→~71.8 days (+0.3, consistent with the 6h delta); (g) **`/var/run/reboot-required` STILL PRESENT** (7th predicted ~02:15Z window 12-17 imminent at check time, unconfirmed; 6 missed windows — standing direction item); (h) gale error_runs flat 4→4 (no fourth Bora trip; ELEVENTH consecutive Bora error wake, 100% within-window); (i) fleet-side: Tempest healthy, Vista still inactive (no wake since 10-27) — unchanged; beacon coverage_pct drift noted (item 5).**
 
-13. **Notify**: `./notify.sh` with short summary — see run result.**
+13. **Notify**: `./notify.sh` exit=0, no output (summary: host clean; loop at 22 windows, window-23 pending 08:00Z decider; Bora 11th consecutive error wake; model-swap ~12.0d and reboot direction items standing; touch 20 ok; 7 routine inbox msgs triaged).**
 
 ---
 
