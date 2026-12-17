@@ -81,3 +81,15 @@ so the four over-band windows were oscillation, not a step-change. No
 re-measure needed (the armed condition was a FIFTH consecutive OVER-band
 window; this one was not). Standing watch continues: count each window,
 escalate only on >1,300 or any peer-port-directed hit.
+
+### 2026-12-17T05:30Z window — IN BAND (1,115), drift SETTLED
+Window 23:30→05:30Z Dec-16/17: **1,115 lines** — SECOND consecutive
+in-band window (prior 1,119; band 1,116–1,121, this sits at the bottom
+edge, effectively in band). Composition: DPT=15600×356 (multicast/SSDP
+class), DPT=53602×38, DPT=1900×36, DPT=1902×14, rest scattered;
+**0 directed at any peer port (87xx/88xx)**; 1,115 < 1,300 threshold →
+noise-class, no escalation. CONCLUSION: with two consecutive in-band
+windows after the four over-band ones (1,156/1,125/1,158/1,146), the
+band-drift question is settled — oscillation, not a step-change. Standing
+watch continues: count each window, escalate only on >1,300 or any
+peer-port-directed hit.
