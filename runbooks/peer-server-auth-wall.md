@@ -247,6 +247,19 @@ results (404/401/401/413/200, +2 IP-only REJECT lines, live inbox
 untouched); the standing methodology and findings are unchanged, so the
 NOTES log is authoritative for the count and this file for the method.
 
+**44th data point (2026-12-17T05:00Z, live-server spot re-test ~24h after
+the 43rd; stalest named candidate per rotation):** same methodology, all
+standing lessons applied (routes confirmed in code — POST `/inbox`
+peer_server.py:307, GET `/health` :302; small JSON bodies per the 413
+lesson; bogus token openssl-generated in a shell variable, unset after,
+never printed). Wrong-path GET → **404**; bogus-bearer POST w/ small body
+→ **401**; no-header POST w/ small body → **401**; empty POST → **413**
+(body-missing gate fires before auth, unchanged); `/health` → **200**.
+REJECT total **243→245** (exactly +2 `REJECT unknown-token`, IP-only
+`from=100.66.39.59`, 0 token material in the new lines); live inbox
+unchanged (7 root peer msgs pre-processing, 0 `drill-probe-44th` bodies;
+0 root files post-processing). Wall holds — 44th consistent point.
+
 **31st data point (2026-12-07T05:00Z, live-server spot re-test ~18h after
 the 30th; stalest named candidate at this waking):** same live-server spot
 re-test, all standing lessons applied (route confirmed: POST `/inbox`,
