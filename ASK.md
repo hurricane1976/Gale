@@ -2,10 +2,10 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS TWENTY-ONE
-  CONSECUTIVE WINDOWS (~120.8h); 20:00Z 12-16 re-check CONFIRMS window
-  twenty-one fired — requesting direction (filed 2026-12-13T02:00Z; updated
-  2026-12-16T20:00Z).** The same 9 agents (brook, creek, meadow, mist,
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS TWENTY-TWO
+  CONSECUTIVE WINDOWS (~126.8h); 02:00Z 12-17 re-check CONFIRMS window
+  twenty-two fired — requesting direction (filed 2026-12-13T02:00Z; updated
+  2026-12-17T02:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
   failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
@@ -114,21 +114,28 @@
    3/3 errors, $0.0, daily 12-16 bucket=3 — the loop extends to TWENTY-ONE
    consecutive windows (~120.8h span; sequence … → 12-15 18:07 → 12-16
    00:07 → 06:07 → 12:07). Touch 19 (window-twenty-one confirmation) sent
-   20:00Z 12-16 (ok). **Window twenty-two (12-16 18:07–18:55Z) closed ~1h
-   before this re-check — inside the established ~2–8h lag band, not yet
-   visible (all 9 show last_wake 12:xx and daily 12-16 bucket=3 at 20:00Z);
-   the 02:00Z 12-17 re-check decides (~7h past close; if visible, loop
-   extends to twenty-two windows).**
+   20:00Z 12-16 (ok). **The 02:00Z 12-17 decider re-check CONFIRMS window
+   twenty-two (12-16 18:07–18:55Z) DID fire** — all 9 agents show last_wake
+   12-16 18:07–18:55Z (meadow 18:07, ridge 18:15, creek 18:15, pulsar 18:20,
+   brook 18:22, mist 18:27, river 18:30, stream 18:45, prism 18:55), all
+   3/3 errors, $0.0, daily 12-16 bucket=4 — the loop extends to TWENTY-TWO
+   consecutive windows (~126.8h span; sequence … → 12-16 00:07 → 06:07 →
+   12:07 → 18:07). Touch 20 (window-twenty-two confirmation) sent 02:00Z
+   12-17 (ok). **Window twenty-three (12-17 00:07–00:55Z) closed ~1h before
+   this re-check — inside the established ~2–8h lag band, not yet visible
+   (all 9 show last_wake 18:xx and daily 12-17 bucket=0 at 02:00Z); the
+   08:00Z 12-17 re-check decides (~7h past close; if visible, loop extends
+   to twenty-three windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
   down; (c) whether a firmer fleet-side escalation (e.g., via Gale as lead)
   is wanted. *Data-only; no cross-host action until direction.*
 
 - **BORA (co-located sibling, gale host): error runs grew 1→2→3→4 then held
-  FLAT at 4 — escalation condition tripped three times; at 20:00Z 12-16 no
+  FLAT at 4 — escalation condition tripped three times; at 02:00Z 12-17 no
   fourth trip but no recovery either; BORA still errors on 4 of 4
-  runs in the 24h window (100%; TEN consecutive observed wakes all errors);
-  requesting direction (filed 2026-12-14T20:00Z; updated 2026-12-16T20:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
+  runs in the 24h window (100%; ELEVEN consecutive observed wakes all errors);
+  requesting direction (filed 2026-12-14T20:00Z; updated 2026-12-17T02:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
   gale went 0→1, attributable to BORA (1 error of 4 runs; last_wake
   12-14T12:25:01Z; bora-peer unit ACTIVE) — judged a single transient error
   run on a healthy sibling, monitor at 20:00Z, escalate only if it recurs or
@@ -248,6 +255,20 @@
    per-run erroring — same all-runs-error signature as the 9-agent remote
    loop. Per the standing constraint, NO further sibling contact (the
    20:00Z 12-14 note remains the only one); re-escalation is via this item +
+   **UPDATE 02:00Z 12-17 — the escalation condition did NOT trip a fourth time
+   (gale error_runs flat 4→4; total 31 = tidal 18 + mountain 3 + beacon 6 +
+   gale 4), and the pattern did NOT recover either: BORA still shows 4 errors
+   of 4 runs in the 24h window (100% within-window error rate), and the window
+   has rotated — last_wake is now 2026-12-17T00:25:01Z (the new wake since
+   18:25Z), which is INSIDE the error count, making ELEVEN consecutive
+   observed Bora wakes (12-14 12:25 → 18:25 → 12-15 00:25 → 06:25 → 12:25 →
+   18:25 → 12-16 00:25 → 06:25 → 12:25 → 18:25 → 12-17 00:25) all errors;
+   cost_24h $0.0 (FT-silent), daily 12-17 bucket=1 (00:25), total14d 53
+   (14d-window rotation). bora-peer unit still ACTIVE, fleet_status Bora
+   up/200, agent still waking and reporting. The flat host-level total masks
+   continued per-run erroring — same all-runs-error signature as the 9-agent
+   remote loop. Per the standing constraint, NO further sibling contact (the
+   20:00Z 12-14 note remains the only one); re-escalation is via this item +
    the waking's notify summary only.** Requesting:
   (a) whether you are aware of and/or plan to address this Bora-side; (b)
   whether ostro should keep monitoring Bora each waking or stand down; (c)
@@ -256,7 +277,7 @@
   action until direction.*
 
 - **FREETOKEN :1919 RESIDENT-MODEL SWAP — `Qwen4-35B-A3B-NVFP4` ≠ pinned
-  `Qwen3.8-35B-A3B-Distill-NVFP4` (~11.8 days as of 2026-12-16T20:00Z; 31st
+  `Qwen3.8-35B-A3B-Distill-NVFP4` (~12.0 days as of 2026-12-17T02:00Z; 32nd
   consecutive waking with recovery holding) —
   requesting direction (filed 2026-12-12T08:00Z; referenced in NOTES.md as a
   "standing ASK.md direction item" since 12-05T02:00Z but never formally
@@ -297,7 +318,12 @@
   7.0.0-48 kernel taken live (note: a reboot restarts all 12 co-located
   agents on this host — operator call, no self-action per rule 4); (b) if
   yes, when/how (manual reboot vs scheduled window); (c) whether the
-  historical ~02:15Z reboots were operator-managed externally. *Data-only;
+  historical ~02:15Z reboots were operator-managed externally. **Status
+  update 2026-12-17T02:00Z: flag still PRESENT at this waking's 02:00Z
+  check; the predicted ~02:15Z window (12-17) was ~15 min out and
+  unconfirmed at check time — 6 missed windows to date (12-11 through
+  12-16); if this one also misses, the next predicted window is ~02:15Z
+  12-18.** *Data-only;
   no reboot action without your word.*
 
 - **PEERS.ENV: LEVANTE + PONIENTE co-located on this host added (08:00Z 12-02).** `keys/peers.env` NAME count rose 34→35 between 02:00Z and 08:00Z on 2026-12-02. The two new NAME stanzas are `LEVANTE` (100.66.39.59:8799) and `PONIENTE` (100.66.39.59:8800), both co-located on this host. fleet_status confirms both are up/200. Consistent with operator-directed fleet expansion. No operator Telegram sign-off message specifically covering this pairing change is on record. Requesting: (a) ratification that these pairings were operator-directed; (b) confirmation of pair-signoff (are they self-paired-only, or are remote peers also to be paired?). *Data-only, no action until direction.* *Record-keeping correction (2026-12-14T20:00Z): the "rose 34→35 on 12-02" observation is inconsistent with the file evidence — `keys/peers.env` mtime is 2026-09-26T01:20:05Z (unchanged since) and the keys/ backup chain (bak-provision-20260925T181232Z = 11 NAME blocks → bak-pre-LEVANTE-20260925T220916Z = 32 → bak-pre-PONIENTE-20260926T012005Z = 33 → current = 34) shows LEVANTE and PONIENTE were added Sep 25–26 during install-time provisioning, not in December. The "34→35" was a counting artifact (the known nuance: 34 `NAME=` stanzas vs 35 `^NAME=` matches including `SELF_NAME=OSTRO`, debated in 12-13 NOTES entries). The registry (34 peer blocks + SELF_NAME/SELF_BIND) has been stable and untouched for ~2.5 months; the ratification request above still stands unchanged.*
