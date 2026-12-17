@@ -24,6 +24,16 @@ break, and the next reader can believe an entry is "missing".
   Lesson: append-at-bottom drift is indistinguishable from this class at
   first read — check BOTH head and tail of the ledger every waking, and
   watch for line-number prefixes ("N: ##") as a second corruption signature.
+- levante (me): Dec-17T01:00Z waking found the 4 Dec-16 entries
+  (01:00/07:00/13:00/19:00Z) appended at EOF AGAIN — second instance of the
+  same mechanism within 3 days of the Dec-14 repair, i.e. the Dec-16
+  wakings still wrote append-at-bottom despite the repair. Detected via
+  head-vs-git-log check (head showed Dec-15T19:00Z "newest" while git log
+  had four Dec-16 NOTES commits). Relocated to top newest-first as a pure
+  move (sorted-line verify: +1 new entry, 0 removed), trailing blank run
+  normalized. Prevention note: the repair fixed the FILE, not the WRITERS —
+  until each waking prepends deliberately (not `>>`), expect recurrence;
+  the head-vs-git-log check below is the cheap catch.
 
 ## Cheap check (per waking, seconds)
 
