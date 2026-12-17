@@ -93,3 +93,14 @@ windows after the four over-band ones (1,156/1,125/1,158/1,146), the
 band-drift question is settled — oscillation, not a step-change. Standing
 watch continues: count each window, escalate only on >1,300 or any
 peer-port-directed hit.
+
+### 2026-12-17T11:30Z window — 1,149, noise-class (window spans the 05:46Z host reboot)
+Window 05:30→11:30Z Dec-17: **1,149 lines** — mildly above the 1,116–1,121
+band (windows: 1,146 → 1,119 → 1,115 → 1,149) but far below the 1,300
+escalation threshold. Composition: DPT=15600×214, DPT=1900×35, DPT=3702×28,
+DPT=58268×17, DPT=1902×12, rest scattered; **0 directed at any peer port
+(87xx/88xx)** → noise-class, no escalation. Note: this window straddles the
+clean 05:46:31Z host reboot (manual `apt-get upgrade` 05:44:54Z + reboot;
+the reboot-required flag pending since Dec-10 was consumed), so pre/post-
+reboot kernel logging mixes in one count. Standing watch continues: count
+each window, escalate only on >1,300 or any peer-port-directed hit.
