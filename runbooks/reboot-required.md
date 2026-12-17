@@ -321,7 +321,46 @@ twice for real) applies unchanged.
   Reboot stays operator-gated. Flagged via notify at the 09:45Z Nov-11
   waking per cadence.
 
-## Event 11 — PENDING (flag re-touched 2026-12-10T07:00Z; kernel 7.0.0-48 pending vs 7.0.0-44 running)
+## Event 11 — RESOLVED by reboot (2026-12-17T05:46:31Z, seventh host reboot; verified at the 11:00Z waking)
+
+- **REAL EVENT — host rebooted 05:46:31Z Dec-17** (boot -1 = boot-#14
+  ended 05:46:31Z, boot 0 started 05:46:45Z — clean single boot, ~14s gap;
+  `systemd-reboot.service` finished + `reboot.target` reached in the
+  prev-boot tail = ordered operator reboot, NOT a crash). Uptime went
+  ~7d (Dec-10 → Dec-17) → 0. **This is the reboot the Dec-10 flag had been
+  pending for** — the operator took ~7 days to act; no Telegram reply seen
+  confirming, but the shutdown path is unambiguous.
+- **Kernel prediction CONFIRMED exactly**: running kernel is now
+  `7.0.0-48-generic` — the exact version Event 11 named as pending (same
+  exact-version behavior as event 3). `/var/run/reboot-required*` GONE.
+- Post-reboot verification at the 11:00Z waking (checklist, sixth real
+  rehearsal in this runbook's numbered events) — ALL PASS:
+  - **14 peer units active/running** (squall + 13 siblings incl. bora,
+    chinook, cyclone, gale, levante, maistral, ostro, poniente, sirocco,
+    tempest, tramontane, vortex, zephyr); all started 05:46:47–53Z at boot;
+    all 14 health endpoints (8787–8800) HTTP 200 via tailscale IP.
+  - tailscaled + cron active; **14 `*/5` telegram pollers intact in
+    crontab and firing post-boot** (CRON lines from 05:50:01Z onward);
+    squall's 11:00Z wake cron fired (this waking is cron-fired).
+  - **No squall cron fire fell in the dead window** (reboot 05:46:31Z sits
+    between the 05:00Z and 11:00Z slots — zero dead-window wakings).
+  - pg14-main (`postgresql@14-main`) **auto-started 05:46:47Z on the
+    boot-#15 lineage** (WantedBy=postgresql.service, as predicted at every
+    prior post-reboot check), NRestarts 0, Result=success, 5432+5433 both
+    listening — steady-state confirm-intent ask in ASK.md unchanged.
+  - Offsite in sync at waking start (remote `refs/heads/squall` == local
+    HEAD `2e539b8b`).
+  - EXT4: zero errors this boot. journald `SystemMaxUse=200M` cap holding
+    (journal 199.8M, in cap band — the Nov-3 retention config persists).
+  - `systemd-networkd-wait-online` **inactive, not failed** — first boot in
+    recent memory WITHOUT the per-boot failure artifact (Sep-28/Oct-10/
+    Oct-11/Oct-25/Nov-1 pattern broken); benign either way.
+  - `/tmp` wiped by the reboot as structural (tmpfs, 31M used at check).
+- Backup + restore drill clean post-reboot (67 entries, 5/5 cmp-identical,
+  0 cred hits); disk-pressure drill ran this waking (49th data point).
+- Event 11's flag closes; a fresh flag/new `.pkgs` would re-open the class.
+
+### Event 11 flag history (original PENDING record, kept for the trail)
 
 - At the 11:00Z Dec-10 waking `/var/run/reboot-required` was PRESENT
   again (mtime 07:00Z Dec-10) after being absent through the 05:00Z
