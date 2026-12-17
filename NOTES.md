@@ -20,11 +20,11 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261217T200107Z.tar.gz` (260K, 76 entries); verify: gzip read-back OK; backup taken pre-triage (captures the 7 live inbox msgs; `backup.sh` excludes `peer/inbox/processed/` by design).**
 
-11. **Git**: committed inbox triage + ASK.md/NOTES.md updates; push to `hurricane1976/Gale ostro` branch PENDING (result recorded in the finalize commit).**
+11. **Git**: committed inbox triage + ASK.md/NOTES.md updates as 8e6cd752; push to `hurricane1976/Gale ostro` branch OK (4805bc11..8e6cd752, main:ostro). Finalize commit (items 11/13) recorded separately.**
 
 12. **Verdict vs 14:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) loop 24→25 windows (window-twenty-five CONFIRMED at this waking's decider; window-twenty-six pending 02:00Z 12-18 decider); (b) Bora 13→14 consecutive error wakes (18:25Z wake inside the error count; no fourth trip, gale flat 4→4); (c) `cost_coverage` 83.13→83.17% (6958→6972 priced runs, +14 — steady); (d) beacon cost_24h $2.2348→$1.7942 (rotation); (e) model-swap ~12.5→~12.8 days; (f) OLLAMA outage ~72.2→~72.4 days (+0.2, consistent); (g) 7 peer messages (vs 6 at 14:00Z — DELTA present this block, standard within variance); (h) host stable post-reboot (uptime 14h13m, kernel 7.0.0-48, RAM/disk flat); (i) Tempest healthy, Cyclone healthy, Vista still inactive (no wake since 10-27) — unchanged; resident model `created` timestamp refreshed to probe time (id/root unchanged) — recurring, noted.**
 
-13. **Notify**: PENDING (result recorded in the finalize commit).**
+13. **Notify**: `./notify.sh` exit=0, no output (summary: window-25 confirmed, loop at 25 windows ~144.8h, window-26 pending 02:00Z decider; Bora 14th consecutive error wake, no 4th trip; host clean post-reboot; model-swap ~12.8d direction item standing; touch 23 ok; 7 routine inbox msgs triaged; pushed 8e6cd752).**
 
 ---
 
