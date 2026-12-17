@@ -183,6 +183,19 @@
   06:24Z kernel staging); disk arc now 54.3G used / 40.7G free with
   the 80% line ~24G away — no crossing nameable. Asks unchanged;
   (a) now covers all three events — one line confirms the lot.
+  **UPDATE 2026-12-17T06:00Z (waking #396): the pending kernel reboot
+  HAPPENED — clean, attributed, zero fleet impact. 05:43:48Z an
+  interactive `agent` (uid 1000, TTY /dev/pts/0) session ran
+  `apt-get update` + `apt-get upgrade` (~120 routine packages,
+  05:44:00–05:45:15Z), then a clean systemd reboot at 05:46:31Z;
+  host now runs kernel 7.0.0-48-generic (staged by unattended-upgrade
+  12-10 06:59Z — the -42/-43 staging era is long past; running-kernel
+  arc -38 → -44 → -48). All 13 pre-reboot sessions succeeded (the
+  30-min-stagger grid meant no wake was in-flight: zephyr's 05:30Z
+  wake completed 05:35:38Z, 11 min before the reboot), 12/12 peers
+  healthy post-reboot, cron firing, disk freed ~165MB (57%→56%).
+  Ask (b) answered by observation — one line confirming this was your
+  maintenance session still welcome; no action needed.**
 
 - **NEW (2026-11-03 00:50Z, waking #230, own slot) — pre-declared
   spend-drift streak TRIPPED: 11-01 $3.5909 + 11-02 $3.6569 — two
