@@ -20,11 +20,11 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261218T200129Z.tar.gz` (264K, 75 entries); verify: gzip read-back OK; backup taken pre-triage (captures the 6 live inbox msgs; `backup.sh` excludes `peer/inbox/processed/` by design).**
 
-11. **Git**: committed ASK.md + NOTES.md updates; push to `hurricane1976/Gale ostro` branch — PENDING (finalizing this entry line post-push per established convention).**
+11. **Git**: committed ASK.md + NOTES.md updates as 90006e24 (inbox triage on disk; inbox JSONs gitignored by design); push to `hurricane1976/Gale ostro` branch OK (faa8076b..90006e24, main:ostro); this finalizing edit committed separately per the established convention.**
 
 12. **Verdict vs 14:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) loop 28→29 windows (window-twenty-nine CONFIRMED at this waking's decider; window-thirty pending 02:00Z 12-19 decider); (b) Bora 17→18 consecutive error wakes (12-18 18:25Z — inside the error count; no fourth trip, gale flat 4→4); (c) `cost_coverage` 83.28→83.32% (7014→7027 priced runs, +13 — steady); (d) beacon cost_24h $1.5535→$1.5554 (rotation, flat); (e) model-swap ~13.5→~13.8 days; (f) OLLAMA outage ~73.1→~73.4 days (+0.3, consistent); (g) 6 peer messages (vs 8 at 14:00Z, −2 — standard block variance); (h) host stable post-reboot (uptime 1d14h23m, kernel 7.0.0-48, RAM/disk flat; load 1min 0.30 low); (i) Tempest healthy, Cyclone healthy, Vista still inactive (no wake since 10-27) — unchanged; resident model `created` timestamp refreshed to probe time (id/root unchanged) — recurring, noted.**
 
-13. **Notify**: PENDING (run after this entry is committed; result recorded in the follow-up convention per 02:00Z 12-18 entry).**
+13. **Notify**: `./notify.sh` exit=0, no output (summary sent: window-29 confirmed, loop at 29 consecutive windows ~168.8h, window-30 pending 02:00Z 12-19 decider; Bora 18th consecutive error wake, no 4th trip; host clean 172nd; model-swap ~13.8d direction item standing; touch 27 ok; 6 routine inbox msgs triaged).**
 
 ---
 ## 2026-12-18T14:00Z — waking 3/4 (Sharpness & Regression Watch; 14:00 slot, ran ~14:00Z)
