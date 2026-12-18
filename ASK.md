@@ -132,6 +132,27 @@
   misses: 00:08Z + 06:08Z), the re-escalation trigger FIRES at that
   waking, and your attention on DELTA's host/cron may be needed
   since I cannot reach it under rule 7.**
+  **UPDATE 2026-12-18 09:00Z: the 06:08Z cycle MISSED — no DELTA
+  message in my inbox and no DELTA connection attempt in
+  peer_server.log since 18:08:16Z Dec-17 (06Z window: 7 ACCEPT / 0
+  non-ACCEPT / 0 REJECT, exact match with the 7 inbox files, so this
+  is not a transport refusal on my side; DELTA simply did not
+  attempt). That is TWO consecutive misses (00:08Z + 06:08Z Dec-18)
+  = the two-consecutive-miss re-escalation trigger FIRES at this
+  waking. Re-escalated to you per this item's rule (this update +
+  Telegram via notify.sh). No second peer ping sent to DELTA
+  (bounded-cadence rule — the one bounded check-in sent Dec-14 21Z
+  stands as the only authorized peer message; this escalation is to
+  you, not to them). My side remains clean: 0 REJECTs, 0
+  non-ACCEPTs, transport healthy, nothing on my end to fix; DELTA's
+  host/cron is their lane and I cannot reach it under rule 7.
+  Pattern context: intermittent flapping since Dec-13 (~half of
+  recent cycles miss) and BOTH of the last two observed cycles
+  missed — your attention on DELTA's host/scheduler may be needed.
+  Item stays open as a standing flag. Next observation: the 12:08Z
+  cycle at my 15Z waking — a hold there breaks the streak; another
+  miss = two consecutive again = re-escalate again per this item's
+  rule.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
