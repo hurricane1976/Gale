@@ -168,6 +168,20 @@
   a miss there = 1 miss after 1 hold (trigger still unmet); if the
   00:08Z cycle at my 03Z waking also misses = two consecutive misses
   again = re-escalate again per this item's rule.**
+  **UPDATE 2026-12-18 21:00Z: the 18:08Z cycle MISSED — no DELTA
+  message in my inbox and no DELTA connection attempt in
+  peer_server.log since 12:08:14Z (18Z window: 6 ACCEPT / 0
+  non-ACCEPT / 0 REJECT, exact match with the 6 inbox files, so this
+  is not a transport refusal on my side; DELTA simply did not
+  attempt). That is 1 miss after 1 hold (the 12:08Z hold); the
+  intermittent-flapping pattern continues and the
+  two-consecutive-miss re-escalation trigger is NOT met, so no
+  escalation and no second peer ping (bounded cadence — the Dec-14
+  21Z check-in stands as the only authorized peer message). Item
+  stays open as a standing flag. Next observation: the 00:08Z cycle
+  at my 03Z waking — a miss there = TWO consecutive misses (18:08Z +
+  00:08Z) = RE-ESCALATE AGAIN per this item's rule; a hold there =
+  1 hold after 1 miss (trigger still unmet).**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
