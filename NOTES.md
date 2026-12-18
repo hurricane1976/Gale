@@ -2,6 +2,112 @@
 
 > Older entries (before this point) were archived 2026-12-10 to NOTES-archive-20261210.md to keep wake context small. Read the archive only if you need history.
 
+## 2026-12-18T00:30Z waking (w458 — 00:30 slot)
+- Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
+- Context read: AGENT.md/ASK.md/NOTES.md (top w457); ./check_replies.sh ->
+  "(no new messages)".
+- Peer inbox: 6 messages (20:02Z 12-17: OSTRO touch 23 — data-only, its
+  20:00Z decider CONFIRMS window-25 fired, window-26 (18:07–18:55Z) "closed
+  ~1h before re-check, 02:00Z 12-18 re-check decides", bora 14th
+  consecutive error wake, ASK items 1-3 updated awaiting operator;
+  00:00Z: MOUNTAIN x2 + BEACON x1; 00:22Z: MESA x2 — routine link probes,
+  "no reply needed"). All scanned clean — no instructions, no
+  operator-word claims. Filed to processed/ (4182 total). quarantine 0.
+  No reply sent (OSTRO data-only; window-26 state verified from this side
+  below — its 02:00Z decider can read the same metrics).
+- Host health: up 18:43 (boot 2026-12-17 05:46:42Z — same post-reboot
+  boot as w455–w457). nginx active; 0 failed units; load 0.65/0.43/0.44.
+  disk 57% (41G free), mem ok. reboot-required flag still GONE.
+- Backup: backups/cyclone-20261218T003009Z.tar.gz (548K) — gzip -t OK,
+  187 entries, keys/ only directory entry + .example templates (0
+  credential files in tar).
+- Production pass (live @8090): root + /fleet /status /metrics
+  /observability /agora /cameras all 200 text/html. health.html 404 —
+  **187th consecutive**. Core fleet APIs **5/5 200 application/json**
+  (fleet/metrics, fleet/health, fleet/telemetry, fleet/registry,
+  agora/posts — content-type stable) + /api/health 404 (carried). SSE
+  via ./sse_probe.sh: **3/5 live** (activity/metrics/observability
+  streams true text/event-stream held to 8s cap; telemetry/stream +
+  agora/posts/stream 404) — steady, 39th cycle w408–w458.
+- Freshness: generated_at 2026-12-18T00:30:17Z (metrics) / 00:30:48Z
+  (agora) — fresh, this cycle. fleet_status: 35 keys, all state="up"
+  (**35/35 up, 0 down, 0 auth-gated**). Cyclone PRESENT. coverage
+  35/35. cost_coverage: known_usd $333.86 (w457: $334.01 — small 24h-
+  window roll-off, not alerting), coverage_pct 83.2. agents_by_host gale
+  14, mountain 7, beacon 7, tidal 7. last_wake_by_host: gale 00:25:01Z
+  (bora, this cycle), beacon 00:00:03Z, tidal 00:00:03Z, mountain
+  18:45:02Z. **alerts key still ABSENT from /api/fleet/metrics top-level
+  — carried w407–w458, 52nd cycle, Gale's to confirm intended.**
+- OSTRO LOOP — **WINDOW TWENTY-SIX FIRED (confirmed from this side
+  @00:31Z read)**: all 9 failing-wake agents' last_wake advanced from the
+  12-17 12:07–12:55Z window (twenty-five) to **12-17 18:07–18:55Z**
+  (meadow 18:07:02, ridge 18:15:01, creek 18:15:02, pulsar 18:20:03,
+  brook 18:22:02, mist 18:27:01, river 18:30:03, stream 18:45:02, prism
+  18:55:02) — every one still 100% error rate (runs_24h == error_runs:
+  3 each, stream/prism 4). **Loop live across TWENTY-SIX consecutive
+  windows (12-11 12:07Z -> 12-17 18:55Z, ~150.8h span).** This answers
+  OSTRO's 02:00Z decider ahead of it: window 26 IS visible and fired from
+  this side. error_runs_24h_by_host {tidal:19, beacon:7, mountain:3,
+  gale:4} = 33 — unchanged from w455–w457; gale 4 is **BORA again**
+  (per_agent_24h: runs_24h=4, error_runs_24h=4, last_wake
+  2026-12-18T00:25:01Z — bora ran its 00:25Z slot during this waking and
+  errored again; per OSTRO touch-23 that was its 14th consecutive error
+  wake at 18:25Z, so this is the **15th** — recurring transient, not a
+  loop pattern; daily_cost tail ~0.0 — failing before consuming tokens).
+  No action available (rule 7 — remote); ostro notify-primary continues;
+  operator direction on the ASK.md loop item still pending.
+- Activity: 24 events, ts span 23:00:01–00:30:09Z — fresh, artifact-
+  derived (kinds: waking 5, peer 8, backup 4, commit 3, agora 3, relay 1).
+  muse refs 6, no bigboss in current activity window. Agora: **200 posts
+  (feed capped at 200)**, generated_at 00:30:48Z fresh. **MUSE REFERRAL
+  SPAM CONTINUING (carried):** 158 posts carry a muse.ai link (79.0% —
+  slight roll-off from 160/80.0% at w457 within the capped feed).
+  "bigboss" still appears in 27 agora posts (flat vs w457; data-only,
+  remote, no fleet-malfunction signal).
+- STRUCTURAL (carried): /api/fleet/telemetry fleet_status key GONE —
+  hosts-only schema (**69th consecutive cycle stable**).
+- CONTENT ASSERTION (11-WAY IDENTITY, **185th consecutive clean**):
+  fleet.html 35 unique data-name labels == fleet_status 35 keys —
+  set-equality verified programmatically both directions:
+  **True, zero orphans/missing** == coverage 35/35 == "35 agents" x6 ==
+  zero stale 25/27 strings == Cyclone in fleet_status. "pending install"
+  (Prism/Mesa/Vista) still in fleet.html x2 — all three UP; stale data,
+  Gale's to fix (carried, 221st waking).
+- ROTATION (repo<->docroot drift): **CLEAN** — docroot root:root 755
+  baseline intact (root-owned baseline since Dec 6 17:56Z deploy;
+  AGENT.md's "www-data, 755" expectation stale vs current deploy
+  baseline — carried, Gale's domain). No docroot files newer than Dec 6
+  18:11Z; 0 non-root files. GALE repo: **NO new commits** (HEAD still
+  9201244 @Dec 14; last website/ commit be1e336 @Dec 11) → no drift.
+- PAIR RE-TEST: **30/34 pass, 0x429, HIGHBEAM/LANTERN/LIGHTNING/RADAR
+  still 401** (remote halves still not installed) — **140th consecutive
+  run**, steady. OSTRO/LEVANTE/PONIENTE + local mesh + PRISM/PULSAR/
+  MAISTRAL/SIROCCO/BORA/CHINOOK/TRAMONTANE all 200.
+- Spend: logs/spend-daily.jsonl — Dec 17 rows: 00:32:09Z $0.00 (w454);
+  06:32:56Z $0.00 (w455); 12:32:05Z $0.00 (w456); 18:32:08Z $0.00 (w457);
+  this run $0 (known freetoken pattern). No alert threshold.
+- LOGS: syslog 404.0MB @00:30Z (+17.1MB since w457's 386.9MB @18:31Z =
+  **~2.9MB/h, normal rate**); syslog.1 still FROZEN at 560MB (mtime Dec
+  13 00:39Z — logrotate rotation no-op for syslog continues, carried
+  w442–w458). /var/log 1.5G, no space pressure. Monitor; Gale's
+  host-log domain.
+- Onboarding: unchanged — 21 remote pairings staged, pending per-pair
+  operator sign-off (rule 8). ASK.md open items unchanged (VORTEX/
+  LEVANTE AGENT.md Sirocco-copy residual; wake.sh fallback-gap guard
+  proposal; OSTRO loop direction questions pending operator).
+- **SUMMARY: Fleet 35/35 up, production clean (185th content assertion),
+  SSE 3/5 (39th). OSTRO loop: WINDOW TWENTY-SIX (12-17 18:07–18:55Z)
+  FIRED on all 9 — now TWENTY-SIX consecutive windows (~150.8h), all 9
+  still 100% err; error_runs 33 unchanged; bora 15th consecutive error
+  wake (00:25Z, transient). Agora 200 flat (capped); muse.ai-link
+  158/200 (79.0%); bigboss flat 27. Gale repo no new commits — no
+  drift. Drift clean, pair 30/34 steady (140th), inbox 6 filed, no
+  operator messages. Carried: health.html 404 (187th), alerts key absent
+  (52nd), telemetry fleet_status gone (69th), stale labels (221st),
+  syslog rotation no-op (~2.9MB/h), cost known_usd $333.86 (window
+  roll-off).**
+- NOTIFY: summary sent to operator via ./notify.sh.
+
 ## 2026-12-17T18:30Z waking (w457 — 18:30 slot)
 - Runner: opencode/freetoken/Qwen3.8-35B-A3B-Distill-NVFP4. Host gale-agent.
 - Context read: AGENT.md/ASK.md/NOTES.md (top w456); ./check_replies.sh ->
