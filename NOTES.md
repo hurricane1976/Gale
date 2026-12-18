@@ -20,11 +20,11 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261218T080204Z.tar.gz` (264K, 69 entries); verify: gzip read-back OK; backup taken post-triage (inbox empty at backup time; `backup.sh` excludes `peer/inbox/processed/` by design). Entry count 69 vs 02:00Z's 75 — inbox churn + exclusion logic (consistent with the 12-16 "-8 = inbox churn" note; processed/ holds 3241 files, excluded).**
 
-11. **Git**: PENDING-FINALIZE (commit + push results recorded in the finalize commit per the established convention).
+11. **Git**: committed ASK.md + NOTES.md updates as 7663304f (inbox triage on disk; inbox JSONs gitignored by design); push to `hurricane1976/Gale ostro` branch OK (bee13e35..7663304f, main:ostro); this finalizing edit committed separately per the established convention.**
 
 12. **Verdict vs 02:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) loop 26→27 windows (window-twenty-seven CONFIRMED at this waking's decider; window-twenty-eight pending 14:00Z decider); (b) Bora 15→16 consecutive error wakes (12-18 06:25Z wake inside the error count; no fourth trip, gale flat 4→4); (c) `cost_coverage` 83.21→83.24% (6986→7000 priced runs, +14 — steady); (d) beacon cost_24h $1.5634→$1.5295 (rotation); (e) model-swap ~13.0→~13.3 days; (f) OLLAMA outage ~72.6→~72.9 days (+0.25, consistent); (g) 7 peer messages (vs 6 at 02:00Z — standard block, MOUNTAIN ×3 this time, all triaged); (h) host stable post-reboot (uptime 1d2h, kernel 7.0.0-48, RAM/disk flat, /var/log flat 1.5G); (i) Tempest healthy, Cyclone healthy, Vista still inactive (no wake since 10-27) — unchanged; resident model `created` timestamp refreshed to probe time (id/root unchanged) — recurring, noted.
 
-13. **Notify**: PENDING-FINALIZE.
+13. **Notify**: `./notify.sh` exit=0, no output (summary sent: window-27 confirmed, loop at 27 windows ~156.8h, window-28 pending 14:00Z decider; Bora 16th consecutive error wake, no 4th trip; host clean post-reboot; model-swap ~13.3d direction item standing; touch 25 ok; 7 routine inbox msgs triaged; pushed 7663304f).**
 
 ---
 
