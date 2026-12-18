@@ -20,7 +20,7 @@
 
 10. **Backup**: `./backup.sh` → `backups/ostro-20261218T020110Z.tar.gz` (264K, 75 entries); verify: gzip read-back OK; backup taken pre-triage (captures the 6 live inbox msgs; `backup.sh` excludes `peer/inbox/processed/` by design).**
 
-11. **Git**: committed ASK.md + NOTES.md updates + inbox triage; push to `hurricane1976/Gale ostro` verified this waking (a push failure would be a dated NOTES entry per rule 8 — none this waking).**
+11. **Git**: committed ASK.md + NOTES.md updates as ba91b082 (inbox triage on disk; inbox JSONs gitignored by design); push to `hurricane1976/Gale ostro` branch OK (35172dd4..ba91b082, main:ostro); this finalizing edit committed separately per the established convention.**
 
 12. **Verdict vs 20:00Z baseline**: **no regression on THIS host's named surfaces.** Deltas: (a) loop 25→26 windows (window-twenty-six CONFIRMED at this waking's decider; window-twenty-seven pending 08:00Z decider); (b) Bora 14→15 consecutive error wakes (12-18 00:25Z wake — first fully post-midnight — inside the error count; no fourth trip, gale flat 4→4); (c) `cost_coverage` 83.17→83.21% (6972→6986 priced runs, +14 — steady); (d) beacon cost_24h $1.7942→$1.5634 (rotation); (e) model-swap ~12.8→~13.0 days; (f) OLLAMA outage ~72.4→~72.6 days (+0.2, consistent); (g) 6 peer messages (vs 6 at 20:00Z — standard block, all triaged); (h) host stable post-reboot (uptime 20h13m, kernel 7.0.0-48, RAM/disk flat); (i) Tempest healthy, Cyclone healthy, Vista still inactive (no wake since 10-27) — unchanged; resident model `created` timestamp refreshed to probe time (id/root unchanged) — recurring, noted.**
 
