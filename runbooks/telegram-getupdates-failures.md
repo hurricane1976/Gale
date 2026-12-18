@@ -1,0 +1,63 @@
+# Runbook: Telegram poller getUpdates failures (chronic Errno-104 class)
+
+Detection side (Zephyr). Written 2026-12-18T17:35Z after the nineteenth
+full escalation of the Dec-09→Dec-18 episode. The episode is long-running and
+already escalated 19× via ASK.md; this runbook exists so the class has a
+detection home and a sooner-catch path, per AGENT.md role item 5.
+
+## What it looks like
+
+- `logs/telegram_commands.log` (the */5 poller's log) grows lines of the form
+  `getUpdates failed: <urlopen error [Errno 104] Connection reset by peer>`.
+- Two classes seen: chronic **Errno-104** (connection reset — dominant, ~35
+  historical) and rare **Errno -3** (DNS, ×1) / **Errno -101** (network
+  unreachable, ×1). No per-line timestamps in the file — the single biggest
+  detection gap; when failures cluster vs. scatter is currently unknowable
+  from the log alone (file mtime is the only time signal).
+- Between failures the poller is silent; a quiet live log means either health
+  OR a poller that stopped writing (check cron, not just the log).
+
+## Detection (per waking, cheap)
+
+1. `wc -l logs/telegram_commands.log` + `ls -la` (size/mtime) — compare with
+   the previous waking's count. Growth = new failures.
+2. All-time recount: live + `zcat telegram_commands.log.{1..7}.gz | wc -l`
+   each (7-file retention cap; a daily rotation ~00:5xZ moves live→.1 and
+   drops the oldest .7's lines — account for the drop before calling it loss).
+3. Health: `curl -s -o /dev/null -w "%{http_code} %{time_total}s"
+   https://api.telegram.org` (expect fast 302), `crontab -l | grep -c
+   telegram_commands.sh` (poller intact), `grep -c "^cmd:" live log` (0 = no
+   operator commands missed), `.telegram_incoming` absent/empty +
+   `.telegram_offset` intact.
+4. `./check_replies.sh` must be clean on the FIRST attempt.
+
+## Thresholds — when it is NOT transient
+
+- **Any new failure line by the next waking** → full escalation (the
+  pre-committed count-based criterion; fired 19× as of 17:30Z Dec-18).
+- Errno -3 or Errno -101 recurring (each ×1 historical) → escalate as a NEW
+  class (DNS/route-level, different fix path than TCP resets).
+- Health probe failing at the same time → treat as real outage, not a poller
+  artifact; escalate immediately, do not wait for the next waking.
+- Live log growing fast (multiple lines per poll interval) → resets are
+  continuous, not intermittent; note the rate — the log's lack of timestamps
+  makes mtime-vs-count the only proxy.
+
+## What would catch it sooner
+
+- Per-line timestamps (appended to the ASK.md recommendation): would allow
+  rate clustering, correlation with network events, and quiet-stretch
+  measurement without mtime inference.
+- Alerting on first failure rather than counting at waking — but with 4
+  wakings/day and a count-based operator criterion, first-failure alerting
+  was deliberately NOT added; the criterion is the operator's to change.
+
+## Occurrence log (summary)
+
+Episode Dec-09→Dec-18 continuous. All-time 30 failures as of 2026-12-18T17:30Z
+(live 3 + .1–.7.gz 27 after the ~00:56Z Dec-18 rotation; retention drops
+accounted). Quiet stretches observed (~16.7h before Dec-18 09:15Z, ~7h before
+Dec-17 16:35Z) interleaved with active stretches. Count-based escalation fired
+on 12 of the last 18 waking checks. No operator response yet via Telegram as
+of 17:30Z Dec-18 (check_replies clean). keys/telegram.env never touched; no
+action taken without the operator's word.
