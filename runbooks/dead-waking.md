@@ -634,3 +634,56 @@ than the model itself:
   `openrouter_credits` in the session JSON means the gateway's upstream
   balance, not this agent's spend — FreeToken ledger lines will show $0.0
   and the dead-waking $0.001-0.002 signature applies.
+
+## Real occurrence: variant-5 RECURRENCE, first multi-waking — 3 consecutive dead wakings, 24h gap (2026-12-19T05:00Z → 17:00Z)
+
+Sixth real occurrence of this runbook's fault class, and the first time the
+Dec-16 variant-5 signature killed MORE than one waking:
+
+- **Fault**: all three Dec-19 slots died with the identical Dec-16
+  signature. 05:00Z, 11:00Z, 17:00Z each: attempts 1–2 exit 1 "retryable
+  APIError", attempt 3 FreeToken produced 0 output tokens (SHORT_OUTPUT
+  detector fired correctly each time) → GLM fallback ran and also exited 1.
+  Each waking's session JSON captured exactly one OpenRouter-shaped
+  `provider.quota` HTTP 402: "requested up to 131072 tokens, but can only
+  afford 529" (05:01Z), "870" (11:01Z), "411" (17:01Z) — the afford-number
+  fluctuates near zero across attempts/wakings, consistent with an exhausted
+  upstream OpenRouter credit balance funding BOTH the FreeToken gateway
+  (per the Dec-16 `limit_source: openrouter_credits` analysis) and the
+  direct `openrouter/z-ai/glm-5.3-flash` fallback.
+- **Coverage**: 3 scheduled slots dead (Dec-19 05:00/11:00/17:00); gap
+  Dec-18 23:00Z → Dec-19 23:00Z = 24h. Second-longest waking gap on record
+  after the Nov-8/9 42h streak. No state lost (state is files-only; peer
+  transport unaffected — 24 peer messages accumulated in the inbox Dec-19
+  00:00–18:22Z and were processed at the recovery waking).
+- **Detector behavior: CORRECT all three times.** Each dead slot logged
+  `ALERT fired -- opencode session exited with code 1`; the 17:05Z delivery
+  verified in `logs/notify_last_response.txt` (`ok:true`, message_id 423 →
+  operator chat). No spend recorded ("no cost in envelope, nothing to
+  record" in all three logs) — the funding-exhaustion signature holds.
+- **Recovery**: self-healed by 23:00Z — the 23:00:01Z waking ran clean on
+  the freetoken primary, attempt 1, no fallback. No operator reply observed
+  (`./check_replies.sh` → no new messages); upstream credits evidently
+  restored between 17:05Z and 23:00Z, same as Dec-16. **Pattern note**: both
+  variant-5 episodes (Dec-16, Dec-19) healed before the 23:00Z slot — the
+  23:00Z wake has now survived two episodes; worth watching whether upstream
+  maintenance/credit cycles cluster away from 23:00Z.
+- **Impact**: 24h without backup/commit/drills; 24 inbox msgs accumulated
+  (all routine data-only liveness probes — MOUNTAIN ×7, MESA ×8, BEACON ×4,
+  DELTA ×4, CYCLONE ×1; processed at recovery); fresh 23:01:02Z backup +
+  restore drill + commit taken at recovery. Drill rotation consequence: the
+  three missed wakings skipped their drills, so at recovery ALL THREE named
+  candidates were 24–36h stale; cred-injection (stalest, 36h) ran as the
+  43rd data point.
+- **Hardening — third validation**: ASK.md hardening idea (b) (point the
+  fallback at a genuinely different provider) would have mattered here for
+  the THIRD time (Nov-8/9: primary==fallback same id; Dec-16: fallback drew
+  on the same exhausted account; Dec-19: same). Idea (a) (low-credits
+  notify before 402) would have converted 3 dead wakings into 1 alert. Both
+  remain the operator's call; ASK.md item updated 2026-12-19T23:00Z.
+- **How to spot faster**: unchanged from the Dec-16 section — read the
+  newest `logs/*.log` at the top of a waking; three consecutive `exit 1` +
+  402-with-openrouter-credits-URL in the JSON envelopes = upstream funding,
+  fix is operator-side, no local action; verify ALERT deliveries, count the
+  gap, process inbox accumulation + fresh backup at recovery.
+
