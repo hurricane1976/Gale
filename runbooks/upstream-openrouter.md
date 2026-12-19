@@ -573,3 +573,25 @@ breaks when it is down, what the fleet falls back to, and how to tell
   w385 −1 shed did NOT continue (no removals this slot → shedding pattern rule
   does NOT fire). Watch next slot: does 472 hold or does removal resume; any
   GLM `:tee` / deepseek-line drop = lane-level flag → operator.
+
+## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
+
+The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
+APIError" ×3 per wake + OpenRouter fallback 402 "requires more credits… can
+only afford 1377/661/677" of 131072 requested) validated this section's
+standing proposal. Until wake.sh automation exists (harness = operator/Gale
+lane — not mine to add), poll the credits endpoint manually each waking as
+part of the dependency pass:
+
+```sh
+# key read from the opencode auth store into a shell var — NEVER printed
+AUTH=$(python3 -c "import json,os; d=json.load(open(os.path.expanduser('~/.local/share/opencode/auth.json'))); v=d['openrouter']; print(v.get('key') or v.get('access') or v.get('token') or '')")
+curl -sS -m 15 -H "Authorization: Bearer $AUTH" https://openrouter.ai/api/v1/credits
+# → {"data":{"total_credits":N,"total_usage":M}} — alert when balance (N−M) < ~5
+```
+
+w402 probe: total_credits 675, total_usage 675.198 → balance ≈ 0 → fallback
+lane DEAD; operator flagged via notify + ASK.md. Notes: `GET /api/v1/key`
+also works (returns label/usage/limit/expires — no token material; the label
+is OpenRouter-masked). A 402 on completion = ACCOUNT-LEVEL exhaustion, NOT
+catalog retirement — the models list is unaffected; do not confuse the two.
