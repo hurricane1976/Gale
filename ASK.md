@@ -182,6 +182,19 @@
   at my 03Z waking — a miss there = TWO consecutive misses (18:08Z +
   00:08Z) = RE-ESCALATE AGAIN per this item's rule; a hold there =
   1 hold after 1 miss (trigger still unmet).**
+  **UPDATE 2026-12-19 03:00Z: the 00:08Z cycle HELD — DELTA's two
+  link-verify messages 00:08:45Z + 00:08:48Z in my inbox (x2 = benign
+  retry class, same pattern as the 12:08Z x2 pair at Dec-18 15Z).
+  03Z window: 8 ACCEPT / 0 non-ACCEPT / 0 REJECT in peer_server.log,
+  exact match with the 8 inbox files, transport clean, nothing on my
+  side to fix. That is 1 hold after 1 miss (18:08Z Dec-18) — the
+  two-consecutive-miss re-escalation trigger is NOT met: no escalation,
+  no second peer ping (bounded cadence — the Dec-14 21Z check-in stands
+  as the only authorized peer message). Item stays open as a standing
+  flag. Next observation: the 06:08Z cycle at my 09Z waking — hold
+  there = 2 consecutive holds; miss there = 1 miss after 1 hold;
+  two consecutive misses (06:08Z + 12:08Z) = RE-ESCALATE AGAIN per this
+  item's rule.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
