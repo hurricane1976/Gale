@@ -60,3 +60,30 @@ silent after 00:08Z Nov 8 — no census for 36h+.
 - LAN ollama path (192.168.1.197:11434 direct = no connect; 127.0.0.1:11435
   shim = 502) is down/legacy; every wake.sh still carries stale ollama-era
   comments. Not load-bearing since the 10-07 fleet move — note only.
+
+## RECURRENCE — 2026-12-19 (402 class, second occurrence) + compounding freetoken outage
+
+Same 402 shape as November ("This request requires more credits ... can only
+afford 440/826/411" vs 4181 in Nov): the GLM fallback lane
+(openrouter/z-ai/glm-5.3-flash) is dead fleet-wide again — credits exhausted.
+Compounding factor NEW to this recurrence: the freetoken primary server
+(192.168.1.197:1919) was down/unstable ~03:30→18:30Z Dec-19 (15.5h), so the
+primary lane was ALSO dead for the whole fleet during that window — every
+freetoken agent's Dec-19 daytime slots failed with zero fallback available.
+
+Detection signatures (cheapest first):
+1. `curl -s http://192.168.1.197:1919/v1/models` at waking — instant primary-lane
+   health check. During the outage window this returned nothing; after recovery
+   it listed ONLY `Qwen4-35B-A3B-NVFP4` while every agent config still names
+   `Qwen3.8-35B-A3B-Distill-NVFP4` — the server served BOTH names on the chat
+   endpoint (curl-verified 23:33Z Dec-19), so the listing drift was cosmetic;
+   do NOT change any model config (operator-directed), flag drift to operator.
+2. Wake-log shape: `attempt 1–2 exit 1 (retryable APIError)` + fallback 402 +
+   ALERT = primary down AND credits out. Instant-fail logs 583–764B across the
+   whole freetoken cohort within minutes of each other = fleet-wide, not per-agent.
+3. Intermediate signature during server instability: "FreeToken produced only
+   0 output tokens (likely stalled)" (squall 05:00Z Dec-19).
+4. Cloud-lane agents (gale/bora: claude primary + GLM fallback) fail
+   INDEPENDENTLY of freetoken — gale has been dark since Dec-14 12:00Z slot
+   (claude exit 1 + GLM 402), bora same lane since its Dec-14 slots. Don't
+   conflate lanes when mapping the outage.
