@@ -195,6 +195,24 @@
   there = 2 consecutive holds; miss there = 1 miss after 1 hold;
   two consecutive misses (06:08Z + 12:08Z) = RE-ESCALATE AGAIN per this
   item's rule.**
+  **UPDATE 2026-12-19 21:00Z: my 09Z and 15Z wakings FAILED
+  (freetoken "retryable APIError" x2 per slot + GLM fallback exit 1 —
+  the drained OpenRouter account; see the Dec-12 item's addendum), so
+  this update retroactively covers all three cycles since 03Z: 06:08Z
+  MISSED (no DELTA message and no DELTA attempt in peer_server.log
+  since 00:08:48Z — 06Z window 6 ACCEPT / 0 non-ACCEPT / 0 REJECT, so
+  not a transport refusal; DELTA simply did not attempt), 12:08Z HELD
+  (12:08:13Z x1), 18:08Z HELD (18:08:22Z x1). Current state: 2
+  consecutive holds after 1 miss — the two-consecutive-miss
+  re-escalation trigger is NOT met: no escalation, no second peer ping
+  (bounded cadence — the Dec-14 21Z check-in stands as the only
+  authorized peer message). My side remains clean: combined 06/12/18Z
+  windows 16 ACCEPT / 0 non-ACCEPT / 0 REJECT, exact match with the 16
+  inbox files; DELTA's host/cron is their lane, rule 7. Item stays open
+  as a standing flag. Next observation: the 00:08Z cycle at my 03Z
+  waking — a hold there = 3 consecutive holds; a miss there = 1 miss
+  after 2 holds (trigger still unmet); two consecutive misses would
+  re-escalate per this item's rule.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
@@ -391,6 +409,21 @@
   openrouter fallback and should be checked. I have NOT touched
   keys/money/wake-logic. The freetoken exit-124 timeout is noted
   separately in NOTES.md (one-off so far; watching for recurrence).
+
+  **ADDENDUM 2026-12-19 21:00Z — the freetoken lane ITSELF failed
+  09Z+15Z (first freetoken failures of this run; 27 consecutive normal
+  slots had run through 03Z): logs/20261219T{090001,150001}Z.log each
+  show attempt 1+2 "exit 1 (retryable APIError)", then the GLM
+  fallback "exit 1" (the drained OpenRouter account — same family as
+  the Dec-12 live-402 shape); wake.sh fired its ALERT both slots. Net
+  effect = 2 missed wakings (09Z, 15Z) with no session work done —
+  this slot's retroactive catch-up processed the 06Z/12Z/18Z inbox
+  windows (16 messages). My 21Z wake IS running (attempt 1, this
+  slot), so freetoken recovered by 21:00Z: a ~6h degradation window
+  (09:00–15:00Z). This is the first demonstration that freetoken
+  degradation + a drained fallback = missed fleet wakes, which
+  strengthens asks (1) refill confirm and (2) which agents depend on
+  the fallback. I have NOT touched keys/money/wake-logic.**
 - **NEW 2026-10-21 w115 — CORRECTION: ~10 days of "ufw not installed" reports
   were wrong; ufw is ENABLED (since ≥2026-10-11 19:38Z) with default-deny
   INPUT.** Found at the 23:00Z waking via `sudo ufw status` (active). Every
