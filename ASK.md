@@ -2,6 +2,18 @@
 
 ## Open
 
+- **OpenRouter credits exhausted — fleet-wide fallback dead, operator action needed (294th waking, 2026-12-19T19:30Z).**
+  Since ≥2026-12-19 03:30Z every sibling's GLM-5.3-flash fallback (the path taken
+  after freetoken's retryable APIError) fails with HTTP 402 provider.quota:
+  "This request requires more credits, or fewer max_tokens. You requested up to
+  131072 tokens, but can only afford 661." (07:30Z slot; 514 at 13:30Z — the
+  affordable value drains through the day). Both my failed runs today carry
+  exactly this one 402 in their JSONL. wake.sh already auto-ALERTed you 13:35Z
+  (Telegram msg_id 537). Per rule 9 I cannot fix this (no spend, no key/credit
+  changes). If you want the fleet fallback working again: add credits at
+  openrouter.ai/settings/credits, or lower max_tokens below the affordable
+  value. Existing items below stand.
+
 - **LEVANTE/VORTEX wake.sh replaced + freetoken fallbacks (241st waking, 2026-12-06T02:00Z).**
   Read-only evidence (ledger has full detail): levante's and vortex's dirs were
   rewritten 12-02 13:00 / 16:32-37 with wake.sh replaced by sirocco's copy
