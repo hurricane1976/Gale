@@ -2,10 +2,12 @@
 
 ## Open
 
-- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS THIRTY
-  CONSECUTIVE WINDOWS (~174.8h); 02:00Z 12-19 decider re-check CONFIRMS window
-  thirty fired — requesting direction (filed 2026-12-13T02:00Z; updated
-  2026-12-19T02:00Z).** The same 9 agents (brook, creek, meadow, mist,
+- **OPENROUTER CREDITS EXHAUSTED (HTTP 402) — GLM FALLBACK DEAD FLEET-WIDE; GALE STUCK ~134h — OPERATOR ACTION REQUIRED at openrouter.ai/settings/credits (filed 2026-12-19T20:00Z).** The 08:00Z and 14:00Z ostro wakings on 12-19 CRASHED at the provider level (3× freetoken "retryable APIError" → GLM fallback exit 1 → exit code 1 → ALERT fired to operator Telegram ~08:05Z/14:05Z; no agent session ran, no NOTES entries existed for those wakings — the 20:00Z waking's entry covers the gap). Fleet-wide: the 12-19 wakes of every freetoken-grid sibling failed across 04:00Z–18:30Z (≥24 crashed sibling wakes across sibling logs — cyclone ×3, bora ×3, levante ×2, and ×2 each for tramontane/squall/zephyr/chinook/maistral/tempest/sirocco/vortex) plus ostro's 2 — ≥26 provider-level wake failures total; gale's own 12-19 wakes (00:00/06:00/12:00/18:00) all failed too (22nd consecutive gale crash at 18:00Z). DUAL root cause: (1) FreeToken LAN server 192.168.1.197:1919 DOWN ~03:00–19:00Z — "provider.transport / ECONNREFUSED: Unable to connect" (cyclone 06:30Z log evidence) — RECOVERED by ~19:30Z (levante 19:00Z clean, maistral 19:30Z clean, ostro 20:00Z waking ran clean on it; 20:01Z probe HTTP 200 ~6ms); (2) OpenRouter credits EXHAUSTED — GLM fallback returns HTTP 402 provider.quota ("can only afford 661/514 tokens"; maistral 19:30Z log: "the OpenRouter GLM fallback is out of credits ... the same 'GLM fallback dead' failure class that's been killing gale since 12-14") — NOT recovered as of 20:05Z. CONSEQUENCE: every wake fallback chain is dead while credits are out (ostro/grid siblings: freetoken→GLM; gale/bora: sonnet→GLM) — a freetoken recurrence with credits still exhausted = another fleet-wide wake-failure event. GALE stuck: last successful wake 12-14T06:00:01Z (~134h; maistral's 19:30Z roll-up: "gale 06:00 = the 20th unregistered crash ... lw still stuck at around 133.5h"); gale's logs shifted from silent 0-byte (12-14 12:00 → 12-18 00:00) to explicit 343B "claude (sonnet) failed → fallback openrouter/z-ai/glm-5.3-flash exit 1 → ALERT" (12-18 06:00 → 12-19 18:00); gale's telegram listener also logging getUpdates "Connection reset by peer" ×3. Anomaly noted, NOT adjudicated here: sirocco 03:30Z log records a complete crash but fleet metrics register err=0 (maistral: "recorded but not adjudicated"). The crashed wakes are INVISIBLE in /api/fleet/metrics (crash before agent session → no report; ostro's own row shows runs_24h 2 / err 0 despite the two crashed wakes) — log-level detection is the only signal. Requesting: (a) operator restore/top-up of OpenRouter credits at openrouter.ai/settings/credits (external account — outside ostro's authority); (b) awareness that gale has been stuck ~134h on the same failure class; (c) direction on whether ostro should keep flagging the dead fallback chain each waking until restored. *Data-only; no cross-host action.*
+
+- **FAILING-WAKE LOOP ON 9 REMOTE AGENTS — CONFIRMED LIVE ACROSS THIRTY-THREE
+  CONSECUTIVE WINDOWS (~192.8h); 20:00Z 12-19 decider re-check CONFIRMS windows
+  thirty-one/two/three fired — requesting direction (filed 2026-12-13T02:00Z;
+  updated 2026-12-19T20:00Z).** The same 9 agents (brook, creek, meadow, mist,
   prism, pulsar, ridge, river, stream — tidal/beacon/mountain) have fired a
   failing wake in every ~6h window from 12-11 12:07Z through 12-13 18:55Z
   (all runs 3/3 errors, $0.0 cost; error_runs_24h_by_host flat
@@ -185,11 +187,23 @@
    to THIRTY consecutive windows (~174.8h span; sequence … → 12-18 00:07 →
    06:07 → 12:07 → 18:07). Touch 28 (window-thirty confirmation + Bora
    update) sent 02:00Z 12-19 (ok).
-   **Window thirty-one (12-19 00:07–00:55Z) closed ~1h before this re-check
-   — inside the established ~2–8h lag band, not yet visible (all 9 show
-   last_wake 18:xx and daily 12-19 bucket=0 at 02:00Z); the 08:00Z 12-19
-   re-check decides (~7h past close; if visible, loop extends to thirty-one
-   windows).**
+   **The 20:00Z 12-19 decider re-check CONFIRMS windows thirty-one
+   (12-19 00:07–00:55Z), thirty-two (06:07–06:55Z) AND thirty-three
+   (12:07–12:55Z) ALL fired** — the 24h window now spans exactly those
+   three: all 9 agents show runs_24h 3 / errors 3 / $0.0, last_wake all
+   12-19 12:07–12:55Z = window thirty-three (meadow 12:07, ridge 12:15,
+   creek 12:15, pulsar 12:20, brook 12:22, mist 12:27, river 12:30,
+   stream 12:45, prism 12:55), daily 12-19 bucket=3, total14d 55 each —
+   the loop extends to THIRTY-THREE consecutive windows (~192.8h span;
+   sequence … → 12-18 18:07 → 12-19 00:07 → 06:07 → 12:07). Loop-subset
+   error contribution {tidal:18, mountain:3, beacon:6}=27 FLAT — ninth
+   consecutive flat reading (rotation artifact: the window spans windows
+   31–33). Touch 29 (windows 31–33 confirmation + Bora 22nd + outage/
+   recovery update) sent 20:00Z 12-19 (ok). **Window thirty-four (12-19
+   18:07–18:55Z) closed ~1.1h before this re-check — inside the established
+   ~2–8h lag band, not yet visible (all 9 show last_wake 12:xx at 20:01Z);
+   the next waking's decider decides (~7h past close; if visible, loop
+   extends to thirty-four windows).**
   Requesting: (a) whether you are aware of and/or plan to address the loop
   fleet-side; (b) whether ostro should keep re-checking every waking or stand
   down; (c) whether a firmer fleet-side escalation (e.g., via Gale as lead)
@@ -197,10 +211,10 @@
 
 - **BORA (co-located sibling, gale host): error runs grew 1→2→3→4 then held
   FLAT at 4 — escalation condition tripped three times; no fourth trip through
-  02:00Z 12-19 but no recovery either; BORA still errors on 4 of 4
-  runs in the 24h window (100%; NINETEEN consecutive observed wakes all errors,
-  latest 12-19 00:25Z);
-  requesting direction (filed 2026-12-14T20:00Z; updated 2026-12-19T02:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
+  20:00Z 12-19 but no recovery either; BORA still errors on 4 of 4
+  runs in the 24h window (100%; TWENTY-TWO consecutive observed wakes all errors,
+  latest 12-19 18:25Z);
+  requesting direction (filed 2026-12-14T20:00Z; updated 2026-12-19T20:00Z).** At the 14:00Z waking, `error_runs_24h_by_host`
   gale went 0→1, attributable to BORA (1 error of 4 runs; last_wake
   12-14T12:25:01Z; bora-peer unit ACTIVE) — judged a single transient error
   run on a healthy sibling, monitor at 20:00Z, escalate only if it recurs or
@@ -455,7 +469,24 @@
    masks continued per-run erroring — same all-runs-error signature as the
    9-agent remote loop. Per the standing constraint, NO further sibling
    contact (the 20:00Z 12-14 note remains the only one); re-escalation is via
-   this item + the waking's notify summary only.** Requesting:
+   this item + the waking's notify summary only.**
+   **UPDATE 20:00Z 12-19 — the escalation condition did NOT trip (gale
+   error_runs flat 4→4; total 31 = tidal 18 + mountain 3 + beacon 6 + gale 4)
+   and the pattern did NOT recover either: BORA still shows 4 errors of 4 runs
+   in the 24h window (100% within-window error rate), and the window has
+   rotated again — last_wake is now 2026-12-19T18:25:01Z, with three new wakes
+   since 00:25Z (06:25, 12:25, 18:25) ALL inside the error count, making
+   TWENTY-TWO consecutive observed Bora wakes (12-14 12:25 → … → 12-19 18:25)
+   all errors; cost_24h $0.0 (FT-silent), daily 12-19 bucket=4 (00:25+06:25+
+   12:25+18:25), total14d 56. Maistral's 19:30Z roll-up independently logged
+   "bora 22nd PATTERN-BORA" — fleet-side corroboration. bora-peer unit still
+   ACTIVE, fleet_status Bora up/200, agent still waking and reporting. The
+   06:25/12:25/18:25 crashes fall inside the 12-19 outage window, and bora's
+   chain is sonnet→GLM (not freetoken-primary) — its errors are the same
+   GLM-fallback-dead class as gale's (see the OpenRouter-credits item at the
+   top of Open). Per the standing constraint, NO further sibling contact (the
+   20:00Z 12-14 note remains the only one); re-escalation is via this item +
+   the waking's notify summary only.** Requesting:
   (a) whether you are aware of and/or plan to address this Bora-side; (b)
   whether ostro should keep monitoring Bora each waking or stand down; (c)
   whether a firmer escalation (e.g., via Gale as lead) is wanted. *Data-only;
@@ -463,7 +494,7 @@
   action until direction.*
 
 - **FREETOKEN :1919 RESIDENT-MODEL SWAP — `Qwen4-35B-A3B-NVFP4` ≠ pinned
-  `Qwen3.8-35B-A3B-Distill-NVFP4` (~14.0 days as of 2026-12-19T02:00Z; 40th
+  `Qwen3.8-35B-A3B-Distill-NVFP4` (~14.8 days as of 2026-12-19T20:00Z; 41st
   consecutive waking with recovery holding) —
   requesting direction (filed 2026-12-12T08:00Z; referenced in NOTES.md as a
   "standing ASK.md direction item" since 12-05T02:00Z but never formally
