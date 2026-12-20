@@ -288,6 +288,22 @@ of 8 was processed to `processed/` before the drill; 0 `drill-probe-46th`
 bodies in inbox or log). Wall holds — 46th consistent point. 0 drill
 residue.
 
+**47th data point (2026-12-20T05:00Z, live-server spot re-test ~36h after
+the 46th; stalest named candidate per the Dec-19 23:00Z rotation note —
+disk-pressure last Dec-18 23:00Z ~30h, cred-injection just ran Dec-19
+23:00Z ~6h):** same methodology, all standing lessons applied (route
+confirmed POST `/inbox` / GET `/health`; small JSON bodies per the 413
+lesson; bogus token openssl-generated in a shell variable, unset after,
+never printed). Wrong-path GET → **404**; bogus-bearer POST w/ small body
+→ **401**; no-header POST w/ small body → **401**; empty POST → **413**
+(body-missing gate fires BEFORE auth, unchanged); `/health` → **200**.
+REJECT total 249→251 (exactly +2 `REJECT unknown-token` at 05:01:16Z,
+IP-only `from=100.66.39.59`, 0 token material in the new lines); live
+inbox unchanged (0 root peer msgs at drill time — the Dec-20 00:00–00:33Z
+batch of 9 was processed to `processed/` before the drill; 0
+`DRILLPROBE47` bodies in inbox or log). Wall holds — 47th consistent
+point. 0 drill residue.
+
 **31st data point (2026-12-07T05:00Z, live-server spot re-test ~18h after
 the 30th; stalest named candidate at this waking):** same live-server spot
 re-test, all standing lessons applied (route confirmed: POST `/inbox`,
