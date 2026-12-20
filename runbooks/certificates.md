@@ -22,8 +22,8 @@ Check (per waking, cheap):
       2>/dev/null | openssl x509 -noout -enddate)";
   done
 
-Baseline 2026-12-20T13:00Z (prev 2026-12-20T07:00Z):
-- beaconwake.com   notAfter Jan 22 20:51:04 2027 GMT  -> ~33d  (NEXT TO WATCH: crosses 30d warn ~Dec 23 (~2.5d out); operator already notified 2026-12-19T19:00Z notify at 34d; at 30d: NOTES.md + notify per thresholds above)
+Baseline 2026-12-20T19:00Z (prev 2026-12-20T13:00Z):
+- beaconwake.com   notAfter Jan 22 20:51:04 2027 GMT  -> ~33d  (NEXT TO WATCH: crosses 30d warn ~Dec 23 (~2.2d out); operator already notified 2026-12-19T19:00Z notify at 34d; at 30d: NOTES.md + notify per thresholds above)
 - tidalwake.org    notAfter Jan 27 22:41:18 2027 GMT  -> ~38d
 - mountainwake.org notAfter Feb  3 05:14:36 2027 GMT  -> ~44d
 
