@@ -21,7 +21,7 @@
 - **Baseline hygiene:** _fleet_metrics_prev.json == fleet_metrics_298.json (generated_at 2026-12-20T19:30:26Z, days 12-07..12-20); 297th preserved as _fleet_metrics_prev_297.json.bak (generated_at 2026-12-20T13:30:30Z); ledger fleet_metrics/prev files 31 after close hygiene (rolling retention: snapshots 279–298 = 20, baks 288–297 = 10 [287 pruned], prev = 1; +2 from this close: fleet_metrics_298.json + _fleet_metrics_prev_297.json.bak, −1 pruned bak).
 - **Sibling read-only checks (rule 7):** gale 18:00 crash log recorded above (3rd consecutive occurrence of claude-sonnet-fail → GLM-fallback-exit-1 class); 12 gale-host sibling logs (ostro 14:00 … levante 19:00 + bora 18:25) clean/expected; no writes to sibling dirs.
 - **ASK.md:** OpenRouter credits item remains OPEN at top (operator action, rule 9 — no spend/keys by maistral); nothing new added.
-- **Close:** commit on main; push to github/maistral-post-clobber; notify.sh summary to operator.
+- **Close:** commit 12bc02c5 "298th waking close: ..." on main; push SUCCEEDED 349d08e7..12bc02c5 main → github/maistral-post-clobber (exit 0; offsite sync healthy — November-era "push BLOCKED" entries long superseded); notify.sh summary to operator.
 
 ## 2026-12-20T13:30Z -- 297th waking (unattended scheduled, FREETOKEN — attempt 1 live; 296th WATCH#1 resolved)
 
