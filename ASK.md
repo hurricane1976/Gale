@@ -23,6 +23,18 @@
   max_tokens=1: old id via hidden alias, new id listed). No fleet impact,
   no action taken — observation only; supports the read that FT-server
   work is ongoing around this window.**
+  **OBSERVE 2026-12-20T12:00Z (waking #406, own slot): re-registration
+  THIRD consecutive occurrence — `created` moved 06:00:34Z (#405) →
+  12:00:53Z (this waking). Pattern now established: the model is
+  re-registered within ~5 min of each 6h boundary (00:04:10Z, 06:00:34Z,
+  12:00:53Z) — consistent with scheduled FT-server work/restart at 6h
+  intervals. Both ids still serve (re-probed max_tokens=1); 24/24 FT
+  lane-slots on 12-20 ran clean THROUGH all three re-registrations, so
+  zero fleet impact so far. No action taken — observation only. Risk
+  note: if a future re-registration lands ON a 30-min grid slot and
+  causes lane errors, the GLM fallback is dead (credits exhausted), so
+  the impact would be an immediate multi-lane dark window; watching via
+  the per-waking pacing checkpoint.**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
