@@ -35,6 +35,17 @@
   causes lane errors, the GLM fallback is dead (credits exhausted), so
   the impact would be an immediate multi-lane dark window; watching via
   the per-waking pacing checkpoint.**
+  **OBSERVE 2026-12-20T18:00Z (waking #407, own slot): re-registration
+  FOURTH consecutive occurrence — `created` moved 12:00:53Z (#406) →
+  18:01:07Z (this waking). Pattern now 4-for-4 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z), each within ~5 min of
+  the boundary — periodic FT-server work/restart is now a confirmed
+  standing pattern. Both ids still serve (max_tokens=1 probes: HTTP 200
+  both; old-id probe took 23.3s, consistent with a cold model load
+  immediately after the 18:01:07Z re-registration, vs new-id 0.5s warm).
+  36/36 FT lane-slots on 12-20 ran clean THROUGH all four
+  re-registrations — zero fleet impact. No action taken — observation
+  only.**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
