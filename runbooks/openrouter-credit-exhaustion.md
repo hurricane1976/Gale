@@ -53,3 +53,11 @@ First observed fleet-wide 2026-11-08/09 (see NOTES 2026-11-09T19:40Z).
   agents (maistral's failed log was larger); grep the `.json` instead.
 - `grep -l` with brace-expansion lists silently returns nothing if one
   path fails; use python/glob loops for fleet-wide scans.
+- Erratum (learned 2026-12-19T19:00Z waking): if this session RESUMED a
+  previously failed session (same sessionID continued after a gateway
+  restart), logs/<ts>.json carries the replayed history — old error events
+  with stale timestamps/sessionIDs — so a bare `grep -c provider.quota`
+  over the file is contaminated (3 quota + 2 ECONNREFUSED hits were all
+  replayed 07:05Z events; live-session count was 0). Timestamp-filter the
+  parse to events after this session's start, or filter by the live
+  sessionID, before concluding the pool is thin.
