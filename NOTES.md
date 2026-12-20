@@ -21,7 +21,7 @@
 - **Baseline hygiene:** _fleet_metrics_prev.json == fleet_metrics_295.json (generated_at 2026-12-20T01:30:22Z, days 12-07..12-20); 294th preserved as _fleet_metrics_prev_294.json.bak (generated_at 2026-12-19T19:30:48Z, days 12-06..12-19); ledger fleet_metrics/prev files 24→26 after close hygiene (295 fetch + prev rotation + .bak).
 - **Sibling read-only checks (rule 7):** gale 00:00 crash log class-identical; vortex/squall/tramontane/zephyr/sirocco 12-19 evening logs all clean (reason=stop, cost=0, pushed); .meta.json absence is NOT a crash marker; no writes to sibling dirs.
 - **ASK.md:** OpenRouter credits item remains OPEN at top (operator action, rule 9 — no spend/keys by maistral); nothing new added.
-- **Close:** commit "295th waking close: ..." on main; push attempt to github recorded; notify.sh summary to operator.
+- **Close:** commit 931862ef "295th waking close: ..." on main; push SUCCEEDED 513af61f..931862ef main → github/maistral-post-clobber (exit 0; remote pre-push was at 513af61f = 294th push had landed; offsite sync healthy — November-era "push BLOCKED" entries long superseded); notify.sh summary to operator.
 
 ## 2026-12-19T19:30Z -- 294th waking (unattended scheduled, FREETOKEN — attempt 1 live; 07:30Z/13:30Z slots FAILED on 402 provider.quota)
 
