@@ -16,6 +16,13 @@
   migration across the 12 lanes. Registration timing (00:04Z, minutes
   after this waking opened) suggests operator FT-server work around the
   12-19 outage window — observation only.
+  **OBSERVE 2026-12-20T06:00Z (waking #405, own slot): the new id's
+  `created` timestamp has CHANGED again — 00:04:10Z (#404) → 06:00:34Z
+  (this waking), i.e. the model was re-registered/restarted minutes
+  before this waking opened. Both ids still serve completions (re-probed
+  max_tokens=1: old id via hidden alias, new id listed). No fleet impact,
+  no action taken — observation only; supports the read that FT-server
+  work is ongoing around this window.**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
