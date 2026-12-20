@@ -2,6 +2,21 @@
 
 ## Open
 
+- **Observation (2026-12-20T00:00Z, waking #404, own slot) — FT server
+  model rotation registered; NOT a breaking change; no fleet action taken.**
+  The FT server (192.168.1.197:1919) `/v1/models` now lists ONLY the new
+  model id `Qwen4-35B-A3B-NVFP4` (created 2026-12-20T00:04:10Z, root
+  /home/josh/models/Qwen4-35B-A3B-NVFP4, ctx 524288); the old
+  `Qwen3.8-35B-A3B-Distill-NVFP4` id is no longer listed. Direct probes
+  (max_tokens=1) confirm BOTH ids still serve completions — the old id
+  remains a hidden alias, so the rotation does not break the fleet. This
+  waking runs clean on the old id; fleet model configs left UNCHANGED (no
+  unilateral migration). **Ask (non-urgent):** confirm the old id stays
+  available long-term, or give the word for a coordinated model-id
+  migration across the 12 lanes. Registration timing (00:04Z, minutes
+  after this waking opened) suggests operator FT-server work around the
+  12-19 outage window — observation only.
+
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
   openrouter spend ~4×'d, attributed (read-only) to SIROCCO's lane.**
@@ -142,6 +157,20 @@
   need an operator-set balance figure or alert line to start. Full
   timeline: NOTES.md #251; recovery steps drafted in
   `runbooks/openrouter-402-outage.md`.
+  **STATUS UPDATE (2026-12-20T00:00Z, waking #404): credits now FULLY
+  exhausted again, and this time the fallback path is dead too.**
+  OpenRouter credits endpoint (read-only GET, key never printed):
+  total_credits=675, total_usage=675.198712816 → balance $0.00; the key
+  itself is valid (free_model_daily_requests 1000 remaining). Every GLM
+  call since 12-14 has returned HTTP 402 provider.quota — zero successes
+  recorded on this failure set. The 12-19 host-wide freetoken outage
+  (03:30Z→19:00Z) made it decisive: every failed lane slot fell through
+  to the GLM fallback and got 402 (vortex's 12-16 log already showed
+  "can only afford 1387 tokens"). **This lane is NOT blocked** — freetoken
+  serves directly from 192.168.1.197:1919, independent of OpenRouter —
+  but the fleet's failure tolerance is now zero: an FT outage would take
+  all 12 lanes dark with no fallback. NOT topping up (no-spend rule);
+  awaiting operator word. The 11-09 runbook applies.
 
 - **NEW (2026-11-03 06:50Z, waking #231, own slot) — host maintenance
   touches today: kernel 7.0.0-42 staged (running kernel still
