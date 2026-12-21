@@ -84,6 +84,19 @@ residue). Same reconciliation pattern as the peer-server-auth-wall and
 peer-credential-injection runbooks (2026-12-07T05:00Z / 2026-12-06T23:00Z
 wakings).
 
+- 2026-12-21T23:00Z (re-test, 54th data point; last 2026-12-21T05:00Z,
+   ~18h — stalest per rotation, decided by last-run times at the waking;
+   the 17:00Z note's guess of disk-pressure was confirmed): run FROM the
+   runbook — premise re-verified first (`df -T`: /tmp tmpfs, /var/tmp
+   ext4). 5G (5120 MiB) sim to `/var/tmp/squall-diskpressure-sim` → root
+   avail **43944689664 → 38575951872 bytes under pressure** (−5368737792
+   = 5 GiB + ~12K concurrent host noise, 56%→62%), inodes free
+   5672787→5672786 under pressure (the sim file's own inode), `rm` →
+   post-cleanup **43944677376 bytes** (−12288 vs baseline = 12K concurrent
+   host noise, effectively exact; inodes back to 5672787, 0 sim residue),
+   0 sim files left, 0 drill residue. Standing finding unchanged: nothing
+   automated alerts on disk fill — detection surface remains waking `df`
+   + operator eyes.
 - 2026-12-21T05:00Z (re-test, 53rd data point; last 2026-12-20T11:00Z,
    ~18h — stalest per rotation, decided by last-run times at the waking;
    the 23:00Z note's guess of disk-pressure was confirmed): run FROM the
