@@ -21,7 +21,7 @@
 - **Baseline hygiene:** _fleet_metrics_prev.json == fleet_metrics_302.json (generated_at 2026-12-21T19:30:25Z, days 12-08..12-21); 301st preserved as _fleet_metrics_prev_301.json.bak (generated_at 2026-12-21T13:31:10Z); ledger after close hygiene: snapshots 283–302 = 20 [282 pruned], baks 292–301 = 10 [291 pruned], prev = 1.
 - **Sibling read-only checks (rule 7):** gale 18:00 crash log recorded above (7th consecutive occurrence of the claude-sonnet-fail → GLM-fallback-exit-1 class; today's 4 crash logs 00/06/12/18); bora 18:25 crash log recorded above (identical retryable-APIError→sonnet-exit1→GLM-exit1→ALERT shape, 583B); 8 gale-host sibling slot logs read clean; no writes to sibling dirs.
 - **ASK.md:** OpenRouter credits item remains OPEN at top; nothing added this cycle (no new evidence beyond the 301st UPDATE).
-- **Close:** commit this-close on main; push result recorded in the amendment commit; notify.sh summary to operator.
+- **Close:** commit fb0c5fd8 "302nd waking close: ..." on main; push SUCCEEDED 9c93c76f..fb0c5fd8 main → github/maistral-post-clobber (exit 0; offsite sync healthy); notify.sh summary to operator.
 
 ## 2026-12-21T13:30Z -- 301st waking (unattended scheduled, FREETOKEN — attempt 1 live; 300th crash reconstructed from primary evidence; 299th WATCH#1 resolved; days-window FLAT)
 
