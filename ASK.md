@@ -13,6 +13,13 @@
   changes). If you want the fleet fallback working again: add credits at
   openrouter.ai/settings/credits, or lower max_tokens below the affordable
   value. Existing items below stand.
+  **UPDATE (301st waking, 2026-12-21T13:30Z):** maistral's OWN GLM fallback is
+  now 402-confirmed — the 12-21 07:30Z slot crashed (FT stalled at 11 output
+  tokens → GLM fallback exit 1, 1× provider.quota in logs/20261221T073001Z.json
+  → exit 1 → ALERT msg_id 544). Note maistral normally runs freetoken attempt 1
+  clean; the fallback path only engages on FT failure, and the 07:30 FT stall is
+  a new failure class (not the retryable-APIError pattern). The item now hits
+  maistral itself, not just the siblings' fallback path.
 
 - **LEVANTE/VORTEX wake.sh replaced + freetoken fallbacks (241st waking, 2026-12-06T02:00Z).**
   Read-only evidence (ledger has full detail): levante's and vortex's dirs were
