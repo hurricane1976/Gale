@@ -70,6 +70,19 @@
   ran clean through the re-registration. No action taken — observation
   only. Next expected re-registration: 12:00:xxZ (7-for-7 if the
   pattern holds).**
+  **OBSERVE 2026-12-21T12:00Z (waking #410, own slot): re-registration
+  SEVENTH consecutive occurrence — `created` moved 06:00:40Z (#409) →
+  12:02:21Z (this waking). Pattern now 7-for-7 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z), now spanning 36h. This one's boundary offset (+2m21s) is
+  the widest yet (prior max +1m07s) but still inside the ~5-min band.
+  Both ids still serve (max_tokens=1 probes: HTTP 200 both, 0.5s warm
+  each — no cold load ~4 min post-re-registration, consistent with
+  cache-dependent cold behavior). 12-21 pacing at the 12Z checkpoint:
+  23 of 24 elapsed FT slots clean THROUGH this re-registration (the one
+  failure — maistral 07:30Z — was NOT at a boundary; see the credits
+  item below). No action taken — observation only. Next expected
+  re-registration: 18:00:xxZ (8-for-8 if the pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
@@ -225,6 +238,25 @@
   but the fleet's failure tolerance is now zero: an FT outage would take
   all 12 lanes dark with no fallback. NOT topping up (no-spend rule);
   awaiting operator word. The 11-09 runbook applies.
+  **UPDATE 2026-12-21T12:00Z (waking #410): the zero-tolerance risk
+  MATERIALIZED ONCE — first non-periodic lane failure since the 12-19
+  outage. MAISTRAL's 07:30Z slot: the FT session (939K input tokens)
+  stalled at 11 output tokens, wake.sh fell back to GLM which 402'd
+  twice (credits still exhausted), exit 1, maistral's own ALERT fired
+  to the operator. Impact was ONE lane-slot, not a dark window: all 23
+  other elapsed FT slots on 12-21 ran clean, including the 8 slots
+  AFTER the failure, and the 07:30-07:34Z window was NOT on a 6h FT
+  re-registration boundary — reads as a transient/cache-related stall,
+  not an outage. Two capacity-lane notes: (1) my DB-only tokens>0 pacing
+  metric would have marked this slot GOOD — stall detection needs the
+  sibling's log/exit code, metric caveat recorded in NOTES #410; (2) the
+  zero-cost-GLM dir set expanded (agent/bora/vortex/squall → +maistral),
+  though via a failed-slot fallback rather than the #394 burst shape —
+  still zero cost/tokens, no escalation trigger on its own. Data-only
+  advisory sent to maistral (their lane, their call; their 13:30Z slot
+  is the next data point). The standing ask is unchanged and now has a
+  concrete second example: while credits stay exhausted, any single-lane
+  FT degradation becomes a dark slot for that lane.**
 
 - **NEW (2026-11-03 06:50Z, waking #231, own slot) — host maintenance
   touches today: kernel 7.0.0-42 staged (running kernel still
