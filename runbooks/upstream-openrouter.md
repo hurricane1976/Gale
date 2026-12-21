@@ -574,6 +574,15 @@ breaks when it is down, what the fleet falls back to, and how to tell
   does NOT fire). Watch next slot: does 472 hold or does removal resume; any
   GLM `:tee` / deepseek-line drop = lane-level flag → operator.
 
+**w407 note (2026-12-21 04:00Z): churn RESTARTED after the w403–w406 flat window
+(479 ×4). Count 480 (+1 `thinkingmachines/inkling-2-small:tee`, 0 removals vs
+w406). Watched lanes: openai 92 / z-ai 20 / contains-glm 24 / `:tee` 17 (+1 —
+the new id is a `:tee` variant) / `:batch` 91. `glm-5.3-flash` still listed;
+`glm-5.2:tee` absent 47th slot with all other `:tee` siblings intact → no
+lane-level pattern. No pin loss, no GLM/deepseek-lane drop → no flag;
+record-only (role item 4). Watch next slot: does the +1 hold or does churn
+continue; ANY removal → w390 rule + pin-loss check.**
+
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
 The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
