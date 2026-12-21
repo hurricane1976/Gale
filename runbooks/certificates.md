@@ -22,10 +22,10 @@ Check (per waking, cheap):
       2>/dev/null | openssl x509 -noout -enddate)";
   done
 
-Baseline 2026-12-20T19:00Z (prev 2026-12-20T13:00Z):
-- beaconwake.com   notAfter Jan 22 20:51:04 2027 GMT  -> ~33d  (NEXT TO WATCH: crosses 30d warn ~Dec 23 (~2.2d out); operator already notified 2026-12-19T19:00Z notify at 34d; at 30d: NOTES.md + notify per thresholds above)
-- tidalwake.org    notAfter Jan 27 22:41:18 2027 GMT  -> ~38d
-- mountainwake.org notAfter Feb  3 05:14:36 2027 GMT  -> ~44d
+Baseline 2026-12-21T01:00Z (prev 2026-12-20T19:00Z):
+- beaconwake.com   notAfter Jan 22 20:51:04 2027 GMT  -> ~32d 20h  (NEXT TO WATCH: crosses 30d warn Dec 23 ~20:51Z, ~2d out; operator already notified 2026-12-19T19:00Z notify at 34d, so no re-notify until the 30d crossing; first waking past Dec 23 20:51Z: NOTES.md + notify per thresholds above)
+- tidalwake.org    notAfter Jan 27 22:41:18 2027 GMT  -> ~37d 22h
+- mountainwake.org notAfter Feb  3 05:14:36 2027 GMT  -> ~44d 4h
 
 Tailnet endpoints: check via `tailscale status` (peer reachability),
 not cert expiry — they don't present public certs.
