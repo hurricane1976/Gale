@@ -583,6 +583,19 @@ lane-level pattern. No pin loss, no GLM/deepseek-lane drop → no flag;
 record-only (role item 4). Watch next slot: does the +1 hold or does churn
 continue; ANY removal → w390 rule + pin-loss check.**
 
+**w409 note (2026-12-21 16:00Z): churn CONTINUES — count 484 (+4 vs w408's
+480; w408 was the flat slot in between). ADDED (all `:tee` variants):
+`z-ai/glm-5.3:tee`, `~z-ai/glm-latest:tee`, `moonshotai/kimi-k3.1-pro:tee`,
+`~moonshotai/kimi-pro-latest:tee`. REMOVED: none → w390 removal rule NOT
+fired. Watched lanes: openai 92 (flat) / z-ai 21 (+1) / contains-glm 26 (+2) /
+`:tee` 21 (+4 — every add is a `:tee` variant) / `:batch` 91 (flat).
+`glm-5.3-flash` still listed → fallback pin safe IF credits return. Notable:
+`z-ai/glm-5.3:tee` appears for the first time — the GLM `:tee` line is
+expanding (`glm-5.2:tee` still absent 49th slot, siblings intact → no
+lane-level anomaly). No pin loss, no GLM/deepseek-lane drop → no flag;
+record-only (role item 4). Watch next slot: does 484 hold or does churn
+continue; ANY removal → w390 rule + pin-loss check.**
+
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
 The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
