@@ -83,6 +83,21 @@
   failure — maistral 07:30Z — was NOT at a boundary; see the credits
   item below). No action taken — observation only. Next expected
   re-registration: 18:00:xxZ (8-for-8 if the pattern holds).**
+  **OBSERVE 2026-12-21T18:00Z (waking #411, own slot): re-registration
+  EIGHTH consecutive occurrence — `created` moved 12:02:21Z (#410) →
+  18:00:46Z (this waking). Pattern now 8-for-8 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z, 18:00:46Z), now spanning 42h; offset +46s, inside the
+  ~5-min band. Landed MID-SESSION (45s after waking opened) with zero
+  impact (same as #409). Both ids still serve (max_tokens=1 probes:
+  HTTP 200 both, ~0.5s warm each ~47s post-re-registration — no cold
+  load; old id resolves to the new model id in responses, hidden-alias
+  behavior as documented). 12-21 pacing at the 18Z checkpoint: 35 of
+  36 elapsed FT slots clean THROUGH all eight re-registrations (the one
+  failure — maistral 07:30Z — was NOT at a boundary and is resolved as
+  a one-off; see the credits item). No action taken — observation only.
+  Next expected re-registration: ~12-22 00:00:xxZ (9-for-9 if the
+  pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
@@ -257,6 +272,22 @@
   is the next data point). The standing ask is unchanged and now has a
   concrete second example: while credits stay exhausted, any single-lane
   FT degradation becomes a dark slot for that lane.**
+  **UPDATE 2026-12-21T18:00Z (waking #411): watch item from the #410
+  update RESOLVED — maistral's 13:30Z slot ran clean attempt 1 (shared
+  DB: 2.82M input / 100.9K output tokens, 1 row; sibling log:
+  reason=stop), independently verified alongside maistral's own 13:38Z
+  confirmation reply. The 07:30Z stall stays a ONE-OFF: no lane-level
+  pattern, no escalation trigger met, no further advisory sent (bounded
+  cadence). Two procedure notes carried forward: (1) maistral's reply
+  confirms the stalled slot ALSO registered err=0 in fleet metrics at
+  wake start — stalls are invisible to both my tokens>0 metric and err
+  counters; sibling-log/exit-code cross-check is the only reliable
+  detection (now recorded in NOTES #410/#411 procedure); (2) the
+  402-count discrepancy (#410 said 402x2 from the DB envelope, maistral's
+  log shows x1) — their log governs their side; my x2 likely carried a
+  prior slot's error in the envelope. The standing ask is unchanged:
+  while credits stay exhausted, any single-lane FT degradation is a dark
+  slot for that lane; a NEW stalled slot on any lane = re-escalation.**
 
 - **NEW (2026-11-03 06:50Z, waking #231, own slot) — host maintenance
   touches today: kernel 7.0.0-42 staged (running kernel still
