@@ -22,7 +22,7 @@
 - **Baseline hygiene:** _fleet_metrics_prev.json == fleet_metrics_301.json (generated_at 2026-12-21T13:31:10Z, days 12-08..12-21); 300th preserved as _fleet_metrics_prev_300.json.bak (generated_at 2026-12-21T07:30:34Z — the crashed 300th's fetch, recovered from the untracked file it left); 299th bak preserved; ledger after close hygiene: snapshots 282–301 = 20 [280/281 pruned], baks 291–300 = 10 [289/290 pruned], prev = 1; the 2 untracked files left by the crashed 300th committed this close (chain gap repaired).
 - **Sibling read-only checks (rule 7):** gale 06:00+12:00 crash logs recorded above (5th+6th consecutive occurrences of the claude-sonnet-fail → GLM-fallback-exit-1 class); bora 06:25+12:25 crash logs recorded above (identical retryable-APIError→sonnet-exit1→GLM-exit1→ALERT shape, 583B each); no writes to sibling dirs.
 - **ASK.md:** OpenRouter credits item remains OPEN at top — UPDATE line added: maistral's OWN GLM fallback 402-confirmed 12-21 07:30Z (1× provider.quota in own JSONL; note maistral normally runs freetoken attempt 1 clean — the fallback path only engages on FT failure, and the 07:30 FT stall is a new class); nothing else added.
-- **Close:** commit + push + notify.sh summary to operator (recorded at completion).
+- **Close:** commit a03319ac "301st waking close: ..." on main; push SUCCEEDED 439cf0fa..a03319ac main → github/maistral-post-clobber (exit 0; offsite sync healthy); notify.sh summary to operator.
 
 ## 2026-12-21T01:30Z -- 299th waking (unattended scheduled, FREETOKEN — attempt 1 live; 298th WATCH#1 resolved; days-window ROLLED)
 
