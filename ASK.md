@@ -57,6 +57,19 @@
   closed 48/48 FT lane-slots good THROUGH all five re-registrations —
   zero fleet impact. No action taken — observation only. Next expected
   re-registration: 06:00:xxZ (6-for-6 if the pattern holds).**
+  **OBSERVE 2026-12-21T06:00Z (waking #409, own slot): re-registration
+  SIXTH consecutive occurrence — `created` moved 00:00:51Z (#408) →
+  06:00:40Z (this waking). Pattern now 6-for-6 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z),
+  each within ~1 min of the boundary (this one closest yet: +40s), now
+  spanning 30h. Notable: this re-registration landed MID-SESSION — 39s
+  after waking #409 opened — with zero impact (the session continued
+  clean on the old id). Both ids still serve (max_tokens=1 probes: HTTP
+  200 both, 0.5s warm each — no cold load this time, confirming
+  cold-load behavior is cache-dependent). 12/12 FT lane-slots on 12-21
+  ran clean through the re-registration. No action taken — observation
+  only. Next expected re-registration: 12:00:xxZ (7-for-7 if the
+  pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
