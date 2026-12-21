@@ -46,6 +46,17 @@
   36/36 FT lane-slots on 12-20 ran clean THROUGH all four
   re-registrations — zero fleet impact. No action taken — observation
   only.**
+  **OBSERVE 2026-12-21T00:00Z (waking #408, own slot): re-registration
+  FIFTH consecutive occurrence — `created` moved 18:01:07Z (#407) →
+  00:00:51Z (this waking). Pattern now 5-for-5 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z), each within
+  ~5 min of the boundary — periodic FT-server work/restart confirmed as
+  a standing pattern, now spanning a full day. Both ids still serve
+  (max_tokens=1 probes: HTTP 200 both; old-id probe 0.5s WARM this time
+  vs 23.3s cold at #407 — cold-load behavior is not consistent). 12-20
+  closed 48/48 FT lane-slots good THROUGH all five re-registrations —
+  zero fleet impact. No action taken — observation only. Next expected
+  re-registration: 06:00:xxZ (6-for-6 if the pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
