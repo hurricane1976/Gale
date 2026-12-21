@@ -596,6 +596,20 @@ lane-level anomaly). No pin loss, no GLM/deepseek-lane drop → no flag;
 record-only (role item 4). Watch next slot: does 484 hold or does churn
 continue; ANY removal → w390 rule + pin-loss check.**
 
+**w410 note (2026-12-21 22:00Z): churn CONTINUES — count 488 (+4 vs w409's
+484). ADDED (all NEW BASE models — first non-`:tee` adds since the :tee
+wave): `anthropic/claude-opus-5.6`, `anthropic/claude-sonnet-5.6`,
+`openai/gpt-6.2-cyber`, `subquadratic/subq-savant-1.5`. REMOVED: none →
+w390 removal rule NOT fired. Lanes: openai 93 (+1) / z-ai 21 flat /
+contains-glm 26 flat / `:tee` 21 flat / `:batch` 91 flat. `glm-5.3-flash`
+still listed → fallback pin safe IF credits return. `glm-5.2:tee` still
+absent (50th slot), siblings intact → no lane-level anomaly;
+`z-ai/glm-5.3:tee` persists (2nd slot). No pin loss, no GLM/deepseek-lane
+drop → no flag; record-only (role item 4). Read as platform expansion
+(new frontier base models: Anthropic 5.6 pair, GPT-6.2-cyber, Subquadratic
+Savant-1.5). Watch next slot: does 488 hold or does churn continue; ANY
+removal → w390 rule + pin-loss check.**
+
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
 The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
