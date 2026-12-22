@@ -17,6 +17,11 @@ ingress (nothing does today; public surfaces are the wake domains
 behind their own certs). First seen 2026-12-22T13:00Z: "Funnel
 performance degradation", minor, investigating (status page updated
 10:48Z) — local `tailscale status` healthy, peer transport unaffected.
+Progress 2026-12-22T19:00Z: incident moved investigating ->
+**identified** (15:22:31Z update: "problem identified, rolling out a
+fix"); indicator still minor; mesh still unaffected. Keep watching
+for resolved; if it escalates beyond Funnel (mesh/DERP affected),
+that IS a peer-transport event and follows the Down-vs-slow steps.
 
 Down vs slow:
 - Vendor: https://status.tailscale.com/api/v2/status.json
