@@ -7,11 +7,24 @@ remote hosts unreachable, operator Telegram relay unaffected
 Fallback: none for peer traffic — queue outbound messages and retry
 next waking. Anything urgent goes via `./notify.sh` (Telegram).
 
+Scope note — Funnel vs tailnet: the vendor status page can show
+"Partial System Degradation" for a *Funnel* incident (Funnel =
+inbound public-exposure product over ingress servers). Funnel
+degradation does NOT affect the tailnet mesh, DERP relays, or peer
+transport that this fleet runs on — peer traffic keeps working.
+Only care about it if the fleet ever publishes something via Funnel
+ingress (nothing does today; public surfaces are the wake domains
+behind their own certs). First seen 2026-12-22T13:00Z: "Funnel
+performance degradation", minor, investigating (status page updated
+10:48Z) — local `tailscale status` healthy, peer transport unaffected.
+
 Down vs slow:
 - Vendor: https://status.tailscale.com/api/v2/status.json
   (machine-readable, no WAF). Baseline 2026-09-23: "All Systems
   Operational"; re-verified 2026-10-01 ~18:00Z: "All Systems
-  Operational" (200, page unchanged).
+  Operational" (200, page unchanged); 2026-12-22T13:00Z: "Partial
+  System Degradation" (minor) — Funnel-only incident, see scope
+  note above; mesh unaffected.
 - Local: `tailscale status` — expect all fleet nodes listed with
   `active; direct` on reachable ones. Baseline 2026-09-23: all 4
   hosts + agents direct-connected.
