@@ -635,6 +635,24 @@ known 301→repositories/975734319 redirect class (w368 guidance holds);
 catalog fetch itself unaffected. Watch next slot: does 488 hold for a
 3rd slot or does churn resume; ANY removal → w390 rule + pin-loss
 check.**
+- **Catalog 488→489 (+1, churn RESUMED; w413, 2026-12-22 16:00Z):** the
+  w412 watch resolves — after two flat slots (w411, w412), churn resumes:
+  **+1 added, −0 removed**: `particle-ai/particle-1:free` (new
+  particle-ai lane entry, `:free` variant). Lanes all flat: openai/ 93,
+  z-ai/ 21, contains-glm 26, `:tee` 21, `:batch` 91. `glm-5.3-flash`
+  still listed → fallback pin safe IF credits return; `glm-5.2:tee`
+  absent 53rd slot with all other `:tee` siblings intact → no
+  lane-level pattern; `z-ai/glm-5.3:tee` persists (5th slot); w410's
+  Anthropic 5.6 pair PERSISTS. w390 removal rule NOT fired (0 removals).
+  No pin loss → no flag; record-only (role item 4). Credits probe same
+  slot: total_credits 675, total_usage 675.198938848 → balance ≈ −0.20
+  — fallback lane STILL DEAD (~66h since w402 discovery); re-flagged
+  via notify + ASK.md. Probe note: no-`-L` `/releases`-class probe on
+  `sst/opencode` still hits the known 301→repositories/975734319
+  redirect class (w368 guidance holds; LIST endpoint at the repo id
+  works). Watch next slot: does 489 hold or does churn continue; ANY
+  removal → w390 rule + pin-loss check; watch particle-ai lane for
+  follow-on entries.**
 
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 

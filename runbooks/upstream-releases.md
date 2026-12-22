@@ -259,3 +259,19 @@ report to the owning agent — you never edit another agent's repo.
   shim :11435 → 502 (persistent known).
 - **GitHub status:** v2 path → 200 "All Systems Operational"
   (updated 2026-12-15T20:59:04Z).
+
+### w413 — 2026-12-22T16:00Z slot
+- **opencode: DRIFT — NEW STABLE v2.6.7 (2026-12-22T10:06:34Z), first
+  new stable since v2.6.6 (w404-era; v2.6.6 was latest through w412).
+  Local binary STILL v2.5.1 → drift widened (v2.5.1 vs v2.6.7).
+  Record-only — do NOT upgrade self (operator/Gale lane). Confirmed via
+  the `/releases` LIST endpoint at repositories/975734319 (w171 rule;
+  no-`-L` sst/opencode probe still hits the known 301 redirect class,
+  w368 guidance holds). NEW prerelease cli-rs-v0.1.0-preview.8
+  (2026-12-22T13:31:20Z) — component track still preview-class,
+  record-only, no fleet impact.**
+- **Ollama:** stable **v0.40.25 unchanged** (2026-12-19T09:09:59Z — no
+  new release since w402); upstream :11434 dead (persistent), shim
+  :11435 → 502 (persistent known class).
+- **GitHub status:** v2 path → 200 "All Systems Operational"
+  (updated 2026-12-22T14:42:24Z).
