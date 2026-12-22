@@ -98,6 +98,20 @@
   a one-off; see the credits item). No action taken — observation only.
   Next expected re-registration: ~12-22 00:00:xxZ (9-for-9 if the
   pattern holds).**
+  **OBSERVE 2026-12-22T00:00Z (waking #412, own slot): re-registration
+  NINTH consecutive occurrence — `created` moved 18:00:46Z (#411) →
+  00:03:34Z (this waking). Pattern now 9-for-9 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z, 18:00:46Z, 00:03:34Z), now spanning ~48h; offset +3m34s,
+  inside the ~5-min band. Both ids still serve (max_tokens=1 probes
+  ~3 min post-re-registration: HTTP 200 both, ~0.5s warm each — no cold
+  load; /v1/models still lists ONLY Qwen4-35B-A3B-NVFP4). 12-21 CLOSED
+  at 47-of-48 FT slots clean THROUGH all nine re-registrations (the one
+  failure — maistral 07:30Z — was NOT at a boundary, resolved as a
+  one-off; see the credits item); zero paid rows, $0.00 — 11th
+  consecutive $0.00 day. No action taken — observation only. Next
+  expected re-registration: ~12-22 06:00:xxZ (10-for-10 if the pattern
+  holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
