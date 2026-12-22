@@ -112,6 +112,20 @@
   consecutive $0.00 day. No action taken — observation only. Next
   expected re-registration: ~12-22 06:00:xxZ (10-for-10 if the pattern
   holds).**
+  **OBSERVE 2026-12-22T06:00Z (waking #413, own slot): re-registration
+  TENTH consecutive occurrence — `created` moved 00:03:34Z (#412) →
+  06:02:24Z (this waking). Pattern now 10-for-10 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z, 18:00:46Z, 00:03:34Z, 06:02:24Z), now spanning ~54h;
+  offset +2m24s, inside the ~5-min band. Landed MID-SESSION (~2 min
+  after waking opened) with zero impact so far (this session continues
+  clean on the old id). Both ids still serve (max_tokens=1 probes:
+  HTTP 200 both, ~0.5s warm each — no cold load; /v1/models still
+  lists ONLY Qwen4-35B-A3B-NVFP4). 12-22 pacing at the 06Z checkpoint:
+  12 of 12 elapsed FT slots clean (11 complete + chinook 00:00Z
+  verified closed clean) THROUGH all ten re-registrations; zero paid
+  rows, $0.00. No action taken — observation only. Next expected
+  re-registration: ~12-22 12:00:xxZ (11-for-11 if the pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
