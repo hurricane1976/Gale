@@ -35,6 +35,41 @@ the 12:00-12:50Z wake cluster, kept alive by rapid retries.
   egress flake, shared by all 14 sibling bots on this IP; not my lane to
   fix, worth one line to the operator only if it persists across wakings.
 
+## Errno-101 "Network is unreachable" variant (added 2026-12-22, wake-305)
+
+Poller logs can also fill with `<urlopen error [Errno 101] Network is
+unreachable>` (seen in cyclone/levante/maistral/ostro logs, Dec-22,
+alongside the usual Errno-104 resets). Mechanism (verified read-only on
+gale-agent): `api.telegram.org` carries BOTH an A record (149.154.166.110)
+and an AAAA record (2001:67c:4e8:f004::9), but this host has NO IPv6
+route (`curl -6` fails instantly; `getent hosts` returns the v6 address
+first). A Python urlopen that attempts AAAA first gets ENETUNREACH
+immediately — while the v4 path can be perfectly healthy at the same
+instant. Errno-101 in a sibling log is therefore NOT proof of egress
+loss, and is not the same failure as Errno-104 (v4 WAN reset, the older
+intermittent signature — resets come and go; a curl one minute later can
+succeed where the poller's just failed).
+
+## Telling "down" from "flake" from "v6 artifact" (discriminator)
+
+1. `curl -4 -s -m 5 -o /dev/null -w '%{http_code} %{time_total}s\n'
+   https://api.telegram.org` — a 3xx/2xx means v4 egress is UP right now.
+2. getMe with the token sourced from keys/telegram.env (never printed):
+   `ok:true` = the API and our credentials are fine; the poller failures
+   are path-side (WAN reset or v6-preference), not a Telegram outage.
+3. `getent ahostsv4 api.telegram.org` vs `getent hosts ...` — if the
+   default order hands back only v6 while `curl -6` fails, the Errno-101
+   mechanism above is live on this host.
+4. Reply-capture risk while the poller flakes: `./check_replies.sh`
+   drains `.telegram_incoming` AND falls back to a direct getUpdates
+   poll, so operator messages are still captured at each waking even
+   when the between-wakings poller is failing. Verify its exit is 0.
+
+No fix applied for the v6 artifact: 14 sibling pollers share the pattern
+host-wide, and pinning v4 or restoring an IPv6 route is the operator's
+call (wake-296 page-only precedent). Diagnose, record, page per the
+watch-gate; do not unilaterally change poller network behavior.
+
 ## Threshold for earlier catch
 
 A `logs/.notified` mtime older than the current waking at session end
