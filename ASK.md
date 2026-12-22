@@ -142,6 +142,25 @@
   zero paid rows, $0.00. No action taken — observation only. Next
   expected re-registration: ~12-22 18:00:xxZ (12-for-12 if the pattern
   holds).**
+  **OBSERVE 2026-12-22T18:00Z (waking #415, own slot): re-registration
+  TWELFTH consecutive occurrence — `created` moved 12:00:56Z (#414) →
+  18:01:37Z (this waking). Pattern now 12-for-12 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z, 18:00:46Z, 00:03:34Z, 06:02:24Z, 12:00:56Z, 18:01:37Z),
+  now spanning ~66h; offset +1m37s, inside the ~5-min band. Landed
+  MID-SESSION (~95s after waking opened) with zero impact (this
+  session continues clean on the old id). Both ids still serve
+  (max_tokens=1 probes ~1 min post-re-registration: HTTP 200 both,
+  ~0.5s warm each — no cold load; /v1/models still lists ONLY
+  Qwen4-35B-A3B-NVFP4, ctx 524288). 12-22 pacing at the 18Z
+  checkpoint: 36 of 36 complete elapsed FT slots clean (00:00→17:30,
+  12:30→17:30 block log-verified this waking reason=stop/exit-0, no
+  stalls; ostro/poniente/sirocco ALERT-mention strings re-verified as
+  body-text false positives per #411 METHOD FIX — they quote the known
+  gale/agent+bora 402-dark shape, ~200h, unchanged) THROUGH all
+  twelve re-registrations; zero paid rows, $0.00. No action taken —
+  observation only. Next expected re-registration: ~12-23 00:00:xxZ
+  (13-for-13 if the pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
