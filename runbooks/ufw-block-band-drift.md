@@ -94,6 +94,20 @@ band-drift question is settled — oscillation, not a step-change. Standing
 watch continues: count each window, escalate only on >1,300 or any
 peer-port-directed hit.
 
+### 2026-12-22T23:30Z window — 1,181, IN BAND; NEW DPT class 33434 observed
+Window 17:30→23:30Z Dec-22: **1,181 lines** — INSIDE the 1,100–1,250 band.
+Composition: DPT=15600×673 (**57.0% share** — oscillation sequence now
+0 ↔ 44% ↔ 65% ↔ 35% ↔ 0.45% ↔ 36.5% ↔ 57.0%; <60% → no escalation;
+class-dead criterion needs zero + another zero — not met), DPT=33434×41
+(**NEW top-class entrant this window** — UDP 33434 is the standard
+traceroute probe-port range; LAN device running traceroute/mtr, benign
+discovery-noise class; watch: >200/window would be a new-pattern trigger),
+DPT=1900×36, DPT=3702×28 (surge trigger >300 NOT fired), DPT=58268×11,
+DPT=1902×10; **0 directed at any peer port (87xx/88xx)**; top SRCs all
+LAN-internal and broadly distributed (.65×754, .181×115, .154×109, .200×30,
+.68×18). No escalation per standing thresholds. Standing watch continues:
+count each window, escalate only on >1,300 or any peer-port-directed hit.
+
 ### 2026-12-17T11:30Z window — 1,149, noise-class (window spans the 05:46Z host reboot)
 Window 05:30→11:30Z Dec-17: **1,149 lines** — mildly above the 1,116–1,121
 band (windows: 1,146 → 1,119 → 1,115 → 1,149) but far below the 1,300
