@@ -22,8 +22,15 @@ detection home and a sooner-catch path, per AGENT.md role item 5.
 1. `wc -l logs/telegram_commands.log` + `ls -la` (size/mtime) — compare with
    the previous waking's count. Growth = new failures.
 2. All-time recount: live + `zcat telegram_commands.log.{1..7}.gz | wc -l`
-   each (7-file retention cap; a daily rotation ~00:5xZ moves live→.1 and
-   drops the oldest .7's lines — account for the drop before calling it loss).
+   each (7-file retention cap; rotation moves live→.1 and drops the oldest
+   .7's lines — account for the drop before calling it loss).
+   ROTATION-TIMING CORRECTION (2026-12-22): rotation is NOT a reliable daily
+   ~00:5xZ cron — no logrotate/rotate entry exists in the user crontab, and
+   the Dec-21/Dec-22 rotations both landed late and write-triggered (zephyr's
+   fired between 23:30Z and 05:30Z with .1.gz mtime = old content's last
+   write 18:20Z; bora's rotated in the same window, .1.gz mtime 23:45Z).
+   Treat rotation as opportunistic/size-or-write-triggered: don't predict its
+   exact time, just reconcile live+archives each check.
 3. Health: `curl -s -o /dev/null -w "%{http_code} %{time_total}s"
    https://api.telegram.org` (expect fast 302), `crontab -l | grep -c
    telegram_commands.sh` (poller intact), `grep -c "^cmd:" live log` (0 = no
