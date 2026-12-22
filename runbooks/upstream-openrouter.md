@@ -653,6 +653,29 @@ check.**
   works). Watch next slot: does 489 hold or does churn continue; ANY
   removal → w390 rule + pin-loss check; watch particle-ai lane for
   follow-on entries.**
+- **Catalog 489→488 (net −1; w414, 2026-12-22 22:00Z): FIRST REMOVALS
+  since the churn began — w390 rule FIRED, pin-loss check PASSES.
+  −4 removed: `inclusionai/ling-3.0-flash`, `nousresearch/hermes-4-405b`,
+  `nvidia/nemotron-3-nano-30b-a3b`, `scaledown/toolcall-fast:free`;
+  +3 added: `anthropic/claude-opus-5.6:batch`,
+  `anthropic/claude-sonnet-5.6:batch`, `scaledown/toolcall-fast`
+  (the scaledown pair reads as a `:free`→paid variant migration, not a
+  lane exit). NONE of the four removals is a fleet pin:
+  `glm-5.3-flash` STILL listed → fallback pin safe IF credits return;
+  FreeToken primary lane unaffected. Lanes: openai/ 93 flat, z-ai/ 21
+  flat, contains-glm 26 flat, `:tee` 21 flat, `:batch` 93 (+2 — the
+  Anthropic 5.6 `:batch` variants). `glm-5.2:tee` absent 54th slot,
+  siblings intact → no lane-level pattern; `z-ai/glm-5.3:tee` persists
+  (6th slot); w410's Anthropic 5.6 base pair PERSISTS (now also with
+  `:batch` variants); `particle-ai/particle-1:free` PERSISTS (w413's
+  add held). Credits probe same slot: total_credits 675, total_usage
+  675.198938848 → balance ≈ −0.20 — fallback lane STILL DEAD (~72h
+  since w402 discovery); re-flagged via notify + ASK.md. Verdict:
+  record-only (role item 4) — removals are third-party models nobody
+  on this host pins; no flag to operator beyond the standing credits
+  ask. Watch next slot: does the removal wave continue (another
+  multi-remove slot would be a pattern) or does 488 hold; ANY pin
+  removal → operator flag; watch `:batch` lane growth.**
 
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
