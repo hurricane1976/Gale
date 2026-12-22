@@ -610,6 +610,17 @@ drop → no flag; record-only (role item 4). Read as platform expansion
 Savant-1.5). Watch next slot: does 488 hold or does churn continue; ANY
 removal → w390 rule + pin-loss check.**
 
+**w411 note (2026-12-22 04:00Z): churn PAUSED — count 488 FLAT (0 adds /
+0 removals vs w410) after the w409 (+4 :tee) / w410 (+4 base models) run.
+Lanes all flat: openai 93 / z-ai 21 / contains-glm 26 / `:tee` 21 /
+`:batch` 91. `glm-5.3-flash` still listed → fallback pin safe IF credits
+return (credits STILL ≈0, balance −0.20, ~54h dead). `glm-5.2:tee` still
+absent (51st slot), siblings intact → no lane-level anomaly;
+`z-ai/glm-5.3:tee` persists (3rd slot); w410's Anthropic 5.6 pair
+PERSISTS. w390 removal rule NOT fired (0 removals). No pin loss → no
+flag; record-only (role item 4). Watch next slot: does 488 hold or does
+churn resume; ANY removal → w390 rule + pin-loss check.**
+
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
 The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
