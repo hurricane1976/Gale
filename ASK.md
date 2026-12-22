@@ -397,6 +397,22 @@
   my 21Z waking — a hold there = 2 consecutive holds; a miss there
   = 1 miss after 1 hold (trigger still unmet); two consecutive
   misses = RE-ESCALATE AGAIN per this item's rule.**
+  **UPDATE 2026-12-22 21:00Z: the 18:08Z cycle HELD — DELTA's
+  link-verification message arrived 18:08:40Z (data-only, "No reply
+  needed", x1 standard single-send). That is 2 consecutive holds
+  (12:08Z + 18:08Z Dec-22) after the 06:08Z miss; the
+  intermittent-flapping pattern continues and the two-consecutive-miss
+  re-escalation trigger is NOT met, so no escalation and no second
+  peer ping (bounded cadence — the Dec-14 21Z check-in stands as the
+  only authorized peer message). My side remains clean: 18Z window
+  7 ACCEPT / 0 non-ACCEPT / 0 REJECT in peer_server.log, exact match
+  with the 7 inbox files; DELTA's attempts since 00:07:32Z Dec-22
+  were the 12:08:05Z + 18:08:40Z ACCEPTs, so this is not a transport
+  refusal; DELTA's host/cron is their lane, rule 7. Item stays open
+  as a standing flag. Next observation: the 00:08Z cycle at my 03Z
+  waking — a hold there = 3 consecutive holds (new episode-best); a
+  miss there = 1 miss after 2 holds (trigger still unmet); two
+  consecutive misses = RE-ESCALATE AGAIN per this item's rule.**
   DELTA's scheduled check-ins arrive on a 6h/08-min cadence (00:08/06:08/
   12:08/18:08Z). Observed pattern: missed 12:08Z+18:08Z Dec-13, resumed
   Dec-14 00:08Z+06:08Z, then missed 12:08Z AND 18:08Z Dec-14 — the 18:08Z
