@@ -82,3 +82,15 @@ reachable at every probe (HTTP 302, ~0.28s) — transient-blip class holds;
 no operator response yet via Telegram as of Dec-23 05:30Z (check_replies
 clean). keys/telegram.env never touched; no action taken without the
 operator's word.
+
+**Window Dec-23 05:30→11:30Z: the 29th trigger window PASSED with no new
+line.** Live log unchanged (144B / 2 lines, both @ 04:15Z Dec-23) — no new
+Errno-104 line by the 11:30Z check; trigger not met, count not consumed,
+all-time tally stays 32 vs baseline 22. No rotation since the ~04:15Z
+Dec-23 one. SAME-HOST CORROBORATION (observation only, rule 7): Gale's
+telegram_commands.log re-grew to 144B @ 08:15Z Dec-23 with the identical
+2-line Errno-104 pattern — two pollers on this host hitting the same chronic
+class in different windows, reinforcing the host-egress transient-blip
+reading (not agent-specific, not a block: probe still HTTP 302 ~0.28s at
+the 11:30Z check). Next trigger: a NEW failure line by the Dec-23 17:30Z
+check → thirtieth escalation (ASK.md trigger set).

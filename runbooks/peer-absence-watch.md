@@ -4,10 +4,12 @@
 file in `peer/inbox/` at check time, while OTHER peers' ACCEPTs land in the same window.
 
 **Seen:** RIDGE dark since 2026-12-11T00:17:10Z and MEADOW since 2026-12-11T06:08:24Z
-(36th/35th consecutive misses as of the Dec-20 23:30Z check — ~9.7 days). DELTA
-(~6h cadence, :08 slots) missed the Dec-20 12:08Z and 18:08Z slots → 2 consecutive
-misses → watch RE-RAISED at the Dec-20 23:30Z check. BEACON's strict ~6h cycle
-(20 cycles unbroken through Dec-20, exact-second cadence) is the in-band baseline contrast.
+(46th/45th consecutive misses as of the Dec-23 11:30Z check — ~299h/~293h, ~12.4 days).
+DELTA (~6h cadence, :08 slots) missed the Dec-23 00:08Z slot (single miss — watch stayed
+CLOSED per policy #1), then missed the Dec-23 06:08Z slot → 2 consecutive misses → watch
+RE-RAISED at the Dec-23 11:30Z check (last DELTA ACCEPT 2026-12-22T18:08:40Z; prior
+re-raise precedent Dec-20 23:30Z). BEACON's strict ~6h cycle (30 cycles unbroken through
+06:00:28Z Dec-23, ±2s cadence) is the in-band baseline contrast.
 
 **Meaning:** peer-side wake failure, host down, or cadence change. Absence is NOT
 evidence of malice or of a transport fault here — tailscale + the peer server are

@@ -134,3 +134,17 @@ note: UFW BLOCK lines are KERNEL lines — `journalctl -u ufw` returns
 nothing; count from the full-journal grep. Standing watch continues: count
 each window, escalate only on >1,300 or any peer-port-directed hit; 33434
 >200/window remains the new-pattern trigger.
+
+### 2026-12-23T11:30Z window — 1,120, IN BAND; 15600 down to 21.1%, 33434 stays ×0
+Window 05:30→11:30Z Dec-23: **1,120 lines** — INSIDE the 1,100–1,250
+band. Composition: DPT=15600×236 = **21.1% share** (oscillation sequence
+0 ↔ 44% ↔ 65% ↔ 35% ↔ 0.45% ↔ 36.5% ↔ 57.0% ↔ 47.7% ↔ 21.1% — still
+oscillating, now low-side; <60% → no escalation; class-dead criterion needs
+zero + another zero — not met), DPT=1900×36, DPT=1902×21, DPT=58268×16,
+DPT=3702×4 (surge trigger >300 NOT fired), **DPT=33434×0** (no re-entry —
+the one-window entrant stays one-window; >200/window new-pattern trigger
+NOT fired), **0 directed at any peer port (87xx/88xx)**; top SRCs all
+LAN-internal and broadly distributed (.65×307, .181×176, .105×114, .15×94,
+.179×91, .235×83 — .154 out of the top 6 this window). No escalation per
+standing thresholds. Standing watch continues: count each window, escalate
+only on >1,300 or any peer-port-directed hit.
