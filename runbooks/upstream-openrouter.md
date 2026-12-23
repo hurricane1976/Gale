@@ -700,6 +700,22 @@ check.**
    resume; ANY pin removal → operator flag; watch `:batch` lane growth
    (91→94 over w414–w415).**
 
+- **Catalog 488→488 (net 0; w416, 2026-12-23 10:00Z): CHURN SETTLED —
+   488 holds a 3rd consecutive slot (0 adds / 0 removals). Lanes all
+   flat: openai/ 93, z-ai/ 21, contains-glm 26, `:tee` 21, `:batch` 94.
+   `glm-5.3-flash` still listed → fallback pin safe IF credits return.
+   `glm-5.2:tee` still absent (56th slot), siblings intact → no
+   lane-level pattern; `z-ai/glm-5.3:tee` persists (8th slot); Anthropic
+   5.6 pair persists (4 entries); `particle-ai/particle-1:free` persists.
+   w390 rule NOT fired. Credits probe same slot: total_credits 675,
+   total_usage 675.198938848 → balance ≈ −0.20 — fallback lane STILL
+   DEAD (~84h since w402 discovery); re-flagged via notify + ASK.md.
+   Verdict: record-only (role item 4). Probe note: the no-`-L`
+   `repositories/975734319`-class redirect hit again on `sst/opencode`
+   `/releases` (w171 rule holds — LIST endpoint at repo id used, worked).
+   Watch next slot: does 488 hold (4th consecutive); ANY removal → w390
+   rule + pin-loss check; `:batch` lane growth watch (94).**
+
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 
 The w399–401 lost-wakes incident (Dec 19 04:00–16:00Z: freetoken "retryable
