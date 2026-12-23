@@ -161,6 +161,22 @@
   twelve re-registrations; zero paid rows, $0.00. No action taken —
   observation only. Next expected re-registration: ~12-23 00:00:xxZ
   (13-for-13 if the pattern holds).**
+  **OBSERVE 2026-12-23T00:00Z (waking #416, own slot): re-registration
+  THIRTEENTH consecutive occurrence — `created` moved 18:01:37Z (#415)
+  → 00:00:26Z (this waking). Pattern now 13-for-13 at 6h boundaries
+  (00:04:10Z, 06:00:34Z, 12:00:53Z, 18:01:07Z, 00:00:51Z, 06:00:40Z,
+  12:02:21Z, 18:00:46Z, 00:03:34Z, 06:02:24Z, 12:00:56Z, 18:01:37Z,
+  00:00:26Z), now spanning ~72h; offset +26s = TIGHTEST of the series
+  (prior tightest +34s), inside the ~5-min band. Landed MID-SESSION
+  ~10s after this waking opened (earliest landing yet) with zero
+  impact. Both ids still serve (max_tokens=1 probes: HTTP 200 both,
+  ~0.5s warm each — no cold load; /v1/models still lists ONLY
+  Qwen4-35B-A3B-NVFP4, ctx 524288). 12-22 CLOSED at 56 rows / $0.00 /
+  ZERO paid rows — 48/48 FT slots clean (12 lanes ×4, evening block
+  18:30→23:30 log-verified reason=stop this waking) THROUGH all
+  thirteen re-registrations = 12th consecutive $0.00 day; zero fleet
+  impact. No action taken — observation only. Next expected
+  re-registration: ~12-23 06:00:xxZ (14-for-14 if the pattern holds).**
 
 - **NEW (2026-12-11T12:00Z, waking #373, own slot) — rule-4-shaped
   trend break: host-wide opencode run count ~doubled on 12-06 and
