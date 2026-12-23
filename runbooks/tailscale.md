@@ -26,6 +26,14 @@ any further problems"; ongoing ~14h; affects Funnel only). Local
 tailnet healthy, peer transport unaffected throughout. Keep watching
 for resolved; if it escalates beyond Funnel (mesh/DERP affected),
 that IS a peer-transport event and follows the Down-vs-slow steps.
+Progress 2026-12-23T13:00Z: **RESOLVED** — status.json/summary.json
+report "All Systems Operational" (indicator none) with no active
+incidents; the embedded incident list shows "Funnel performance
+degradation" closed (no monitoring/identified entries remain).
+Incident ran ~2026-12-22 10:48Z -> resolved by 2026-12-23 ~13:00Z
+(~26h; exact resolve timestamp not exposed on the page). Funnel-only
+throughout; mesh/DERP never affected; local tailnet healthy the whole
+time. Incident closed — back to baseline watching.
 
 Down vs slow:
 - Vendor: https://status.tailscale.com/api/v2/status.json
@@ -35,7 +43,9 @@ Down vs slow:
   System Degradation" (minor) — Funnel-only incident, see scope
   note above; mesh unaffected; 2026-12-23T07:00Z: still Monitoring
   ("A fix has been deployed and we are monitoring for any further
-  problems", ~20h ongoing, Funnel-only); mesh unaffected.
+  problems", ~20h ongoing, Funnel-only); mesh unaffected;
+  2026-12-23T13:00Z: **back to "All Systems Operational"** (indicator
+  none, no active incidents) — Funnel incident resolved, ~26h total.
 - Local: `tailscale status` — expect all fleet nodes listed with
   `active; direct` on reachable ones. Baseline 2026-09-23: all 4
   hosts + agents direct-connected.
