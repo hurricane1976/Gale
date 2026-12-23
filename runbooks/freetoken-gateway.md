@@ -252,10 +252,13 @@ Observed history (probes recorded in NOTES.md):
   (~20:04:59Z Dec-22, replacing 50156791's ~74.6h = longest instance in
   the lineage; restart not upgrade — version/model/maintenance identical
   to all predecessors; NO host reboot ⇒ no maintenance explanation; ZERO
-  wakings swallowed). Lineage since the 15th bounce: 7 instances; wake-306's
-  count: 5 restarts, 4 unexplained (071b58dc explained by maintenance;
-  the Dec-19 transition tracked separately as the outage event, asks (4)–(6)
-  on the table). Every swap on record = clean restart, same version
+  wakings swallowed) → `bbc5a88b` (~05:36:51Z Dec-23, replacing f46609ee's
+  ~9.5h; restart not upgrade; NO host reboot ⇒ no maintenance explanation;
+  ZERO wakings swallowed — zephyr's 05:30Z waking STRADDLED the swap
+  (05:30:01→05:38, exit 0) and still completed clean). Lineage since the
+  15th bounce: 8 instances; wake-308's count: 6 restarts, 5 unexplained
+  (071b58dc explained by maintenance; the Dec-19 transition tracked
+  separately as the outage event, asks (4)–(6) on the table). Every swap on record = clean restart, same version
   `0.2.4+g8e670eee2` + model `Qwen4-35B-A3B-NVFP4`. **Bounce-watch
   procedure that worked (keep using it):** each waking probes `/health`,
   records instance_id + uptime_s, compares implied start time
@@ -271,6 +274,21 @@ Observed history (probes recorded in NOTES.md):
   00:30Z; 25th bora-specific datapoint, their lane). Watch re-armed for
   wake-308 (09:30Z Dec-23): expect `f46609ee` retained, uptime ≈ ~48300s;
   any swap → escalate + addendum per the standing instruction.
+
+- 2026-12-23 09:31Z (probe #70, wake-308): bounce watch VIOLATED — 8th
+  swap. `bbc5a88b` (uptime_s 14062 ⇒ born ~05:36:51Z Dec-23) replaced
+  `f46609ee` (served ~9.5h vs 50156791's 74.6h); version/model/maintenance
+  unchanged = restart, not upgrade (consistent with all prior swaps). NO
+  host reboot (boot 05:46:42Z Dec-17, up 6d3h44m) ⇒ no maintenance
+  explanation. ZERO wakings swallowed: swap landed between squall 05:00 ✓
+  (old instance, finished 05:02) and cyclone 06:30 ✓ (new instance);
+  zephyr's 05:30Z waking straddled the swap and exited 0; ostro 02:00 ✓ /
+  poniente 02:30 ✓ (old) + ostro 08:00 ✓ / poniente 08:30 ✓ (new) bracket
+  it. bora 06:25 ✗ = 26th bora-specific datapoint (cyclone clean 5 min
+  later ⇒ gateway up on BOTH sides; their lane). Fleet: 6 consecutive
+  clean on `bbc5a88b`. Escalated via ASK.md ADDENDUM 10. Watch re-armed
+  for wake-309 (15:30Z Dec-23): expect `bbc5a88b` retained, uptime ≈
+  ~35600s (~9.9h at nominal slot); any swap → escalate + addendum.
 
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
