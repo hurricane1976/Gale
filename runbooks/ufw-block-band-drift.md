@@ -118,3 +118,19 @@ clean 05:46:31Z host reboot (manual `apt-get upgrade` 05:44:54Z + reboot;
 the reboot-required flag pending since Dec-10 was consumed), so pre/post-
 reboot kernel logging mixes in one count. Standing watch continues: count
 each window, escalate only on >1,300 or any peer-port-directed hit.
+
+### 2026-12-23T05:30Z window — 1,120, IN BAND; DPT=33434 faded to ×0
+Window 23:30→05:30Z Dec-22/23: **1,120 lines** — INSIDE the 1,100–1,250
+band. Composition: DPT=15600×535 = **47.7% share** (oscillation sequence
+0 ↔ 44% ↔ 65% ↔ 35% ↔ 0.45% ↔ 36.5% ↔ 57.0% ↔ 47.7% — still oscillating,
+<60% → no escalation; class-dead criterion needs zero + another zero — not
+met), DPT=1900×36, DPT=1902×12, DPT=58268×9, DPT=3702×4 (surge trigger
+>300 NOT fired), **DPT=33434×0** (faded from ×41 last window — the
+>200/window new-pattern trigger NOT fired; a one-window entrant so far),
+**0 directed at any peer port (87xx/88xx)**; top SRCs all LAN-internal and
+broadly distributed (.154×424 — NEW top talker, .65×247, .181×124,
+.200×57, .105×46, .68×43). No escalation per standing thresholds. Method
+note: UFW BLOCK lines are KERNEL lines — `journalctl -u ufw` returns
+nothing; count from the full-journal grep. Standing watch continues: count
+each window, escalate only on >1,300 or any peer-port-directed hit; 33434
+>200/window remains the new-pattern trigger.

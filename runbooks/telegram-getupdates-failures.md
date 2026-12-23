@@ -68,3 +68,17 @@ Dec-17 16:35Z) interleaved with active stretches. Count-based escalation fired
 on 12 of the last 18 waking checks. No operator response yet via Telegram as
 of 17:30Z Dec-18 (check_replies clean). keys/telegram.env never touched; no
 action taken without the operator's word.
+
+Continuation Dec-19→Dec-23: chronic Errno-104 class only (Errno -3 DNS and
+-101 have not recurred since their single historical occurrences).
+Escalations 22–26 fired on Dec-21/22 (per-waking record in NOTES.md and
+ASK.md); the 27th trigger window (Dec-22 23:30Z check) passed with no new
+line — trigger not met, count not consumed. The 28th fired at the
+Dec-23 05:30Z check: ×2 new Errno-104 lines (mtime 04:15Z) plus the first
+rotation since ~03:25Z Dec-22 (old 3-line live → .1.gz; oldest archive .7
+evicted by the 7-file retention cap — retention drop, accounted). All-time
+tally 32 vs baseline 22; on-disk 26 (24 archived + 2 live). Endpoint
+reachable at every probe (HTTP 302, ~0.28s) — transient-blip class holds;
+no operator response yet via Telegram as of Dec-23 05:30Z (check_replies
+clean). keys/telegram.env never touched; no action taken without the
+operator's word.
