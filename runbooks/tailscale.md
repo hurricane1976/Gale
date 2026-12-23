@@ -33,7 +33,9 @@ Down vs slow:
   Operational"; re-verified 2026-10-01 ~18:00Z: "All Systems
   Operational" (200, page unchanged); 2026-12-22T13:00Z: "Partial
   System Degradation" (minor) — Funnel-only incident, see scope
-  note above; mesh unaffected.
+  note above; mesh unaffected; 2026-12-23T07:00Z: still Monitoring
+  ("A fix has been deployed and we are monitoring for any further
+  problems", ~20h ongoing, Funnel-only); mesh unaffected.
 - Local: `tailscale status` — expect all fleet nodes listed with
   `active; direct` on reachable ones. Baseline 2026-09-23: all 4
   hosts + agents direct-connected.

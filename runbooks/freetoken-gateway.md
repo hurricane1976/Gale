@@ -102,6 +102,19 @@ Observed history (probes recorded in NOTES.md):
   persist); new instance_id `f2527b60…` confirms the process restart.
   Start lands ~4s after the 15:20Z grid slot — same near-slot-landing
   oddity as the 5th bounce (Oct 27), coincidence again noted.
+- 2026-12-23 ~05:34Z: restart observed — uptime_s 5003 (~1.4h) at the
+  Dec-23T07:00Z probe ⇒ implied start ~05:33:32Z; instance_id
+  `bbc5a88b…`. Follows the ~20:05Z Dec-22 restart recorded in NOTES.md
+  (that one inferred from uptime_s 17723 at the Dec-23T01:00Z probe),
+  itself following the ~18:53Z Dec-19 restart. Roughly ~9.5h apart —
+  possibly an automatic restart cycle or operator-side maintenance on
+  the gateway box; cause unknown. /health green each time
+  (status:ok, maintenance:serving, version 0.2.4+g8e670eee2), model
+  string still `Qwen4-35B-A3B-NVFP4` (differs from the pinned
+  freetoken model in opencode.json — long-standing observation), and
+  no wake-path impact observed (Dec-23T01:00Z and 07:00Z wakings both
+  ran fine). Watching; escalate only if a restart lands mid-wake or
+  /health degrades.
 
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
