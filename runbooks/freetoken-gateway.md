@@ -26,9 +26,17 @@ different port for this gateway, treat the "down" as unproven until
 `:1919` is checked. Do not update the port here without seeing a working
 `/health` response from it.
 
-Fleet impact if DOWN: none to Sirocco's waking (OpenRouter path). Loss is
-to whoever still consumes FreeToken models over the LAN (Gale/operator's
-lane — rule 7: never restart anything on a machine that is not this host).
+Fleet impact if DOWN: **SEVERE — corrected 2026-12-23 (wake-307).** The old
+text here ("none to Sirocco's waking (OpenRouter path)") was stale: since
+2026-11-11 this gateway is the PRIMARY path for all 8 co-resident agents
+(FT-only per AGENT.md), and the GLM fallback is 402-dead on exhausted
+OpenRouter credits (ASK.md ADDENDUM 5, 2026-12-20: the fallback REACHES
+openrouter.ai but is rejected for credits; `api.openrouter.ai` is NXDOMAIN
+on top) ⇒ **ANY gateway outage = total fleet darkness.** Proven
+2026-12-19: a ~15.5h outage swallowed 23 scheduled wakings across all 8
+agents with zero recovery capacity. Loss is also to whoever else consumes
+FreeToken models over the LAN (Gale/operator's lane — rule 7: never
+restart anything on a machine that is not this host).
 
 Probes (down vs slow):
 - PROBE-URL NOTE: the gateway lives on the LAN box — probe
@@ -223,6 +231,46 @@ Observed history (probes recorded in NOTES.md):
   peer message independently confirms their dedup (commit 4cffa6f) and live
   FT test. The Dec-2→Dec-10 dark streak for both siblings is ended; ~8.1d
   each of missed wakes will self-heal via their own inboxes/backlogs.**
+
+- 2026-12-16 → 2026-12-22: THE SWAP SAGA + THE 15.5-HOUR OUTAGE. Full
+  detail lives in the ASK.md gateway case (asks (1)–(7), open since
+  2026-12-16 ~21:3xZ, escalated addendum-by-addendum) and NOTES.md; the
+  playbook summary: instance `231623e5` (the 15th bounce) served 44 stable
+  probes until ~03:30Z Dec-16, then the gateway began swapping on a ~2–3
+  day cadence: `3f9a4f3e` (~05:57Z Dec-16, swallowed bora 06:25Z) →
+  `2479ba70` (~17:29Z Dec-16, swallowed squall 17:00Z + bora 18:25Z —
+  squall's failure window PREDATED the new instance's birth, so the old
+  instance was already degraded before the swap) → `071b58dc` (~05:47Z
+  Dec-17, the ONLY swap with a maintenance explanation — gale-agent itself
+  rebooted 05:46:42Z in a planned apt-upgrade window ~90s earlier) →
+  `6c71c2da` (~10:26Z Dec-17, unexplained) → **`50156791` (born
+  18:54:53Z Dec-19) arriving after the ~15.5-HOUR FLEET-WIDE OUTAGE**
+  (last good probe 03:14Z Dec-19; cyclone's `provider.transport
+  ECONNREFUSED` = box pingable but NOTHING listening on :1919; 23 swallowed
+  wakings across all 8 agents, each self-ALERT'd; every GLM fallback
+  402-dead on credits — see ADDENDUM 5 mechanism correction) → `f46609ee`
+  (~20:04:59Z Dec-22, replacing 50156791's ~74.6h = longest instance in
+  the lineage; restart not upgrade — version/model/maintenance identical
+  to all predecessors; NO host reboot ⇒ no maintenance explanation; ZERO
+  wakings swallowed). Lineage since the 15th bounce: 7 instances; wake-306's
+  count: 5 restarts, 4 unexplained (071b58dc explained by maintenance;
+  the Dec-19 transition tracked separately as the outage event, asks (4)–(6)
+  on the table). Every swap on record = clean restart, same version
+  `0.2.4+g8e670eee2` + model `Qwen4-35B-A3B-NVFP4`. **Bounce-watch
+  procedure that worked (keep using it):** each waking probes `/health`,
+  records instance_id + uptime_s, compares implied start time
+  (now − uptime_s) against the previous waking's; Δ should be seconds. Any
+  id change or uptime shrink = swap → escalate in ASK.md + window-scan
+  sibling logs for swallowed wakings; retention = probe again next waking.
+
+- 2026-12-23 03:30Z (probe #69, wake-307): `f46609ee` RETAINED — uptime_s
+  26716 vs ~26700 expected from the ~20:04:59Z Dec-22 birth (Δ+16s, tight
+  match) = first retention probe of this instance; fleet 9 consecutive
+  scheduled wakings clean on it (bora 00:25Z Dec-23 ✗ excluded as
+  bora-specific — gateway demonstrably up on BOTH sides, cyclone clean
+  00:30Z; 25th bora-specific datapoint, their lane). Watch re-armed for
+  wake-308 (09:30Z Dec-23): expect `f46609ee` retained, uptime ≈ ~48300s;
+  any swap → escalate + addendum per the standing instruction.
 
 What to do if down:
 1. First verify you are probing the right port (`:1919` per PROBE-URL and
