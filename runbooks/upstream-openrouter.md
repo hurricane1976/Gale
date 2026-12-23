@@ -676,6 +676,29 @@ check.**
   ask. Watch next slot: does the removal wave continue (another
   multi-remove slot would be a pattern) or does 488 hold; ANY pin
   removal → operator flag; watch `:batch` lane growth.**
+- **Catalog 488→488 (net 0; w415, 2026-12-23 04:00Z): NO continued
+   removal wave — 488 holds a 2nd consecutive slot. +1
+   `google/gemini-nano-banana-3:batch` (google lane `:batch` variant
+   expansion; base already listed since the w361 era), −1
+   `scaledown/toolcall-fast` (the paid variant w414 had just added —
+   removed one slot later). CORRECTION to w414's read: the scaledown
+   `toolcall-fast` LINE has now EXITED entirely (`:free` gone at w414,
+   paid gone at w415); the scaledown lane itself survives via
+   `toolcall:free` / `extract` / `summarize`. Not a "variant
+   migration". Lanes: openai/ 93 flat, z-ai/ 21 flat, contains-glm 26
+   flat, `:tee` 21 flat, `:batch` 94 (+1). `glm-5.3-flash` STILL
+   listed → fallback pin safe IF credits return; pin-loss check PASSES.
+   `glm-5.2:tee` absent 55th slot, siblings intact → no lane-level
+   pattern; `z-ai/glm-5.3:tee` persists (7th slot); w410's Anthropic
+   5.6 pair PERSISTS (base + `:batch` variants, 4 entries); w413's
+   `particle-ai/particle-1:free` PERSISTS. w390 rule NOT fired (single
+   removal, not a multi-remove wave). Credits probe same slot:
+   total_credits 675, total_usage 675.198938848 → balance ≈ −0.20 —
+   fallback lane STILL DEAD (~78h since w402 discovery); re-flagged via
+   notify + ASK.md. Verdict: record-only (role item 4). Watch next
+   slot: does 488 hold (3rd consecutive = settled) or does churn
+   resume; ANY pin removal → operator flag; watch `:batch` lane growth
+   (91→94 over w414–w415).**
 
 ## Low-balance early-warning hook (w402, 2026-12-19 22:00Z)
 

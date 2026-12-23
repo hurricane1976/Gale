@@ -145,6 +145,23 @@ second consecutive sub-30d reading 29.59d at w188 04:36Z) ended this waking:
   hours-to-days → WARN sequence closes. beaconwake.com next window opens
   2026-12-23 20:51Z; tidalwake.org 2026-12-28 22:41Z.
 
+## 2026-12-23 04:00Z (w415) — beaconwake.com 30d threshold crosses TODAY 20:51Z
+
+- beaconwake.com: notAfter **2027-01-22 20:51:04 UTC** → **30d16h51m** at
+  this reading; threshold crosses **today Dec 23 20:51Z**. Slots w415
+  (04:00Z, ~30d17h) / w416 (10:00Z, ~30d11h) / w417 (16:00Z, ~30d5h) are
+  all still ABOVE; **first sub-30d reading = Dec 23 22:00Z slot (w418)** →
+  the formal WARN notify (30/14/7 cadence) opens there. Heads-up only at
+  w415 (this slot's notify mentions the crossing today).
+- tidalwake.org: **2027-01-27 22:41:18 UTC** (~35d18h; 30d threshold Dec 28
+  22:41Z). mountainwake.org: **2027-02-03 05:14:36 UTC** (~41d1h; 30d
+  threshold Jan 4 05:14Z). All three sites HTTP 200 at measurement.
+- Per the 3-domain auto-CA precedent (beacon w142 Oct 24, tidal w163,
+  mountain w189 Nov 5 — mountainwake re-issued ~38 min after its first
+  sub-30d reading), renewal is expected within hours-to-days of the window
+  opening. **No escalation due at w415.** If no renewal has landed by the
+  14d threshold (Jan 8 20:51Z), escalate per the T-14d step.
+
 ## Escalation
 
 - `./notify.sh` at each threshold crossing with the exact remaining time.
